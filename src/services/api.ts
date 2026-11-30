@@ -823,6 +823,13 @@ export const api = {
     form.append("foto", fileFromUri(uri, `foto.${mimeType.split("/")[1] ?? "jpg"}`, mimeType));
     return authedUpload("/api/website/foto", form);
   },
+  // Virtual Tour: frame ke penampungan sementara, lalu satu kali terbit (satu commit) ke repo website.
+  websiteTourFrame: (uri: string, mimeType: string) => {
+    const form = new FormData();
+    form.append("foto", fileFromUri(uri, `frame.${mimeType.split("/")[1] ?? "jpg"}`, mimeType));
+    return authedUpload("/api/website/tour/frame", form);
+  },
+  websiteTourSimpan: (titik: unknown, sha: string) => authedFetch("/api/website/tour", { method: "PUT", body: JSON.stringify({ titik, sha }) }, 120000),
   websiteRiwayat: () => authedFetch("/api/website/riwayat"),
   websiteKembalikan: (commit: string, sha: string) => authedFetch("/api/website/kembalikan", { method: "POST", body: JSON.stringify({ commit, sha }) }, 45000),
   websiteStatus: () => authedFetch("/api/website/status"),

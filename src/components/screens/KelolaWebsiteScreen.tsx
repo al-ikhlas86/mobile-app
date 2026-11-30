@@ -12,9 +12,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
-import { ArrowLeft, CheckSquare, ChevronDown, ChevronUp, ExternalLink, ImageIcon, Lock, Plus, RotateCcw, Save, Search, Square, Trash2, Upload, UserPlus, X, AlertTriangle, CheckCircle, BookOpen, ChevronRight, FileCheck, GraduationCap, HelpCircle, History, Home, Images, Info, Megaphone, Phone, Star, ThumbsUp, Type, Users } from "lucide-react-native";
+import { ArrowLeft, Compass, CheckSquare, ChevronDown, ChevronUp, ExternalLink, ImageIcon, Lock, Plus, RotateCcw, Save, Search, Square, Trash2, Upload, UserPlus, X, AlertTriangle, CheckCircle, BookOpen, ChevronRight, FileCheck, GraduationCap, HelpCircle, History, Home, Images, Info, Megaphone, Phone, Star, ThumbsUp, Type, Users } from "lucide-react-native";
 import { api } from "../../services/api";
 import { SimplePicker } from "../ui/SimplePicker";
+import { KelolaTourPanel, type TitikTourData } from "./KelolaTourPanel";
 import { useThemeColors } from "../../context/ThemeContext";
 
 interface Kartu { id: string; title: string; subtitle: string; description: string; detail: string; katalog: string }
@@ -28,6 +29,7 @@ interface Isi {
   socials: { label: string; url: string }[];
   faq: { q: string; a: string }[];
   pengurus: { id: string; nama: string; jabatan: string; deskripsi: string; foto: string }[];
+  tour: { titik: TitikTourData[] };
   teks: {
     hero: { eyebrow: string; slides: { judul: string; paragraf: string }[]; levels: string[]; captionJudul: string; captionLokasi: string };
     tentang: { judul: string; subjudul: string; paragraf: string[]; ribbonJudul: string; ribbonTeks: string };
@@ -194,6 +196,7 @@ const MENU_UTAMA: { id: string; judul: string; info: string; ikon: (warna: strin
   { id: "galeri", judul: "Galeri & Info Terbaru", info: "Foto kegiatan, spanduk, judul Info Terbaru, dan footer.", ikon: (c) => <Images size={20} color={c} />, bagian: ["galeri", "footer"] },
   { id: "kontak", judul: "Kontak & bantuan", info: "Alamat, telepon, media sosial, dan tanya jawab (FAQ).", ikon: (c) => <Phone size={20} color={c} />, bagian: ["kontak", "faq"] },
   { id: "profil", judul: "Profil yayasan", info: "Pengurus yayasan dan persetujuan kartu guru.", ikon: (c) => <Users size={20} color={c} />, bagian: ["pengurus", "setuju"] },
+  { id: "tour", judul: "Virtual Tour", info: "Titik-titik tur sekolah (gerbang, kelas, dst) beserta gambarnya.", ikon: (c) => <Compass size={20} color={c} />, bagian: ["tour"] },
   { id: "riwayat", judul: "Riwayat perubahan", info: "Siapa mengubah apa dan kapan, serta pengembalian versi.", ikon: (c) => <History size={20} color={c} />, bagian: ["riwayat"] },
 ];
 
@@ -411,6 +414,29 @@ export function KelolaWebsiteScreen() {
     if (daftarPath.length === 0) return;
     ubah((d) => { for (const p of daftarPath) d.gallery.push({ id: idBaru("foto"), label: "Foto kegiatan", category: "Kegiatan", image: p, katalog: katalogDefault }); });
     setPesan({ jenis: "info", teks: `${daftarPath.length} foto ditambahkan ke galeri. Ubah keterangan tiap foto lalu tekan "Simpan & tayangkan".` });
+  };
+
+  // Virtual Tour: frame -> penampungan server; terbitkan = satu commit. Mengembalikan sha baru supaya simpan biasa tidak bentrok.
+  const unggahFrame = async (uri: string, mime: string): Promise<{ ref: string } | null> => {
+    const res = await api.websiteTourFrame(uri, mime);
+    if (!res.success) { Alert.alert("Gagal mengunggah frame", res.message || "Coba lagi."); return null; }
+    return { ref: (res.data as { ref: string }).ref };
+  };
+  const terbitkanTour = async (titik: TitikTourData[]): Promise<{ ok: boolean; pesan: string; tour?: TitikTourData[] }> => {
+    const sebelum = await api.websiteStatus();
+    const idSebelum = sebelum.success && sebelum.data ? (sebelum.data as StatusBuild).id : 0;
+    const res = await api.websiteTourSimpan(titik, sha);
+    if (!res.success) {
+      if ((res as { kode?: string }).kode === "BENTROK") return { ok: false, pesan: `${res.message} (Muat ulang halaman ini lalu ulangi.)` };
+      return { ok: false, pesan: res.message || "Gagal menerbitkan Virtual Tour." };
+    }
+    const d = res.data as { tidakBerubah: boolean; sha: string; isi?: { titik: TitikTourData[] } };
+    if (d.tidakBerubah || !d.isi) return { ok: true, pesan: "Tidak ada perubahan untuk diterbitkan." };
+    setSha(d.sha);
+    setAsli((a) => (a ? { ...a, tour: d.isi! } : a));
+    setDraft((x) => (x ? { ...x, tour: d.isi! } : x));
+    void pantauPenayangan(idSebelum);
+    return { ok: true, pesan: "Tersimpan. Website sedang dibangun ulang (sekitar 2-4 menit); status tayang tampil di bagian atas.", tour: d.isi.titik };
   };
 
   const pantauPenayangan = async (idSebelum: number) => {
@@ -771,6 +797,11 @@ export function KelolaWebsiteScreen() {
 
         <Bagian judul="Persetujuan kartu guru" ikon={<FileCheck size={18} color={colors.primary} />} lihat={`${urlSitus}/profil/`} info="Kartu profil guru/pegawai yang menunggu persetujuan sebelum tayang di halaman Profil Yayasan." ringkas={antrian === null ? "Memuat..." : antrian.length ? `${antrian.length} kartu menunggu persetujuan` : "Tidak ada yang menunggu"} terbuka={buka === "setuju"} sembunyi={sembunyi("setuju")} onToggle={() => toggle("setuju")}>
           <PanelPersetujuan antrian={antrian} onUbah={() => void muatAntrian()} />
+        </Bagian>
+
+        <Bagian judul="Virtual Tour" ikon={<Compass size={18} color={colors.primary} />} lihat={`${urlSitus}/virtual-tour/`} info="Titik tur, urutan, dan gambar (frame) tiap titik." ringkas={`${draft.tour.titik.length} titik, ${draft.tour.titik.reduce((n, x) => n + x.frames.length, 0)} frame`} kunci={!umumBoleh} terbuka={buka === "tour"} sembunyi={sembunyi("tour")} onToggle={() => toggle("tour")}>
+          {!umumBoleh ? <CatatanKunci /> : null}
+          <KelolaTourPanel tour={draft.tour.titik} urlSitus={urlSitus} boleh={umumBoleh} unggahFrame={unggahFrame} terbitkan={terbitkanTour} konfirmasi={konfirmasi} />
         </Bagian>
 
         <Bagian judul="Riwayat perubahan" ikon={<History size={18} color={colors.primary} />} info="Siapa mengubah apa dan kapan." ringkas="Siapa mengubah apa" terbuka={buka === "riwayat"} sembunyi={sembunyi("riwayat")} onToggle={() => toggle("riwayat")}>
