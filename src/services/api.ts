@@ -561,6 +561,11 @@ export const api = {
     if (studentCacheId !== undefined) qs.set("studentCacheId", String(studentCacheId));
     return authedFetch(`/api/kelas/orang?${qs.toString()}`);
   },
+  // Komentar pribadi guru-orang tua pada tugas/materi (2026-12-01) - lihat backend routes/tugasKomentar.js
+  komentarTugasList: (tugasId: number, studentCacheId: number) => authedFetch(`/api/tugas-komentar/${tugasId}?studentCacheId=${studentCacheId}`),
+  komentarTugasKirim: (tugasId: number, studentCacheId: number, isi: string) =>
+    authedFetch(`/api/tugas-komentar/${tugasId}`, { method: "POST", body: JSON.stringify({ studentCacheId, isi }) }),
+  komentarTugasRingkas: (tugasId: number) => authedFetch(`/api/tugas-komentar/${tugasId}/ringkas`),
   tugasRekap: (id: number) => authedFetch(`/api/tugas/${id}/rekap`),
   // PDF rekap (2026-09-24) - token sekali-pakai, buka via Linking.openURL
   // (RN, beda dari window.open web) - lihat pemakaiannya di layar.

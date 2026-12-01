@@ -9,6 +9,7 @@ import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { SimplePicker } from "../ui/SimplePicker";
+import { KomentarGuruToggle } from "./KomentarPribadi";
 import { type KunciKelas, nilaiMapelPicker } from "./kelasTypes";
 import { SimpleCalendarPicker } from "../ui/SimpleCalendarPicker";
 import { api, API_URL } from "../../services/api";
@@ -531,6 +532,7 @@ export function GuruTugasScreen({ kunci }: { kunci?: KunciKelas } = {}) {
                     )}
                   </View>
                 )}
+              <KomentarGuruToggle tugasId={t.id} />
               </Card>
             ))}
           </View>

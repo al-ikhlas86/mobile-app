@@ -7,6 +7,7 @@ import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { SimplePicker } from "../ui/SimplePicker";
+import { KomentarPribadi } from "./KomentarPribadi";
 import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
 import { api, API_URL } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -216,9 +217,9 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
 
   return (
     <View className="gap-3">
-      <Text className="text-xs text-muted-foreground -mt-1">
+      {!kunci ? (<Text className="text-xs text-muted-foreground -mt-1">
         Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
-      </Text>
+      </Text>) : null}
 
       {mapelOptions.length > 1 && !kunci && (
         <SimplePicker value={mapelFilter} options={mapelOptions} onChange={handleFilterChange} placeholder="Mata Pelajaran" />
@@ -248,7 +249,8 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
             </Pressable>
           ) : null}
           {(kunci && bukaId !== null ? tugasList.filter((x) => x.id === bukaId) : tugasList).map((t) => (
-            <Card key={t.id} padding="md">
+            <React.Fragment key={t.id}>
+            <Card padding="md">
               <View className="flex-row items-center gap-1.5 mb-1">
                 <ClipboardList size={15} color={colors.primary} />
                 <Text className="text-sm font-semibold text-foreground flex-1">{t.judul}</Text>
@@ -364,6 +366,8 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
                 </View>
               )}
             </Card>
+            {kunci && bukaId !== null ? <KomentarPribadi tugasId={t.id} studentCacheId={studentCacheId} /> : null}
+            </React.Fragment>
           ))}
         </View>
       )}

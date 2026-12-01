@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native"
 import { BookOpen, Paperclip, AlertCircle, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { SimplePicker } from "../ui/SimplePicker";
+import { KomentarPribadi } from "./KomentarPribadi";
 import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
 import { api, API_URL } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -119,9 +120,9 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
 
   return (
     <View className="gap-3">
-      <Text className="text-xs text-muted-foreground -mt-1">
+      {!kunci ? (<Text className="text-xs text-muted-foreground -mt-1">
         Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
-      </Text>
+      </Text>) : null}
 
       {mapelOptions.length > 1 && !kunci && (
         <SimplePicker value={mapelFilter} options={mapelOptions} onChange={handleFilterChange} placeholder="Mata Pelajaran" />
@@ -150,7 +151,8 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
             </Pressable>
           ) : null}
           {(kunci && bukaId !== null ? materiList.filter((x) => x.id === bukaId) : materiList).map((m) => (
-            <Card key={m.id} padding="md">
+            <React.Fragment key={m.id}>
+            <Card padding="md">
               <View className="flex-row items-center gap-1.5 mb-1">
                 <BookOpen size={15} color={colors.primary} />
                 <Text className="text-sm font-semibold text-foreground flex-1">{m.judul}</Text>
@@ -174,6 +176,8 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
                 </Pressable>
               )}
             </Card>
+            {kunci && bukaId !== null ? <KomentarPribadi tugasId={m.id} studentCacheId={studentCacheId} /> : null}
+            </React.Fragment>
           ))}
         </View>
       )}

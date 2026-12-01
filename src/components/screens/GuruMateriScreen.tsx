@@ -8,6 +8,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { SimplePicker } from "../ui/SimplePicker";
+import { KomentarGuruToggle } from "./KomentarPribadi";
 import { type KunciKelas, nilaiMapelPicker } from "./kelasTypes";
 import { SimpleCalendarPicker } from "../ui/SimpleCalendarPicker";
 import { api, API_URL } from "../../services/api";
@@ -335,6 +336,7 @@ export function GuruMateriScreen({ kunci }: { kunci?: KunciKelas } = {}) {
                     <Trash2 size={15} color="#ef4444" />
                   </Pressable>
                 </View>
+              <KomentarGuruToggle tugasId={m.id} />
               </Card>
             ))}
           </View>
