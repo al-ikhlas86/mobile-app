@@ -83,10 +83,18 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu tugas (seperti Google Classroom).
   const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
-  useEffect(() => { onHalaman?.(Boolean(kunci && bukaId !== null)); }, [bukaId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onHalaman?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Halaman item dianggap terbuka selama memuat atau bila itemnya ada. Bila id yang diminta tidak ada di daftar ini (mis. sisa dari tab Materi/Tugas lain),
+  // dikembalikan ke daftar supaya banner kelas tidak ikut tersembunyi dan daftar tidak tampak kosong.
+  useEffect(() => {
+    if (!kunci || bukaId === null) { onHalaman?.(false); return; }
+    if (loading) { onHalaman?.(true); return; }
+    if (tugasList.some((x) => x.id === bukaId)) { onHalaman?.(true); return; }
+    setBukaId(null);
+    onHalaman?.(false);
+  }, [bukaId, loading, tugasList]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Form "Isi Jawaban" - 1 per layar (accordion), bukan per-kartu, supaya
   // state-nya sederhana.

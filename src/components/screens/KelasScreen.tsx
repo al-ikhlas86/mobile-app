@@ -239,7 +239,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
         <Text className="text-white/90 text-sm">{k.subjudul}{k.jadwal ? ` · ${k.jadwal}` : ""}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
           {tabs.map((t) => (
-            <Pressable key={t.id} onPress={() => setTab(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className="px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === t.id ? "#fff" : "transparent" }}>
+            <Pressable key={t.id} onPress={() => { setTab(t.id); setBukaAwal(null); setFokusKomentar(false); }} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className="px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === t.id ? "#fff" : "transparent" }}>
               <Text className={`text-sm font-medium ${tab === t.id ? "text-white" : "text-white/75"}`}>{t.label}</Text>
             </Pressable>
           ))}
@@ -250,7 +250,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
   const pilihJenis = (
     <View className="flex-row gap-2 px-4 pt-3">
       {(["tugas", "materi"] as const).map((j) => (
-        <Pressable key={j} onPress={() => setJenisKerja(j)} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${jenisKerja === j ? "bg-primary border-primary" : "bg-card border-border"}`}>
+        <Pressable key={j} onPress={() => { setJenisKerja(j); setBukaAwal(null); setFokusKomentar(false); }} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${jenisKerja === j ? "bg-primary border-primary" : "bg-card border-border"}`}>
           {j === "tugas" ? <ClipboardList size={14} color={jenisKerja === j ? "#fff" : "#6b7280"} /> : <BookOpen size={14} color={jenisKerja === j ? "#fff" : "#6b7280"} />}
           <Text className={`text-sm font-medium ${jenisKerja === j ? "text-white" : "text-foreground"}`}>{j === "tugas" ? "Tugas" : "Materi"}</Text>
         </Pressable>
