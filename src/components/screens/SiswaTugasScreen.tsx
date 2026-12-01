@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
-import { ClipboardList, CheckCircle, Paperclip, AlertCircle, Award, FileText, X, Send, Pencil } from "lucide-react-native";
+import { ClipboardList, CheckCircle, Paperclip, AlertCircle, Award, FileText, X, Send, Pencil, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
@@ -71,7 +71,7 @@ interface Props {
 // semua baris di layar ini pasti tugas, filter dropdown Mata Pelajaran
 // ditambahkan, dan studentCacheId murni PROP dari shell (AkademikSiswaScreen)
 // - ChildSwitcher/myChildren() TIDAK dipanggil di sini.
-export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci }: Props & { kunci?: KunciKelas }) {
+export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci, bukaAwalId }: Props & { kunci?: KunciKelas; bukaAwalId?: number }) {
   const colors = useThemeColors();
   // allTugas = hasil fetch TANPA filter mapel, dipakai HANYA utk membangun
   // opsi dropdown (tidak ada endpoint daftar mapel terpisah sisi siswa).
@@ -79,6 +79,8 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
   const [allTugas, setAllTugas] = useState<TugasRow[]>([]);
   const [tugasList, setTugasList] = useState<TugasRow[]>([]);
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
+  // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu tugas (seperti Google Classroom).
+  const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -224,9 +226,28 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
 
       {tugasList.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada tugas untuk kelas ini.</Text>
+      ) : kunci && bukaId === null ? (
+        <View className="gap-2">
+          {tugasList.map((t) => (
+            <Pressable key={t.id} onPress={() => setBukaId(t.id)} accessibilityRole="button" className="rounded-2xl border border-border bg-card p-3.5 flex-row items-center gap-3">
+              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center"><ClipboardList size={18} color={colors.primary} /></View>
+              <View className="flex-1">
+                <Text numberOfLines={1} className="text-sm font-medium text-foreground">{t.judul}</Text>
+                <Text numberOfLines={1} className="text-xs text-muted-foreground">{t.deadline ? `Tenggat ${formatDateFull(t.deadline)}` : formatDateFull(t.tanggal)}</Text>
+              </View>
+              <Text className={`text-[11px] rounded-full px-2 py-0.5 overflow-hidden ${t.status_pengerjaan === "sudah" ? "bg-green-100 text-green-800" : t.terkunci ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{t.status_pengerjaan === "sudah" ? (t.nilai ? `Nilai ${t.nilai}` : "Sudah") : t.terkunci ? "Ditutup" : "Belum"}</Text>
+              <ChevronRight size={16} color={colors.mutedForeground} />
+            </Pressable>
+          ))}
+        </View>
       ) : (
         <View className="gap-3">
-          {tugasList.map((t) => (
+          {kunci && bukaId !== null ? (
+            <Pressable onPress={() => { tutupFormJawaban(); setBukaId(null); }} hitSlop={8} className="flex-row items-center gap-1.5 self-start">
+              <ArrowLeft size={15} color={colors.primary} /><Text className="text-sm font-medium text-primary">Kembali ke daftar</Text>
+            </Pressable>
+          ) : null}
+          {(kunci && bukaId !== null ? tugasList.filter((x) => x.id === bukaId) : tugasList).map((t) => (
             <Card key={t.id} padding="md">
               <View className="flex-row items-center gap-1.5 mb-1">
                 <ClipboardList size={15} color={colors.primary} />

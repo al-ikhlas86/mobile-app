@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native";
-import { BookOpen, Paperclip, AlertCircle } from "lucide-react-native";
+import { BookOpen, Paperclip, AlertCircle, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { SimplePicker } from "../ui/SimplePicker";
 import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
@@ -48,13 +48,15 @@ interface Props {
 // Port native dari webview SiswaMateriScreen.tsx (2026-09-24) -
 // studentCacheId dari PROP (dikelola shell AkademikSiswaScreen), bukan
 // ChildSwitcher/myChildren() sendiri di file ini.
-export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunci }: Props & { kunci?: KunciKelas }) {
+export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunci, bukaAwalId }: Props & { kunci?: KunciKelas; bukaAwalId?: number }) {
   // allMateri = hasil fetch TANPA filter mapel, dipakai HANYA utk membangun
   // opsi dropdown (tidak ada endpoint daftar mapel terpisah sisi siswa).
   // materiList = data yang benar2 ditampilkan, hasil fetch dgn filter aktif.
   const [allMateri, setAllMateri] = useState<MateriRow[]>([]);
   const [materiList, setMateriList] = useState<MateriRow[]>([]);
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
+  // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu materi (seperti Google Classroom).
+  const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const colors = useThemeColors();
@@ -127,9 +129,27 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
 
       {materiList.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada materi untuk kelas ini.</Text>
+      ) : kunci && bukaId === null ? (
+        <View className="gap-2">
+          {materiList.map((m) => (
+            <Pressable key={m.id} onPress={() => setBukaId(m.id)} accessibilityRole="button" className="rounded-2xl border border-border bg-card p-3.5 flex-row items-center gap-3">
+              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center"><BookOpen size={18} color={colors.primary} /></View>
+              <View className="flex-1">
+                <Text numberOfLines={1} className="text-sm font-medium text-foreground">{m.judul}</Text>
+                <Text numberOfLines={1} className="text-xs text-muted-foreground">{formatDateFull(m.tanggal)}{m.mata_pelajaran_nama ? ` · ${m.mata_pelajaran_nama}` : ""}</Text>
+              </View>
+              <ChevronRight size={16} color={colors.mutedForeground} />
+            </Pressable>
+          ))}
+        </View>
       ) : (
         <View className="gap-3">
-          {materiList.map((m) => (
+          {kunci && bukaId !== null ? (
+            <Pressable onPress={() => setBukaId(null)} hitSlop={8} className="flex-row items-center gap-1.5 self-start">
+              <ArrowLeft size={15} color={colors.primary} /><Text className="text-sm font-medium text-primary">Kembali ke daftar</Text>
+            </Pressable>
+          ) : null}
+          {(kunci && bukaId !== null ? materiList.filter((x) => x.id === bukaId) : materiList).map((m) => (
             <Card key={m.id} padding="md">
               <View className="flex-row items-center gap-1.5 mb-1">
                 <BookOpen size={15} color={colors.primary} />
