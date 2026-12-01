@@ -334,6 +334,9 @@ export async function refreshSessionFromServer() {
 // Lokasi GPS yang menyertai scan (tiga lapis anti-curang diputuskan server).
 export interface ScanLokasi { lat: number; lng: number; accuracy?: number; location_timestamp?: number; is_mocked?: boolean }
 
+/** Parameter pendaftaran wajah cincin arah (lihat backend faceService.saringParamCincin). */
+export interface ParamCincin { cermin_foto: boolean; ref_yaw: number; ref_pitch: number; terakhir: boolean }
+
 export const api = {
   me: () => authedFetch("/api/auth/me"),
   // Scan universal (2026-11-27): tombol Scan di bottom bar. QR titik (KLS/CHK) + Mode Wajah Siswa (guru); admin kelola titik. Lihat backend routes/scan.js.
@@ -633,11 +636,12 @@ export const api = {
   // pengenalan wajah siswa KELASNYA SENDIRI (scoping dijamin backend).
   faceClassStatus: () => authedFetch("/api/face/class-status"),
   faceAnalyze: (imageBase64: string) => authedFetch("/api/face/analyze", { method: "POST", body: JSON.stringify({ image_base64: imageBase64 }) }),
-  faceEnrollSample: (angle: string, sampleIndex: number, imageBase64: string) =>
-    authedFetch("/api/face/enroll-sample", { method: "POST", body: JSON.stringify({ angle, sample_index: sampleIndex, image_base64: imageBase64 }) }),
+  // `cincin` = parameter pendaftaran cincin arah (cermin_foto, ref_yaw, ref_pitch, terakhir); tanpa itu server memakai aturan sudut lama.
+  faceEnrollSample: (angle: string, sampleIndex: number, imageBase64: string, cincin?: ParamCincin) =>
+    authedFetch("/api/face/enroll-sample", { method: "POST", body: JSON.stringify({ angle, sample_index: sampleIndex, image_base64: imageBase64, ...cincin }) }),
   faceChildStatus: (studentCacheId?: number) => authedFetch(`/api/face/child/status${studentCacheId ? `?studentCacheId=${studentCacheId}` : ""}`),
-  faceChildEnrollSample: (angle: string, sampleIndex: number, imageBase64: string, studentCacheId?: number) =>
-    authedFetch("/api/face/child/enroll-sample", { method: "POST", body: JSON.stringify({ angle, sample_index: sampleIndex, image_base64: imageBase64, studentCacheId }) }),
+  faceChildEnrollSample: (angle: string, sampleIndex: number, imageBase64: string, studentCacheId?: number, cincin?: ParamCincin) =>
+    authedFetch("/api/face/child/enroll-sample", { method: "POST", body: JSON.stringify({ angle, sample_index: sampleIndex, image_base64: imageBase64, studentCacheId, ...cincin }) }),
   // Data keuangan (salinan dari aplikasi Keuangan sekolah, read-only) - 2026-10-01.
   keuanganAnak: (studentCacheId?: number) => authedFetch(`/api/keuangan-saya/anak${studentCacheId ? `?studentCacheId=${studentCacheId}` : ""}`),
   keuanganSlip: () => authedFetch("/api/keuangan-saya/slip"),

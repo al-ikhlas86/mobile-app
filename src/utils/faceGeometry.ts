@@ -16,8 +16,9 @@ const YAW_LAMA_MAKS = 12;     // cadangan bila server belum mengirim pose
 const SIMPANGAN_MAKS = 0.35;  // pusat wajah maksimal sejauh ini dari pusat lingkaran (kelipatan jari-jari)
 const LEBAR_MIN = 0.55;       // lebar wajah / diameter lingkaran
 const LEBAR_MAKS = 0.95;
-const BLUR_MIN = 30;          // = MIN_LAPLACIAN_VAR server
-const TERANG_MIN = 45;        // server menolak < 40
+export const BLUR_MIN = 30;          // = MIN_LAPLACIAN_VAR server
+export const TERANG_MIN = 45;        // server menolak < 40
+export const TERANG_MAKS = 212;      // server menolak > 220 (terlalu silau)
 
 export interface AnalisisWajah {
   face_size?: number | null;   // lebar wajah (px, frame yang dianalisis)
@@ -95,6 +96,7 @@ export function nilaiPosisi(a: AnalisisWajah, frame: Ukuran, box: Ukuran, opsi: 
   }
 
   if (a.brightness != null && a.brightness < TERANG_MIN) return { petunjuk: "Cari tempat yang lebih terang", wajah };
+  if (a.brightness != null && a.brightness > TERANG_MAKS) return { petunjuk: "Terlalu silau, kurangi cahaya langsung ke wajah", wajah };
   if (a.blur != null && a.blur < BLUR_MIN) return { petunjuk: "Diam sebentar", wajah };
   return { petunjuk: null, wajah };
 }
