@@ -9,7 +9,7 @@ interface CardProps {
   padding?: "sm" | "md" | "lg" | "none";
 }
 
-const paddingMap = { none: "", sm: "p-3", md: "p-4", lg: "p-5" };
+const paddingMap = { none: "", sm: "p-2.5", md: "p-3.5", lg: "p-4" };
 
 // Bayangan lembut hanya di mode terang (di latar gelap tidak terlihat); sama dengan versi web (src/styles/theme.css).
 const BAYANGAN_TERANG = { boxShadow: "0 1px 2px rgba(23,32,27,0.10), 0 3px 10px rgba(23,32,27,0.08)" } as const;
