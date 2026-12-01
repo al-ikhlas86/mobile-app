@@ -39,7 +39,7 @@ export function ChildSwitcher({ children, activeId, onChange }: Props) {
       horizontal
       showsHorizontalScrollIndicator={false}
       style={{ flexGrow: 0, flexShrink: 0 }}
-      contentContainerStyle={{ gap: 8, paddingVertical: 2, alignItems: "flex-start" }}
+      contentContainerStyle={{ gap: 8, paddingVertical: 2, alignItems: "flex-start", flexGrow: children.length <= 2 ? 1 : 0 }}
     >
       {children.map((c) => {
         const active = c.id === activeId;
@@ -47,11 +47,12 @@ export function ChildSwitcher({ children, activeId, onChange }: Props) {
           <Pressable
             key={c.id}
             onPress={() => { setAnakTerpilih(c.id); onChange(c.id); }}
-            className={`px-3.5 py-2 rounded-xl border ${active ? "bg-primary border-primary" : "bg-card border-border"}`}
+            style={children.length <= 2 ? { flex: 1, minWidth: 0 } : undefined}
+            className={`px-3.5 py-2 rounded-xl border ${children.length <= 2 ? "items-center" : ""} ${active ? "bg-primary border-primary" : "bg-card border-border"}`}
           >
-            <Text className={`text-sm font-medium ${active ? "text-primary-foreground" : "text-foreground"}`}>{c.nama}</Text>
+            <Text numberOfLines={1} className={`text-sm font-medium ${active ? "text-primary-foreground" : "text-foreground"}`}>{c.nama}</Text>
             {c.kelas_nama ? (
-              <Text style={{ fontSize: 10, color: active ? colors.primaryForeground : colors.mutedForeground, opacity: active ? 0.8 : 1 }}>
+              <Text numberOfLines={1} style={{ fontSize: 10, color: active ? colors.primaryForeground : colors.mutedForeground, opacity: active ? 0.8 : 1 }}>
                 Kelas {c.kelas_nama}
               </Text>
             ) : null}
