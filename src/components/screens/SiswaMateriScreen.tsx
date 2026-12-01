@@ -3,7 +3,8 @@ import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native"
 import { BookOpen, Paperclip, AlertCircle, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { SimplePicker } from "../ui/SimplePicker";
-import { KomentarPribadi } from "./KomentarPribadi";
+import { KomentarPribadiLipat } from "./KomentarPribadi";
+import { ItemKelasHalaman } from "./ItemKelasHalaman";
 import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
 import { api, API_URL } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -49,7 +50,7 @@ interface Props {
 // Port native dari webview SiswaMateriScreen.tsx (2026-09-24) -
 // studentCacheId dari PROP (dikelola shell AkademikSiswaScreen), bukan
 // ChildSwitcher/myChildren() sendiri di file ini.
-export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunci, bukaAwalId }: Props & { kunci?: KunciKelas; bukaAwalId?: number }) {
+export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunci, bukaAwalId, onHalaman }: Props & { kunci?: KunciKelas; bukaAwalId?: number; fokusKomentar?: boolean; onHalaman?: (buka: boolean) => void }) {
   // allMateri = hasil fetch TANPA filter mapel, dipakai HANYA utk membangun
   // opsi dropdown (tidak ada endpoint daftar mapel terpisah sisi siswa).
   // materiList = data yang benar2 ditampilkan, hasil fetch dgn filter aktif.
@@ -58,6 +59,8 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu materi (seperti Google Classroom).
   const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
+  useEffect(() => { onHalaman?.(Boolean(kunci && bukaId !== null)); }, [bukaId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onHalaman?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const colors = useThemeColors();
@@ -118,6 +121,12 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
     );
   }
 
+    const itemBuka = kunci && bukaId !== null ? materiList.find((x) => x.id === bukaId) : undefined;
+    if (itemBuka) {
+      return (
+        <ItemKelasHalaman item={{ ...itemBuka, jenis: "materi" }} studentCacheId={studentCacheId} onKembali={() => { setBukaId(null); }} />
+      );
+    }
   return (
     <View className="gap-3">
       {!kunci ? (<Text className="text-xs text-muted-foreground -mt-1">
@@ -131,15 +140,14 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
       {materiList.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada materi untuk kelas ini.</Text>
       ) : kunci && bukaId === null ? (
-        <View className="gap-2">
+        <View>
           {materiList.map((m) => (
-            <Pressable key={m.id} onPress={() => setBukaId(m.id)} accessibilityRole="button" className="rounded-2xl border border-border bg-card p-3.5 flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center"><BookOpen size={18} color={colors.primary} /></View>
+            <Pressable key={m.id} onPress={() => setBukaId(m.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
+              <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><BookOpen size={18} color={colors.primaryForeground} /></View>
               <View className="flex-1">
-                <Text numberOfLines={1} className="text-sm font-medium text-foreground">{m.judul}</Text>
-                <Text numberOfLines={1} className="text-xs text-muted-foreground">{formatDateFull(m.tanggal)}{m.mata_pelajaran_nama ? ` · ${m.mata_pelajaran_nama}` : ""}</Text>
+                <Text numberOfLines={1} className="text-[15px] text-foreground">{m.judul}</Text>
+                <Text numberOfLines={1} className="text-xs text-muted-foreground">{`Diposting ${new Date(String(m.tanggal).slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}`}</Text>
               </View>
-              <ChevronRight size={16} color={colors.mutedForeground} />
             </Pressable>
           ))}
         </View>
@@ -176,7 +184,6 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
                 </Pressable>
               )}
             </Card>
-            {kunci && bukaId !== null ? <KomentarPribadi tugasId={m.id} studentCacheId={studentCacheId} /> : null}
             </React.Fragment>
           ))}
         </View>

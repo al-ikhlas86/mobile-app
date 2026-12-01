@@ -566,6 +566,13 @@ export const api = {
   komentarTugasKirim: (tugasId: number, studentCacheId: number, isi: string) =>
     authedFetch(`/api/tugas-komentar/${tugasId}`, { method: "POST", body: JSON.stringify({ studentCacheId, isi }) }),
   komentarTugasRingkas: (tugasId: number) => authedFetch(`/api/tugas-komentar/${tugasId}/ringkas`),
+  // Komentar KELAS pada tugas/materi (2026-12-01) - terlihat guru dan orang tua kelas itu, lihat backend routes/tugasKomentar.js
+  komentarKelasList: (tugasId: number, studentCacheId?: number) =>
+    authedFetch(`/api/tugas-komentar/${tugasId}/kelas${studentCacheId !== undefined ? `?studentCacheId=${studentCacheId}` : ""}`),
+  komentarKelasKirim: (tugasId: number, studentCacheId: number | undefined, isi: string) =>
+    authedFetch(`/api/tugas-komentar/${tugasId}/kelas`, { method: "POST", body: JSON.stringify({ studentCacheId, isi }) }),
+  komentarKelasJumlah: (ids: number[], studentCacheId?: number) =>
+    authedFetch(`/api/tugas-komentar/jumlah-kelas?ids=${ids.join(",")}${studentCacheId !== undefined ? `&studentCacheId=${studentCacheId}` : ""}`),
   tugasRekap: (id: number) => authedFetch(`/api/tugas/${id}/rekap`),
   // PDF rekap (2026-09-24) - token sekali-pakai, buka via Linking.openURL
   // (RN, beda dari window.open web) - lihat pemakaiannya di layar.

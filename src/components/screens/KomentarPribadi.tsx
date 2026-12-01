@@ -110,3 +110,17 @@ export function KomentarGuruToggle({ tugasId }: { tugasId: number }) {
     </View>
   );
 }
+
+/** Panel "Tugas Anda": komentar pribadi ke guru disembunyikan di balik tautan (seperti Classroom), dibuka bila perlu. */
+export function KomentarPribadiLipat({ tugasId, studentCacheId }: { tugasId: number; studentCacheId: number }) {
+  const colors = useThemeColors();
+  const [buka, setBuka] = useState(false);
+  return (
+    <View className="gap-2">
+      <Pressable onPress={() => setBuka(!buka)} accessibilityState={{ expanded: buka }} className="flex-row items-center gap-2 self-start py-1">
+        <MessageCircle size={16} color={colors.primary} /><Text className="text-sm font-medium text-primary">Tambahkan komentar pribadi</Text>
+      </Pressable>
+      {buka ? <KomentarPribadi tugasId={tugasId} studentCacheId={studentCacheId} /> : null}
+    </View>
+  );
+}

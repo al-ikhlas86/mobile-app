@@ -111,50 +111,49 @@ function useFeed(k: KelasItem, mode: "guru" | "ortu", studentCacheId?: number) {
   return items;
 }
 
-function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru" | "ortu"; studentCacheId?: number; onBuka: (t: FeedItem | null) => void }) {
+function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru" | "ortu"; studentCacheId?: number; onBuka: (t: FeedItem | null, komentar?: boolean) => void }) {
+  const colors = useThemeColors();
   const items = useFeed(k, mode, studentCacheId);
-  const mendatang = useMemo(() => (items ?? [])
-    .filter((t) => t.jenis === "tugas" && t.deadline && t.deadline.slice(0, 10) >= hariIni() && t.status_pengerjaan !== "sudah")
-    .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).slice(0, 4), [items]);
+  const [jumlah, setJumlah] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!items || items.length === 0) return;
+    let batal = false;
+    (async () => {
+      const res = await api.komentarKelasJumlah(items.map((t) => t.id), mode === "ortu" ? studentCacheId : undefined);
+      if (!batal && res.success) setJumlah(res.data as Record<string, number>);
+    })();
+    return () => { batal = true; };
+  }, [items, mode, studentCacheId]);
   const urut = useMemo(() => [...(items ?? [])].sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal))), [items]);
-  const t0 = temaDari(k);
-  return (
-    <View className="gap-3">
-      <View className="rounded-2xl border border-border bg-card p-4">
-        <Text className="text-sm font-medium text-foreground mb-2">Tenggat mendatang</Text>
-        {items === null ? <Text className="text-xs text-muted-foreground">Memuat...</Text> : mendatang.length === 0 ? (
-          <Text className="text-xs text-muted-foreground">Hore, tidak ada tugas yang perlu segera dikerjakan!</Text>
-        ) : mendatang.map((t) => (
-          <Pressable key={t.id} onPress={() => onBuka(t)} className="py-1.5">
-            <Text className="text-[11px] text-muted-foreground">Tenggat {tglPendek(String(t.deadline))}{t.deadline_jam ? `, ${String(t.deadline_jam).slice(0, 5)}` : ""}</Text>
-            <Text numberOfLines={2} className="text-sm text-foreground">{t.judul}</Text>
-          </Pressable>
-        ))}
-        <Pressable onPress={() => onBuka(null)} className="mt-2"><Text className="text-xs font-medium text-primary">Lihat semua</Text></Pressable>
+  if (items === null) return <View className="flex-row items-center gap-2"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat forum kelas...</Text></View>;
+  if (urut.length === 0) {
+    return (
+      <View className="rounded-2xl border border-dashed border-border p-8">
+        <Text className="text-center text-sm text-muted-foreground">Belum ada kegiatan di kelas ini.{mode === "guru" ? ' Buat tugas atau materi pertama di tab "Tugas kelas".' : ""}</Text>
       </View>
-      {items === null ? (
-        <View className="flex-row items-center gap-2"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat aliran kelas...</Text></View>
-      ) : urut.length === 0 ? (
-        <View className="rounded-2xl border border-dashed border-border p-8">
-          <Text className="text-center text-sm text-muted-foreground">Belum ada kegiatan di kelas ini.{mode === "guru" ? ' Buat tugas atau materi pertama di tab "Tugas kelas".' : ""}</Text>
-        </View>
-      ) : urut.map((t) => (
-        <Pressable key={t.id} onPress={() => onBuka(t)} className="rounded-2xl border border-border bg-card p-4 flex-row gap-3">
-          <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: t0.dari }}>
-            {t.jenis === "tugas" ? <ClipboardList size={18} color="#fff" /> : <BookOpen size={18} color="#fff" />}
+    );
+  }
+  return (
+    <View className="gap-2">
+      {urut.map((t) => {
+        const n = jumlah[String(t.id)] ?? 0;
+        return (
+          <View key={t.id} className="rounded-2xl border border-border bg-card overflow-hidden">
+            <Pressable onPress={() => onBuka(t)} className="flex-row items-center gap-3 px-4 py-3">
+              <View className="w-10 h-10 rounded-full bg-primary items-center justify-center">
+                {t.jenis === "tugas" ? <ClipboardList size={18} color={colors.primaryForeground} /> : <BookOpen size={18} color={colors.primaryForeground} />}
+              </View>
+              <View className="flex-1">
+                <Text className="text-[15px] text-foreground">{t.jenis === "tugas" ? "Tugas baru" : "Materi baru"}: {t.judul}</Text>
+                <Text className="text-xs text-muted-foreground">{tglPendek(t.tanggal)}{t.jenis === "tugas" && t.deadline ? ` · Batas waktu ${tglPendek(t.deadline)}` : ""}</Text>
+              </View>
+            </Pressable>
+            <Pressable onPress={() => onBuka(t, true)} className="border-t border-border px-4 py-2.5">
+              <Text className="text-sm font-medium text-primary">{n > 0 ? `${n} komentar kelas` : "Tambahkan komentar kelas"}</Text>
+            </Pressable>
           </View>
-          <View className="flex-1">
-            <Text className="text-sm text-foreground">{mode === "ortu" && t.guru_nama ? t.guru_nama : k.guruNama ?? "Guru"} memposting {t.jenis === "tugas" ? "tugas baru" : "materi baru"}: <Text className="font-medium">{t.judul}</Text></Text>
-            <Text className="text-xs text-muted-foreground mt-0.5">{tglPendek(t.tanggal)}{t.jenis === "tugas" && t.deadline ? ` · Tenggat ${tglPendek(t.deadline)}` : ""}</Text>
-            {t.jenis === "tugas" && mode === "ortu" ? (
-              <Text className={`self-start mt-1.5 text-[11px] rounded-full px-2 py-0.5 overflow-hidden ${t.status_pengerjaan === "sudah" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
-                {t.status_pengerjaan === "sudah" ? (t.nilai ? `Dinilai: ${t.nilai}` : "Sudah dikumpulkan") : "Belum dikerjakan"}
-              </Text>
-            ) : null}
-            {t.jenis === "tugas" && mode === "guru" ? <Text className="text-[11px] text-muted-foreground mt-1">{t.jumlah_selesai ?? 0} dari {k.jumlahSiswa} siswa sudah mengumpulkan</Text> : null}
-          </View>
-        </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -224,9 +223,11 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
   const [tab, setTab] = useState<TabKelas>("aliran");
   const [jenisKerja, setJenisKerja] = useState<"tugas" | "materi">("tugas");
   const [bukaAwal, setBukaAwal] = useState<number | null>(null);
+  const [fokusKomentar, setFokusKomentar] = useState(false);
+  const [halaman, setHalaman] = useState(false); // halaman satu tugas/materi terbuka: banner + tab kelas disembunyikan (seperti Classroom)
   const kunci = kunciDari(k);
   const tabs: { id: TabKelas; label: string }[] = [
-    { id: "aliran", label: "Aliran" }, { id: "tugas", label: "Tugas kelas" }, { id: "orang", label: "Orang" },
+    { id: "aliran", label: "Forum" }, { id: "tugas", label: "Tugas kelas" }, { id: "orang", label: "Orang" },
     ...(mode === "guru" ? [{ id: "nilai" as TabKelas, label: "Nilai" }] : []),
   ];
   const kepala = (
@@ -257,7 +258,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
     </View>
   );
   const isiTab = () => {
-    if (tab === "aliran") return <Aliran k={k} mode={mode} studentCacheId={studentCacheId} onBuka={(t) => { if (t) { setJenisKerja(t.jenis); setBukaAwal(t.id); } else setBukaAwal(null); setTab("tugas"); }} />;
+    if (tab === "aliran") return <Aliran k={k} mode={mode} studentCacheId={studentCacheId} onBuka={(t, komentar) => { if (t) { setJenisKerja(t.jenis); setBukaAwal(t.id); setFokusKomentar(Boolean(komentar)); } else setBukaAwal(null); setTab("tugas"); }} />;
     if (tab === "orang") return <Orang k={k} mode={mode} studentCacheId={studentCacheId} />;
     if (tab === "nilai") return <Nilai k={k} onBukaTugas={() => { setJenisKerja("tugas"); setTab("tugas"); }} />;
     return null;
@@ -280,14 +281,14 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
   }
   return (
     <View className="bg-background rounded-2xl overflow-hidden">
-      {kepala}
+      {halaman ? null : kepala}
       {tabTugas ? (
         <View>
-          {pilihJenis}
-          <View className="p-4">
+          {halaman ? null : pilihJenis}
+          <View className={halaman ? "" : "p-4"}>
             {studentCacheId !== undefined ? (jenisKerja === "tugas"
-              ? <SiswaTugasScreen key={`t${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} />
-              : <SiswaMateriScreen key={`m${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} />) : null}
+              ? <SiswaTugasScreen key={`t${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} fokusKomentar={fokusKomentar} onHalaman={setHalaman} />
+              : <SiswaMateriScreen key={`m${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} fokusKomentar={fokusKomentar} onHalaman={setHalaman} />) : null}
           </View>
         </View>
       ) : <View className="p-4">{isiTab()}</View>}

@@ -7,7 +7,8 @@ import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { SimplePicker } from "../ui/SimplePicker";
-import { KomentarPribadi } from "./KomentarPribadi";
+import { KomentarPribadiLipat } from "./KomentarPribadi";
+import { ItemKelasHalaman } from "./ItemKelasHalaman";
 import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
 import { api, API_URL } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -72,7 +73,7 @@ interface Props {
 // semua baris di layar ini pasti tugas, filter dropdown Mata Pelajaran
 // ditambahkan, dan studentCacheId murni PROP dari shell (AkademikSiswaScreen)
 // - ChildSwitcher/myChildren() TIDAK dipanggil di sini.
-export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci, bukaAwalId }: Props & { kunci?: KunciKelas; bukaAwalId?: number }) {
+export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci, bukaAwalId, onHalaman }: Props & { kunci?: KunciKelas; bukaAwalId?: number; fokusKomentar?: boolean; onHalaman?: (buka: boolean) => void }) {
   const colors = useThemeColors();
   // allTugas = hasil fetch TANPA filter mapel, dipakai HANYA utk membangun
   // opsi dropdown (tidak ada endpoint daftar mapel terpisah sisi siswa).
@@ -82,6 +83,8 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu tugas (seperti Google Classroom).
   const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
+  useEffect(() => { onHalaman?.(Boolean(kunci && bukaId !== null)); }, [bukaId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onHalaman?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -215,6 +218,113 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
     );
   }
 
+    const panelTugasAnda = (t: TugasRow) => (
+      <View className="mx-4 mb-4 rounded-2xl border border-border p-4 gap-3" accessibilityLabel="Tugas Anda">
+        <View className="flex-row items-center justify-between gap-2">
+          <Text className="text-base font-medium text-foreground">Tugas Anda</Text>
+          <Text className={`text-sm font-medium ${t.status_pengerjaan === "sudah" ? "text-green-600" : t.terkunci ? "text-red-600" : "text-muted-foreground"}`}>
+            {t.status_pengerjaan === "sudah" ? (Number(t.terlambat) === 1 ? "Diserahkan (terlambat)" : "Diserahkan") : t.terkunci ? "Pengumpulan ditutup" : "Belum diserahkan"}
+          </Text>
+        </View>
+              <View className="gap-2">
+                <View className="flex-row items-center gap-2 flex-wrap">
+                  {t.status_pengerjaan === "sudah" && (
+                    <>
+                      <Badge variant="success">
+                        <CheckCircle size={11} color={colors.primary} /> Sudah Dikerjakan
+                      </Badge>
+                      {Number(t.terlambat) === 1 && <Badge variant="warning">Terlambat</Badge>}
+                    </>
+                  )}
+                  {t.terkunci && t.status_pengerjaan !== "sudah" && (
+                    // Disembunyikan HANYA sbg kejelasan - penolakan sungguhannya
+                    // di server (routes/tugas.js), tidak bisa ditembus.
+                    <Badge variant="error">Pengumpulan ditutup guru</Badge>
+                  )}
+                  {!t.terkunci && activeFormId !== t.id && (
+                    <Button size="sm" variant={t.status_pengerjaan === "sudah" ? "outline" : "primary"} onPress={() => bukaFormJawaban(t)}>
+                      {t.status_pengerjaan === "sudah" ? <Pencil size={13} color={colors.primary} /> : <Send size={13} color={colors.primaryForeground} />}
+                      {"  "}{t.status_pengerjaan === "sudah" ? "Ubah Jawaban" : "Isi Jawaban"}
+                    </Button>
+                  )}
+                </View>
+
+                {/* Jawaban yang sudah dikirim - ditampilkan walau form sedang tertutup */}
+                {activeFormId !== t.id && (!!t.jawaban_teks || !!t.jawaban_lampiran_filename) && (
+                  <View className="bg-muted rounded-xl px-3 py-2">
+                    <Text className="text-[10px] font-semibold text-muted-foreground mb-1">Jawaban Anda</Text>
+                    {!!t.jawaban_teks && <Text className="text-xs text-foreground">{t.jawaban_teks}</Text>}
+                    {!!t.jawaban_lampiran_filename && (
+                      <Pressable onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${t.jawaban_lampiran_filename}`)} className="flex-row items-center gap-1.5 mt-1 self-start">
+                        <FileText size={13} color={colors.primary} />
+                        <Text className="text-xs font-medium text-primary underline" numberOfLines={1}>{t.jawaban_lampiran_nama_asli}</Text>
+                        {typeof t.jawaban_lampiran_ukuran === "number" && (
+                          <Text className="text-[10px] text-muted-foreground">({formatUkuranBerkas(t.jawaban_lampiran_ukuran)})</Text>
+                        )}
+                      </Pressable>
+                    )}
+                  </View>
+                )}
+
+                {/* Form isi/ubah jawaban - 1 kartu accordion */}
+                {activeFormId === t.id && (
+                  <View className="gap-2 bg-muted rounded-xl p-3">
+                    <Input
+                      value={jawabanTeks}
+                      onChangeText={setJawabanTeks}
+                      placeholder="Tulis jawaban di sini (opsional kalau melampirkan berkas)..."
+                      multiline
+                      numberOfLines={3}
+                      style={{ minHeight: 72, textAlignVertical: "top", paddingTop: 12 }}
+                    />
+                    {lampiranBaru ? (
+                      <View className="flex-row items-center justify-between gap-2 bg-card rounded-lg px-3 py-2">
+                        <View className="flex-row items-center gap-1.5 flex-1">
+                          <FileText size={13} color={colors.primary} />
+                          <Text className="text-xs text-foreground flex-1" numberOfLines={1}>{lampiranBaru.name}</Text>
+                          <Text className="text-[10px] text-muted-foreground">({formatUkuranBerkas(lampiranBaru.size)})</Text>
+                        </View>
+                        <Pressable onPress={() => setLampiranBaru(null)}>
+                          <X size={14} color={colors.mutedForeground} />
+                        </Pressable>
+                      </View>
+                    ) : (
+                      <Pressable onPress={pilihLampiranJawaban} className="flex-row items-center gap-1.5 bg-card rounded-lg px-3 py-2 self-start">
+                        <Paperclip size={13} color={colors.primary} />
+                        <Text className="text-xs text-primary">{t.jawaban_lampiran_filename ? "Ganti lampiran" : "Lampirkan berkas"} (maks {MAX_LAMPIRAN_MB} MB)</Text>
+                      </Pressable>
+                    )}
+                    {!!formError && <Text className="text-xs text-red-600 dark:text-red-400">{formError}</Text>}
+                    <View className="flex-row items-center gap-2">
+                      <Button size="sm" onPress={() => kirimJawaban(t)} disabled={submitting} loading={submitting}>
+                        <Send size={13} color={colors.primaryForeground} />{"  "}Kirim Jawaban
+                      </Button>
+                      <Button size="sm" variant="outline" onPress={tutupFormJawaban} disabled={submitting}>Batal</Button>
+                    </View>
+                  </View>
+                )}
+              </View>
+
+              {(t.nilai || t.catatan_guru) && (
+                <View className="mt-3 pt-3 border-t border-border">
+                  <View className="flex-row items-center gap-1.5">
+                    <Award size={14} color={colors.primary} />
+                    <Text className="text-xs font-semibold text-foreground">
+                      Penilaian Guru{t.nilai ? `: ${t.nilai}` : ""}
+                    </Text>
+                  </View>
+                  {!!t.catatan_guru && <Text className="text-xs text-muted-foreground mt-1">{t.catatan_guru}</Text>}
+                </View>
+              )}
+        <KomentarPribadiLipat tugasId={t.id} studentCacheId={studentCacheId} />
+      </View>
+    );
+    const itemBuka = kunci && bukaId !== null ? tugasList.find((x) => x.id === bukaId) : undefined;
+    if (itemBuka) {
+      return (
+        <ItemKelasHalaman item={{ ...itemBuka, jenis: "tugas" }} studentCacheId={studentCacheId} panelTugasAnda={panelTugasAnda(itemBuka)} onKembali={() => { tutupFormJawaban(); setBukaId(null); }} />
+      );
+    }
   return (
     <View className="gap-3">
       {!kunci ? (<Text className="text-xs text-muted-foreground -mt-1">
@@ -228,16 +338,22 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
       {tugasList.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada tugas untuk kelas ini.</Text>
       ) : kunci && bukaId === null ? (
-        <View className="gap-2">
+        <View>
           {tugasList.map((t) => (
-            <Pressable key={t.id} onPress={() => setBukaId(t.id)} accessibilityRole="button" className="rounded-2xl border border-border bg-card p-3.5 flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center"><ClipboardList size={18} color={colors.primary} /></View>
+            <Pressable key={t.id} onPress={() => setBukaId(t.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
+              <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><ClipboardList size={18} color={colors.primaryForeground} /></View>
               <View className="flex-1">
-                <Text numberOfLines={1} className="text-sm font-medium text-foreground">{t.judul}</Text>
-                <Text numberOfLines={1} className="text-xs text-muted-foreground">{t.deadline ? `Tenggat ${formatDateFull(t.deadline)}` : formatDateFull(t.tanggal)}</Text>
+                <Text numberOfLines={1} className="text-[15px] text-foreground">{t.judul}</Text>
+                <Text numberOfLines={1} className="text-xs text-muted-foreground">{t.deadline ? `Batas waktu ${new Date(String(t.deadline).slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}` : "Tak ada batas waktu"}</Text>
               </View>
-              <Text className={`text-[11px] rounded-full px-2 py-0.5 overflow-hidden ${t.status_pengerjaan === "sudah" ? "bg-green-100 text-green-800" : t.terkunci ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{t.status_pengerjaan === "sudah" ? (t.nilai ? `Nilai ${t.nilai}` : "Sudah") : t.terkunci ? "Ditutup" : "Belum"}</Text>
-              <ChevronRight size={16} color={colors.mutedForeground} />
+              <View className="items-end">
+                {t.status_pengerjaan === "sudah" ? (
+                  <>
+                    <Text className="text-xs font-medium text-green-600">{t.nilai ? `Nilai ${t.nilai}` : "Diserahkan"}</Text>
+                    {Number(t.terlambat) === 1 ? <Text className="text-[11px] text-muted-foreground">Terlambat diselesaikan</Text> : null}
+                  </>
+                ) : t.terkunci ? <Text className="text-xs font-medium text-red-600">Ditutup</Text> : null}
+              </View>
             </Pressable>
           ))}
         </View>
@@ -366,7 +482,6 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
                 </View>
               )}
             </Card>
-            {kunci && bukaId !== null ? <KomentarPribadi tugasId={t.id} studentCacheId={studentCacheId} /> : null}
             </React.Fragment>
           ))}
         </View>
