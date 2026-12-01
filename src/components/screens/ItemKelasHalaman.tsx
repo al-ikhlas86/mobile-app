@@ -3,7 +3,7 @@
 // panel "Tugas Anda" (tugas saja), lalu "Komentar kelas" dengan kolom tulis. Menggantikan seluruh tampilan kelas saat dibuka.
 import React from "react";
 import { View, Text, Pressable, Linking } from "react-native";
-import { ArrowLeft, BookOpen, ClipboardList, FileText, MessageSquare } from "lucide-react-native";
+import { ArrowLeft, BookOpen, ClipboardList, FileText } from "lucide-react-native";
 import { API_URL } from "../../services/api";
 import { KomentarKelas } from "./KomentarKelas";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -37,16 +37,14 @@ export function ItemKelasHalaman({ item, studentCacheId, panelTugasAnda, onKemba
         <Pressable onPress={onKembali} accessibilityLabel="Kembali ke daftar" hitSlop={8} className="p-2"><ArrowLeft size={20} color={colors.foreground} /></Pressable>
         <View className="flex-row items-center gap-1.5"><Ikon size={15} color={colors.mutedForeground} /><Text className="text-sm text-muted-foreground">{item.jenis === "tugas" ? "Tugas" : "Materi"}</Text></View>
       </View>
-      <View className="px-4 pt-4 pb-3">
+      <View className="px-4 pt-3 pb-3">
         <Text className="text-[22px] leading-7 text-foreground">{item.judul}</Text>
         <Text className="text-xs text-muted-foreground mt-1">{item.guru_nama ?? "Guru"}{item.mata_pelajaran_nama ? ` · ${item.mata_pelajaran_nama}` : ""} · Diposting {tgl(item.tanggal)}</Text>
         {item.jenis === "tugas" ? (
           <Text className="text-sm text-foreground mt-2">{item.deadline ? `Batas waktu ${tgl(item.deadline)}${item.deadline_jam ? `, ${String(item.deadline_jam).slice(0, 5)} WIB` : ""}` : "Tak ada batas waktu"}</Text>
         ) : null}
-        <View className="mt-3 flex-row items-center gap-2"><MessageSquare size={16} color={colors.primary} /><Text className="text-sm font-medium text-primary">Komentar kelas ada di bagian bawah</Text></View>
       </View>
-      <View className="h-px bg-border" />
-      {item.deskripsi ? <Text className="px-4 py-4 text-sm text-foreground">{item.deskripsi}</Text> : null}
+      {item.deskripsi ? <Text className="px-4 pb-3 text-sm text-foreground">{item.deskripsi}</Text> : null}
       {item.lampiran_filename ? (
         <View className="px-4 pb-4">
           <Text className="text-sm font-medium text-foreground mb-2">Lampiran</Text>
@@ -60,7 +58,6 @@ export function ItemKelasHalaman({ item, studentCacheId, panelTugasAnda, onKemba
         </View>
       ) : null}
       {panelTugasAnda}
-      <View className="h-px bg-border" />
       <KomentarKelas tugasId={item.id} studentCacheId={studentCacheId} />
     </View>
   );

@@ -37,16 +37,12 @@ export function KomentarKelas({ tugasId, studentCacheId }: { tugasId: number; st
 
   return (
     <View accessibilityLabel="Komentar kelas">
-      <View className="flex-row items-center gap-2 px-4 py-3">
-        <MessageSquare size={17} color={colors.primary} />
-        <Text className="text-base font-medium text-foreground">Komentar kelas</Text>
-        {daftar && daftar.length > 0 ? <Text className="text-sm text-muted-foreground">({daftar.length})</Text> : null}
-      </View>
+      {daftar !== null && daftar.length > 0 ? (
+        <View className="flex-row items-center gap-2 px-4 pt-3 pb-1"><MessageSquare size={15} color={colors.primary} /><Text className="text-sm font-medium text-foreground">{daftar.length} komentar kelas</Text></View>
+      ) : null}
       {daftar === null ? (
-        <View className="flex-row items-center gap-2 px-4 pb-3"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat...</Text></View>
-      ) : daftar.length === 0 ? (
-        <Text className="px-4 pb-3 text-sm text-muted-foreground">Tidak ada komentar</Text>
-      ) : daftar.map((k) => (
+        <View className="flex-row items-center gap-2 px-4 py-3"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat...</Text></View>
+      ) : daftar.length === 0 ? null : daftar.map((k) => (
         <View key={k.id} className="flex-row gap-3 px-4 py-2.5">
           <Avatar nama={k.nama} url={k.avatar_url} ukuran={32} tonjol={k.peran === "guru"} />
           <View className="flex-1">
@@ -56,7 +52,7 @@ export function KomentarKelas({ tugasId, studentCacheId }: { tugasId: number; st
         </View>
       ))}
       {galat ? <Text className="px-4 text-xs text-red-600">{galat}</Text> : null}
-      <View className="border-t border-border px-3 py-2.5 flex-row items-center gap-2">
+      <View className={`${daftar && daftar.length === 0 ? "border-t border-border" : ""} px-3 py-2 flex-row items-center gap-2`}>
         <TextInput value={isi} onChangeText={(v) => setIsi(v.slice(0, MAKS))} placeholder="Tambahkan komentar kelas" placeholderTextColor={colors.mutedForeground} accessibilityLabel="Tambahkan komentar kelas"
           className="flex-1 bg-input-background border border-border rounded-full px-4 py-2.5 text-sm text-foreground" returnKeyType="send" onSubmitEditing={() => void kirim()} />
         <Pressable onPress={() => void kirim()} disabled={mengirim || isi.trim() === ""} accessibilityLabel="Kirim komentar" hitSlop={8} className={`h-10 w-10 items-center justify-center ${mengirim || isi.trim() === "" ? "opacity-40" : ""}`}>
