@@ -324,14 +324,15 @@ export function KelasScreen({ mode, studentCacheId, studentNama, kelasNama }: Pr
 
   const isi = (
     <View className="gap-4">
-      <View className="flex-row gap-2">
-        {[false, true].map((a) => (
-          <Pressable key={String(a)} onPress={() => setArsip(a)} accessibilityRole="button" accessibilityState={{ selected: arsip === a }}
-            className={`flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${arsip === a ? "bg-primary border-primary" : "bg-card border-border"}`}>
-            {a ? <Archive size={14} color={arsip === a ? "#fff" : colors.mutedForeground} /> : <GraduationCap size={14} color={arsip === a ? "#fff" : colors.mutedForeground} />}
-            <Text className={`text-sm font-medium ${arsip === a ? "text-white" : "text-foreground"}`}>{a ? "Diarsipkan" : "Kelas aktif"}</Text>
-          </Pressable>
-        ))}
+      <View className="flex-row items-end justify-between gap-3">
+        <View>
+          <Text className="text-base font-semibold text-foreground">{arsip ? "Kelas diarsipkan" : "Kelas aktif"}</Text>
+          <Text className="text-xs text-muted-foreground">{daftar === null ? "Memuat..." : `${daftar.length} kelas`}</Text>
+        </View>
+        <Pressable onPress={() => setArsip(!arsip)} accessibilityRole="button" hitSlop={8} className="flex-row items-center gap-1.5 py-1">
+          {arsip ? <ArrowLeft size={14} color={colors.primary} /> : <Archive size={14} color={colors.primary} />}
+          <Text className="text-sm font-medium text-primary">{arsip ? "Kelas aktif" : "Diarsipkan"}</Text>
+        </Pressable>
       </View>
       {galat ? <Text className="text-sm text-red-600">{galat}</Text> : null}
       {daftar === null ? (
