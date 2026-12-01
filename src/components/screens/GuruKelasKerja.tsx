@@ -82,7 +82,8 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
         <View className="flex-row items-center gap-2 py-4"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat...</Text></View>
       ) : daftar.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada tugas atau materi di kelas ini.{!alumni ? ' Ketuk "Buat" untuk menambahkan.' : ""}</Text>
-      ) : daftar.map((b) => (
+      ) : (
+        <View className="rounded-2xl bg-card border border-border overflow-hidden px-3">{daftar.map((b) => (
         <Pressable key={b.id} onPress={() => { setBukaId(b.id); setMode("item"); }} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
           <View className="w-10 h-10 rounded-full bg-primary items-center justify-center">{b.jenis === "tugas" ? <ClipboardList size={18} color={colors.primaryForeground} /> : <BookOpen size={18} color={colors.primaryForeground} />}</View>
           <View className="flex-1">
@@ -91,7 +92,7 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
           </View>
           {b.jenis === "tugas" ? <View className="items-end"><Text className="text-xs font-medium text-foreground">{b.jumlah_selesai ?? 0}</Text><Text className="text-[11px] text-muted-foreground">diserahkan</Text></View> : null}
         </Pressable>
-      ))}
+      ))}</View>)}
     </ScrollView>
   );
 }

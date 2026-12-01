@@ -12,9 +12,10 @@ import { getTodayLocal } from "../../utils/formatters";
 import type { RoleName } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
+import { Avatar } from "../Avatar";
 
 type Entitas = "siswa" | "guru" | "karyawan";
-interface AttendanceRow { id: number; entity_name: string; kelas_nama?: string | null; jabatan?: string | null; check_in_time: string | null; check_out_time: string | null; status: string; }
+interface AttendanceRow { id: number; entity_name: string; avatar_url?: string | null; kelas_nama?: string | null; jabatan?: string | null; check_in_time: string | null; check_out_time: string | null; status: string; }
 interface ClassOption { tingkat: string; kelas: string; label: string; }
 
 // Jawaban GET /api/attendance/akses (lihat backend services/attendanceAkses.js) - port 1:1 dari webview (2026-10-02).
@@ -172,7 +173,7 @@ export function PresensiAdminTU({ onNavigate }: Props = {}) {
         renderItem={({ item }) => (
           <Card padding="sm">
             <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center"><Text className="text-primary font-bold text-sm">{item.entity_name.charAt(0)}</Text></View>
+              <Avatar nama={item.entity_name} url={item.avatar_url} ukuran={40} />
               <View className="flex-1">
                 <Text className="text-sm font-semibold text-foreground">{item.entity_name}</Text>
                 <Text className="text-xs text-muted-foreground">{item.kelas_nama ?? item.jabatan ?? LABEL_TAB[tab]} {item.check_in_time ? `· ${item.check_in_time} WIB` : ""}</Text>

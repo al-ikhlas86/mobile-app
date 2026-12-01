@@ -4,12 +4,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { ChevronDown, ChevronUp, MessageSquare, Send } from "lucide-react-native";
 import { api } from "../../services/api";
+import { Avatar } from "../Avatar";
 import { useThemeColors } from "../../context/ThemeContext";
 
-interface Komentar { id: number; peran: "guru" | "orang_tua"; nama: string; isi: string; waktu: string; saya: boolean }
+interface Komentar { id: number; peran: "guru" | "orang_tua"; nama: string; isi: string; waktu: string; saya: boolean; avatar_url?: string | null }
 const MAKS = 1000;
 const waktuPendek = (s: string) => new Date(s).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const inisial = (n: string) => n.replace(/^Orang tua\s+/i, "").trim().slice(0, 1).toUpperCase() || "?";
 
 export function KomentarKelas({ tugasId, studentCacheId }: { tugasId: number; studentCacheId?: number }) {
   const colors = useThemeColors();
@@ -48,9 +48,7 @@ export function KomentarKelas({ tugasId, studentCacheId }: { tugasId: number; st
         <Text className="px-4 pb-3 text-sm text-muted-foreground">Tidak ada komentar</Text>
       ) : daftar.map((k) => (
         <View key={k.id} className="flex-row gap-3 px-4 py-2.5">
-          <View className={`w-8 h-8 rounded-full items-center justify-center ${k.peran === "guru" ? "bg-primary" : "bg-muted"}`}>
-            <Text className={`text-xs font-medium ${k.peran === "guru" ? "text-primary-foreground" : "text-foreground"}`}>{inisial(k.nama)}</Text>
-          </View>
+          <Avatar nama={k.nama} url={k.avatar_url} ukuran={32} tonjol={k.peran === "guru"} />
           <View className="flex-1">
             <Text className="text-sm text-foreground"><Text className="font-medium">{k.saya ? "Anda" : k.nama}</Text>{k.peran === "guru" && !k.saya ? <Text className="text-muted-foreground"> · Guru</Text> : null}<Text className="text-xs text-muted-foreground"> · {waktuPendek(k.waktu)}</Text></Text>
             <Text className="text-sm text-foreground">{k.isi}</Text>

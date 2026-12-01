@@ -148,7 +148,7 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
       {materiList.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada materi untuk kelas ini.</Text>
       ) : kunci && bukaId === null ? (
-        <View>
+        <View className="rounded-2xl bg-card border border-border overflow-hidden px-3">
           {materiList.map((m) => (
             <Pressable key={m.id} onPress={() => setBukaId(m.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
               <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><BookOpen size={18} color={colors.primaryForeground} /></View>

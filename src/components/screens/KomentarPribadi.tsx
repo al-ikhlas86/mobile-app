@@ -4,9 +4,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { ChevronDown, ChevronUp, MessageCircle, Send } from "lucide-react-native";
 import { api } from "../../services/api";
+import { Avatar } from "../Avatar";
 import { useThemeColors } from "../../context/ThemeContext";
 
-interface Komentar { id: number; peran: "guru" | "orang_tua"; nama: string; isi: string; waktu: string; saya: boolean }
+interface Komentar { id: number; peran: "guru" | "orang_tua"; nama: string; isi: string; waktu: string; saya: boolean; avatar_url?: string | null }
 const MAKS = 1000;
 const waktuPendek = (s: string) => new Date(s).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -47,9 +48,12 @@ export function KomentarPribadi({ tugasId, studentCacheId, untukGuru = false }: 
       ) : (
         <View className="gap-2">
           {daftar.map((k) => (
-            <View key={k.id} className={`max-w-[88%] rounded-2xl px-3 py-2 ${k.saya ? "self-end bg-primary" : "self-start bg-muted"}`}>
+            <View key={k.id} className={`max-w-[92%] flex-row items-end gap-1.5 ${k.saya ? "self-end flex-row-reverse" : "self-start"}`}>
+              <Avatar nama={k.nama} url={k.avatar_url} ukuran={26} tonjol={k.peran === "guru"} />
+              <View className={`flex-shrink rounded-2xl px-3 py-2 ${k.saya ? "bg-primary" : "bg-muted"}`}>
               <Text className={`text-[10px] mb-0.5 ${k.saya ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{k.saya ? "Anda" : k.peran === "guru" ? `${k.nama} (guru)` : k.nama} · {waktuPendek(k.waktu)}</Text>
               <Text className={`text-sm ${k.saya ? "text-primary-foreground" : "text-foreground"}`}>{k.isi}</Text>
+              </View>
             </View>
           ))}
         </View>

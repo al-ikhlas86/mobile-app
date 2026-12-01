@@ -276,12 +276,12 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
     );
   }
   return (
-    <View className="bg-background rounded-2xl overflow-hidden">
+    <View className="bg-background" style={{ marginHorizontal: -16 }}>
       {halaman ? null : kepala}
       {tabTugas ? (
         <View>
           {halaman ? null : pilihJenis}
-          <View className={halaman ? "" : "p-4"}>
+          <View className={halaman ? "px-4" : "p-4"}>
             {studentCacheId !== undefined ? (jenisKerja === "tugas"
               ? <SiswaTugasScreen key={`t${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} fokusKomentar={fokusKomentar} onHalaman={setHalaman} />
               : <SiswaMateriScreen key={`m${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} fokusKomentar={fokusKomentar} onHalaman={setHalaman} />) : null}
