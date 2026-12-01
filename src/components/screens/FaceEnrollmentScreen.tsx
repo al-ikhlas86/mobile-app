@@ -60,6 +60,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   const isChild = target === "child";
   const [permission, requestPermission] = useCameraPermissions();
   const [loading, setLoading] = useState(true);
+  const [gantiAnak, setGantiAnak] = useState(false);
   const [error, setError] = useState("");
   const [complete, setComplete] = useState(false);
   const [terkumpul, setTerkumpul] = useState(0); // foto depan tersimpan (0..TOTAL_FOTO)
@@ -98,10 +99,12 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     setStatus((prev) => (prev.kind === kind && prev.text === text ? prev : { kind, text }));
   }, []);
 
-  const loadStatus = async (childId?: number) => {
-    setLoading(true);
+  // senyap = ganti anak: layar TIDAK diganti "Memuat..." (itu yang bikin tampilan kedip/geser); isi lama tetap tampil (agak pudar) sampai status anak baru tiba.
+  const loadStatus = async (childId?: number, senyap = false) => {
+    if (senyap) setGantiAnak(true); else setLoading(true);
     const res = isChild ? await api.faceChildStatus(childId) : await api.faceStatus();
     setLoading(false);
+    setGantiAnak(false);
     if (res.success && res.data) {
       setComplete(res.data.complete);
       setTerkumpul(Math.min(TOTAL_FOTO, (res.data.samples as string[]).filter((s) => /^front_\d+$/.test(s)).length));
@@ -135,10 +138,8 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     stopCamera();
     setShowSuccess(false);
     setActiveChildId(id);
-    setComplete(false);
-    setTerkumpul(0);
     setError("");
-    await loadStatus(id);
+    await loadStatus(id, true);
   }
 
   // Anak dipilih di layar lain / lewat notifikasi -> pendaftaran wajah ikut anak yang sama.
@@ -153,6 +154,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
   // Mengembalikan true kalau kamera berhasil diaktifkan.
   async function startCamera(): Promise<boolean> {
+    if (gantiAnak) return false; // status anak baru belum tiba
     setError("");
     setShowSuccess(false);
     setStarting(true);

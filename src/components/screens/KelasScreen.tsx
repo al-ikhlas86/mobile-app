@@ -70,6 +70,7 @@ function KartuKelas({ k, mode, onBuka, onArsip }: { k: KelasItem; mode: "guru" |
         <View className="flex-row items-end justify-between gap-2 mt-auto pt-6">
           <Text numberOfLines={1} className="text-white text-[13px] flex-shrink">{mode === "ortu" ? k.guruNama ?? "" : `${k.jumlahSiswa} siswa`}</Text>
           {mode === "guru" && k.jumlahTugasAktif > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-full px-2.5 py-0.5">{k.jumlahTugasAktif} tugas aktif</Text> : null}
+          {mode === "ortu" && (k.baru ?? 0) > 0 ? <Text className="text-primary text-[11px] font-semibold bg-white rounded-full px-2.5 py-0.5">{k.baru} baru</Text> : null}
           {mode === "ortu" && (k.belumDikerjakan ?? 0) > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-full px-2.5 py-0.5">{k.belumDikerjakan} belum dikerjakan</Text> : null}
         </View>
       </Pressable>

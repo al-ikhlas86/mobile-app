@@ -46,6 +46,7 @@ interface TugasRow {
   lampiran_filename: string | null;
   lampiran_nama_asli: string | null;
   lampiran_ukuran: number | null;
+  baru?: number | boolean | null; // belum pernah dibuka akun ini (tanda Baru)
   jawaban_teks: string | null;
   jawaban_lampiran_filename: string | null;
   jawaban_lampiran_nama_asli: string | null;
@@ -94,6 +95,16 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
     if (tugasList.some((x) => x.id === bukaId)) { onHalaman?.(true); return; }
     setBukaId(null);
     onHalaman?.(false);
+  }, [bukaId, loading, tugasList]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Membuka tugas/materi yang masih bertanda Baru: catat di server dan hilangkan tandanya di daftar (lencana Akademik ikut turun saat polling berikutnya).
+  useEffect(() => {
+    if (bukaId === null || loading) return;
+    const it = tugasList.find((x) => x.id === bukaId);
+    if (!it || !it.baru) return;
+    const tandai = (l: TugasRow[]) => l.map((x) => (x.id === bukaId ? { ...x, baru: 0 } : x));
+    setTugasList(tandai); setAllTugas(tandai);
+    void api.tugasDibuka(bukaId);
   }, [bukaId, loading, tugasList]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Form "Isi Jawaban" - 1 per layar (accordion), bukan per-kartu, supaya
@@ -351,7 +362,7 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
             <Pressable key={t.id} onPress={() => setBukaId(t.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
               <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><ClipboardList size={18} color={colors.primaryForeground} /></View>
               <View className="flex-1">
-                <Text numberOfLines={1} className="text-[15px] text-foreground">{t.judul}</Text>
+                <Text numberOfLines={1} className={`text-[15px] text-foreground ${t.baru ? "font-semibold" : ""}`}>{t.judul}</Text>
                 <Text numberOfLines={1} className="text-xs text-muted-foreground">{t.deadline ? `Batas waktu ${new Date(String(t.deadline).slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}` : "Tak ada batas waktu"}</Text>
               </View>
               <View className="items-end">
@@ -362,6 +373,7 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
                   </>
                 ) : t.terkunci ? <Text className="text-xs font-medium text-red-600">Ditutup</Text> : null}
               </View>
+              {t.baru ? <View className="rounded-full bg-primary px-2 py-0.5"><Text className="text-[10px] font-medium text-primary-foreground">Baru</Text></View> : null}
             </Pressable>
           ))}
         </View>

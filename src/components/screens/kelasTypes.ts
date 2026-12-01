@@ -21,6 +21,7 @@ export interface KelasItem {
   jumlahTugasAktif: number;
   jumlahTotal: number;
   belumDikerjakan: number | null;
+  baru?: number; // jumlah tugas/materi yang belum pernah dibuka (orang tua)
   guruNama: string | null;
   diarsipkan: boolean;
   tema: number;

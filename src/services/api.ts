@@ -215,7 +215,7 @@ const JALUR_ORANG_TUA: RegExp[] = [
   /^\/api\/schedule\/anak\//,
   /^\/api\/raport\/anak\//,
   /^\/api\/tugas\/anak/,
-  /^\/api\/tugas\/\d+\/(tandai-selesai|kumpulkan-jawaban)/,
+  /^\/api\/tugas\/\d+\/(tandai-selesai|kumpulkan-jawaban|dibuka)/,
   /^\/api\/aduan\/(submit|mine)/,
   /^\/api\/face\/child\//,
   /^\/api\/keuangan-saya\/anak/,
@@ -584,6 +584,7 @@ export const api = {
     if (filter?.mataPelajaranSourceId !== undefined) qs.set("mataPelajaranSourceId", filter.mataPelajaranSourceId === null ? "null" : String(filter.mataPelajaranSourceId));
     return authedFetch(`/api/tugas/anak?${qs.toString()}`);
   },
+  tugasDibuka: (id: number) => authedFetch(`/api/tugas/${id}/dibuka`, { method: "POST" }), // orang tua: tandai sudah dibuka (hilangkan tanda Baru)
   tugasTandaiSelesai: (id: number, studentCacheId: number) =>
     authedFetch(`/api/tugas/${id}/tandai-selesai`, { method: "POST", body: JSON.stringify({ studentCacheId }) }),
   // Kirim jawaban SUNGGUHAN (teks dan/atau lampiran) - superset tandai-selesai
