@@ -239,20 +239,20 @@ export function JadwalPelajaranScreen({ mode }: { mode: "guru" | "anak" }) {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1 px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}>
+      <ScrollView className="flex-1 px-4 pt-3" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
         {mode === "anak" && <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />}
 
-        {mode === "anak" && child && (
-          <Card padding="md" className="bg-primary border-0">
+        {mode === "anak" && child && children.length <= 1 && (
+          <Card padding="sm" className="bg-primary border-0">
             <View className="flex-row items-center gap-4">
               <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center"><User size={22} color={colors.primaryForeground} /></View>
-              <View><Text className="text-primary-foreground font-bold text-base">{child.nama}</Text><Text className="text-primary-foreground text-sm">{child.kelas_nama ? `Kelas ${child.kelas_nama}` : "Kelas belum diatur"}</Text></View>
+              <View><Text className="text-primary-foreground font-bold text-base">{child.nama}</Text><Text className="text-primary-foreground text-sm">{child.kelas_nama ? `Kelas ${child.kelas_nama}` : "Kelas belum diatur"}</Text>{meta?.tahunAjaran ? <Text className="text-primary-foreground/70 text-xs mt-0.5">TA {meta.tahunAjaran} · Semester {meta.semester === "genap" ? "Genap" : "Ganjil"}</Text> : null}</View>
             </View>
           </Card>
         )}
 
         {meta?.message ? <Card padding="md"><Text className="text-sm text-muted-foreground text-center">{meta.message}</Text></Card> : null}
-        {meta?.tahunAjaran ? <Text className="text-xs text-muted-foreground text-center">Tahun Ajaran {meta.tahunAjaran} · Semester {meta.semester === "genap" ? "Genap" : "Ganjil"}</Text> : null}
+        {meta?.tahunAjaran && !(mode === "anak" && child && children.length <= 1) ? <Text className="text-xs text-muted-foreground text-center">Tahun Ajaran {meta.tahunAjaran} · Semester {meta.semester === "genap" ? "Genap" : "Ganjil"}</Text> : null}
 
         {!meta?.message && slots.length === 0 && (
           <Card padding="lg"><View className="items-center py-4"><Calendar size={32} color={colors.mutedForeground} /><Text className="text-sm text-muted-foreground mt-2">Belum ada jadwal pelajaran yang diatur.</Text></View></Card>
