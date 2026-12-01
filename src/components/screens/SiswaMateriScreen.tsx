@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native"
 import { BookOpen, Paperclip, AlertCircle } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { SimplePicker } from "../ui/SimplePicker";
+import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
 import { api, API_URL } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 
@@ -47,13 +48,13 @@ interface Props {
 // Port native dari webview SiswaMateriScreen.tsx (2026-09-24) -
 // studentCacheId dari PROP (dikelola shell AkademikSiswaScreen), bukan
 // ChildSwitcher/myChildren() sendiri di file ini.
-export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama }: Props) {
+export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunci }: Props & { kunci?: KunciKelas }) {
   // allMateri = hasil fetch TANPA filter mapel, dipakai HANYA utk membangun
   // opsi dropdown (tidak ada endpoint daftar mapel terpisah sisi siswa).
   // materiList = data yang benar2 ditampilkan, hasil fetch dgn filter aktif.
   const [allMateri, setAllMateri] = useState<MateriRow[]>([]);
   const [materiList, setMateriList] = useState<MateriRow[]>([]);
-  const [mapelFilter, setMapelFilter] = useState("all");
+  const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const colors = useThemeColors();
@@ -120,7 +121,7 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama }: Pr
         Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
       </Text>
 
-      {mapelOptions.length > 1 && (
+      {mapelOptions.length > 1 && !kunci && (
         <SimplePicker value={mapelFilter} options={mapelOptions} onChange={handleFilterChange} placeholder="Mata Pelajaran" />
       )}
 

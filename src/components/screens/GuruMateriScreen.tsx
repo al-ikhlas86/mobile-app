@@ -8,6 +8,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { SimplePicker } from "../ui/SimplePicker";
+import { type KunciKelas, nilaiMapelPicker } from "./kelasTypes";
 import { SimpleCalendarPicker } from "../ui/SimpleCalendarPicker";
 import { api, API_URL } from "../../services/api";
 import { getActiveSession } from "../../services/authService";
@@ -71,7 +72,7 @@ function opsiMapelUntukKelas(pengajaranOptions: PengajaranOption[], kelasIdStr: 
 // dipisah dari GuruTugasScreen.tsx (poin 3 Fase 2, 2026-09-24). Port native
 // dari webview GuruMateriScreen.tsx, gaya komponen dari BuatTugasScreen.tsx
 // native lama.
-export function GuruMateriScreen() {
+export function GuruMateriScreen({ kunci }: { kunci?: KunciKelas } = {}) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   // Status Akun Alumni (guru purna bakti) - lihat catatan sama di
@@ -92,8 +93,8 @@ export function GuruMateriScreen() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
-  const [filterKelasId, setFilterKelasId] = useState("");
-  const [filterMapelValue, setFilterMapelValue] = useState("");
+  const [filterKelasId, setFilterKelasId] = useState(kunci ? String(kunci.kelasId) : "");
+  const [filterMapelValue, setFilterMapelValue] = useState(kunci ? nilaiMapelPicker(kunci) : "");
 
   const kelasSelectOptions = (() => {
     const seen = new Set<number>();
@@ -131,7 +132,8 @@ export function GuruMateriScreen() {
       if (res.success) {
         setPengajaranOptions(res.data);
         const firstKelas = res.data[0];
-        if (firstKelas) setKelasId(String(firstKelas.kelasId));
+        if (kunci) setKelasId(String(kunci.kelasId));
+        else if (firstKelas) setKelasId(String(firstKelas.kelasId));
       }
       setLoading(false);
     })();
@@ -141,7 +143,7 @@ export function GuruMateriScreen() {
   // kelas form berganti (termasuk saat terisi otomatis pertama kali).
   useEffect(() => {
     const opts = opsiMapelUntukKelas(pengajaranOptions, kelasId);
-    setMapelValue(opts[0]?.value ?? "");
+    setMapelValue(kunci ? nilaiMapelPicker(kunci) : (opts[0]?.value ?? ""));
   }, [kelasId, pengajaranOptions]);
 
   async function loadList() {
@@ -238,14 +240,14 @@ export function GuruMateriScreen() {
             <Text className="text-sm text-muted-foreground text-center py-4">Akun ini belum terdaftar mengajar kelas manapun.</Text>
           ) : (
             <View className="gap-3">
-              <View>
+              {!kunci ? (<View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Kelas</Text>
                 <SimplePicker value={kelasId} options={kelasSelectOptions} onChange={setKelasId} />
-              </View>
-              <View>
+              </View>) : null}
+              {!kunci ? (<View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Mata Pelajaran</Text>
                 <SimplePicker value={mapelValue} options={mapelSelectOptionsForm} onChange={setMapelValue} />
-              </View>
+              </View>) : null}
               <View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Judul</Text>
                 <Input value={judul} onChangeText={setJudul} maxLength={200} placeholder="Contoh: Rangkuman IPA - Sistem Pencernaan" />
@@ -291,14 +293,14 @@ export function GuruMateriScreen() {
 
       <View>
         <Text className="text-sm font-semibold text-foreground mb-2">Materi Saya</Text>
-        <View className="flex-row gap-2 mb-3">
+        {!kunci ? (<View className="flex-row gap-2 mb-3">
           <View className="flex-1">
             <SimplePicker value={filterKelasId} options={filterKelasSelectOptions} onChange={handleFilterKelasChange} />
           </View>
           <View className="flex-1">
             <SimplePicker value={filterMapelValue} options={filterMapelSelectOptions} onChange={setFilterMapelValue} />
           </View>
-        </View>
+        </View>) : null}
         {listLoading ? (
           <Text className="text-sm text-muted-foreground text-center py-4">Memuat...</Text>
         ) : materiList.length === 0 ? (

@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CalendarDays, BookOpen, ClipboardList, AlertCircle } from "lucide-react-native";
+import { CalendarDays, GraduationCap, AlertCircle } from "lucide-react-native";
 import { ChildSwitcher } from "../ChildSwitcher";
 import { JadwalPelajaranScreen } from "./JadwalPelajaranScreen";
-import { SiswaMateriScreen } from "./SiswaMateriScreen";
-import { SiswaTugasScreen } from "./SiswaTugasScreen";
+import { KelasScreen } from "./KelasScreen";
 import { api } from "../../services/api";
 import { pilihAnak, useAnakTerpilih } from "../../services/anakTerpilihService";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -16,7 +15,7 @@ interface ChildData {
   kelas_nama: string | null;
 }
 
-type Tab = "jadwal" | "materi" | "tugas";
+type Tab = "jadwal" | "kelas";
 
 // Tab bar - gaya SAMA dgn TabBar internal JadwalPelajaranScreen.tsx (file
 // itu tidak mengekspor TabBar-nya, jadi disalin di sini), tapi 3 tombol
@@ -29,13 +28,9 @@ function TabBar({ activeTab, onChange, colors }: { activeTab: Tab; onChange: (t:
           <CalendarDays size={15} color={activeTab === "jadwal" ? colors.primary : colors.mutedForeground} />
           <Text className={`text-sm font-medium ${activeTab === "jadwal" ? "text-foreground" : "text-muted-foreground"}`}>Jadwal & Kalender</Text>
         </Pressable>
-        <Pressable onPress={() => onChange("materi")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "materi" ? "bg-card" : ""}`}>
-          <BookOpen size={15} color={activeTab === "materi" ? colors.primary : colors.mutedForeground} />
-          <Text className={`text-sm font-medium ${activeTab === "materi" ? "text-foreground" : "text-muted-foreground"}`}>Materi</Text>
-        </Pressable>
-        <Pressable onPress={() => onChange("tugas")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "tugas" ? "bg-card" : ""}`}>
-          <ClipboardList size={15} color={activeTab === "tugas" ? colors.primary : colors.mutedForeground} />
-          <Text className={`text-sm font-medium ${activeTab === "tugas" ? "text-foreground" : "text-muted-foreground"}`}>Tugas</Text>
+        <Pressable onPress={() => onChange("kelas")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "kelas" ? "bg-card" : ""}`}>
+          <GraduationCap size={15} color={activeTab === "kelas" ? colors.primary : colors.mutedForeground} />
+          <Text className={`text-sm font-medium ${activeTab === "kelas" ? "text-foreground" : "text-muted-foreground"}`}>Kelas</Text>
         </Pressable>
       </View>
     </View>
@@ -121,8 +116,7 @@ export function AkademikSiswaScreen() {
       <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
         <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />
 
-        {activeTab === "materi" && <SiswaMateriScreen studentCacheId={child.id} studentNama={child.nama} kelasNama={child.kelas_nama} />}
-        {activeTab === "tugas" && <SiswaTugasScreen studentCacheId={child.id} studentNama={child.nama} kelasNama={child.kelas_nama} />}
+        {activeTab === "kelas" && <KelasScreen mode="ortu" studentCacheId={child.id} studentNama={child.nama} kelasNama={child.kelas_nama} />}
       </ScrollView>
     </View>
   );

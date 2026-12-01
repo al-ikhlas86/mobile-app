@@ -551,6 +551,16 @@ export const api = {
     const q = qs.toString();
     return authedFetch(`/api/tugas/mine${q ? `?${q}` : ""}`);
   },
+  // Kelas ala Google Classroom (2026-12-01) - lihat backend routes/kelas.js
+  kelasSaya: (arsip = false) => authedFetch(`/api/kelas/saya?arsip=${arsip ? 1 : 0}`),
+  kelasAnak: (studentCacheId: number, arsip = false) => authedFetch(`/api/kelas/anak?studentCacheId=${studentCacheId}&arsip=${arsip ? 1 : 0}`),
+  kelasArsip: (kelasId: number, mataPelajaranSourceId: number | null, arsip: boolean) =>
+    authedFetch("/api/kelas/arsip", { method: "POST", body: JSON.stringify({ kelasId, mataPelajaranSourceId, arsip }) }),
+  kelasOrang: (kelasId: number, mataPelajaranSourceId: number | null, studentCacheId?: number) => {
+    const qs = new URLSearchParams({ kelasId: String(kelasId), mataPelajaranSourceId: mataPelajaranSourceId === null ? "null" : String(mataPelajaranSourceId) });
+    if (studentCacheId !== undefined) qs.set("studentCacheId", String(studentCacheId));
+    return authedFetch(`/api/kelas/orang?${qs.toString()}`);
+  },
   tugasRekap: (id: number) => authedFetch(`/api/tugas/${id}/rekap`),
   // PDF rekap (2026-09-24) - token sekali-pakai, buka via Linking.openURL
   // (RN, beda dari window.open web) - lihat pemakaiannya di layar.

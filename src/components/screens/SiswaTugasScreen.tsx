@@ -7,6 +7,7 @@ import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { SimplePicker } from "../ui/SimplePicker";
+import { type KunciKelas, kunciMapelFilter } from "./kelasTypes";
 import { api, API_URL } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 
@@ -70,14 +71,14 @@ interface Props {
 // semua baris di layar ini pasti tugas, filter dropdown Mata Pelajaran
 // ditambahkan, dan studentCacheId murni PROP dari shell (AkademikSiswaScreen)
 // - ChildSwitcher/myChildren() TIDAK dipanggil di sini.
-export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama }: Props) {
+export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci }: Props & { kunci?: KunciKelas }) {
   const colors = useThemeColors();
   // allTugas = hasil fetch TANPA filter mapel, dipakai HANYA utk membangun
   // opsi dropdown (tidak ada endpoint daftar mapel terpisah sisi siswa).
   // tugasList = data yang benar2 ditampilkan, hasil fetch dgn filter aktif.
   const [allTugas, setAllTugas] = useState<TugasRow[]>([]);
   const [tugasList, setTugasList] = useState<TugasRow[]>([]);
-  const [mapelFilter, setMapelFilter] = useState("all");
+  const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -217,7 +218,7 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama }: Pro
         Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
       </Text>
 
-      {mapelOptions.length > 1 && (
+      {mapelOptions.length > 1 && !kunci && (
         <SimplePicker value={mapelFilter} options={mapelOptions} onChange={handleFilterChange} placeholder="Mata Pelajaran" />
       )}
 

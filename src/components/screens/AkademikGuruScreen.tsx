@@ -1,17 +1,15 @@
 import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
-import { CalendarDays, BookOpen, ClipboardList } from "lucide-react-native";
+import { CalendarDays, GraduationCap } from "lucide-react-native";
 import { JadwalPelajaranScreen } from "./JadwalPelajaranScreen";
-import { GuruMateriScreen } from "./GuruMateriScreen";
-import { GuruTugasScreen } from "./GuruTugasScreen";
+import { KelasScreen } from "./KelasScreen";
 import { useThemeColors } from "../../context/ThemeContext";
 
-type AkademikTab = "jadwal" | "materi" | "tugas";
+type AkademikTab = "jadwal" | "kelas";
 
 const TABS: { key: AkademikTab; label: string; Icon: React.ComponentType<{ size?: number; color?: string }> }[] = [
   { key: "jadwal", label: "Jadwal & Kalender", Icon: CalendarDays },
-  { key: "materi", label: "Materi", Icon: BookOpen },
-  { key: "tugas", label: "Tugas", Icon: ClipboardList },
+  { key: "kelas", label: "Kelas", Icon: GraduationCap },
 ];
 
 // Tab bar gaya SAMA dgn TabBar internal JadwalPelajaranScreen.tsx (3 tombol,
@@ -54,8 +52,7 @@ export function AkademikGuruScreen() {
       </View>
       <View className="flex-1">
         {activeTab === "jadwal" && <JadwalPelajaranScreen mode="guru" />}
-        {activeTab === "materi" && <GuruMateriScreen />}
-        {activeTab === "tugas" && <GuruTugasScreen />}
+        {activeTab === "kelas" && <KelasScreen mode="guru" />}
       </View>
     </View>
   );
