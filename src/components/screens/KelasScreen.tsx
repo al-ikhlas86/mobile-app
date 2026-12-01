@@ -7,8 +7,7 @@ import { View, Text, Pressable, ScrollView, ActivityIndicator, Alert, Modal, Sty
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ArrowLeft, Archive, ArchiveRestore, BookOpen, ClipboardList, GraduationCap, MoreVertical } from "lucide-react-native";
 import { api } from "../../services/api";
-import { GuruTugasScreen } from "./GuruTugasScreen";
-import { GuruMateriScreen } from "./GuruMateriScreen";
+import { GuruKelasKerja } from "./GuruKelasKerja";
 import { SiswaTugasScreen } from "./SiswaTugasScreen";
 import { SiswaMateriScreen } from "./SiswaMateriScreen";
 import { TEMA_KELAS, type KelasItem, type KunciKelas } from "./kelasTypes";
@@ -267,12 +266,9 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
   if (mode === "guru") {
     return (
       <View className="flex-1 bg-background">
-        {kepala}
+        {halaman ? null : kepala}
         {tabTugas ? (
-          <View className="flex-1">
-            {pilihJenis}
-            <View className="flex-1">{jenisKerja === "tugas" ? <GuruTugasScreen kunci={kunci} /> : <GuruMateriScreen kunci={kunci} />}</View>
-          </View>
+          <View className="flex-1"><GuruKelasKerja key={`g${bukaAwal}`} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} onHalaman={setHalaman} /></View>
         ) : (
           <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>{isiTab()}</ScrollView>
         )}

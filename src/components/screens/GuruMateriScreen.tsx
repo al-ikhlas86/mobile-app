@@ -74,7 +74,7 @@ function opsiMapelUntukKelas(pengajaranOptions: PengajaranOption[], kelasIdStr: 
 // dipisah dari GuruTugasScreen.tsx (poin 3 Fase 2, 2026-09-24). Port native
 // dari webview GuruMateriScreen.tsx, gaya komponen dari BuatTugasScreen.tsx
 // native lama.
-export function GuruMateriScreen({ kunci }: { kunci?: KunciKelas } = {}) {
+export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: KunciKelas; hanyaForm?: boolean; onSelesai?: () => void } = {}) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   // Status Akun Alumni (guru purna bakti) - lihat catatan sama di
@@ -216,6 +216,7 @@ export function GuruMateriScreen({ kunci }: { kunci?: KunciKelas } = {}) {
       setDeskripsi("");
       setLampiran(null);
       loadList();
+      onSelesai?.(); // dipakai halaman Kelas: kembali ke daftar setelah berhasil dibuat
     }
   }
 
@@ -293,7 +294,7 @@ export function GuruMateriScreen({ kunci }: { kunci?: KunciKelas } = {}) {
         </Card>
       )}
 
-      <View>
+      {!hanyaForm ? (<View>
         <Text className="text-sm font-semibold text-foreground mb-2">Materi Saya</Text>
         {!kunci ? (<View className="flex-row gap-2 mb-3">
           <View className="flex-1">
@@ -343,7 +344,7 @@ export function GuruMateriScreen({ kunci }: { kunci?: KunciKelas } = {}) {
             ))}
           </View>
         )}
-      </View>
+      </View>) : null}
     </KeyboardAwareScrollView>
   );
 }

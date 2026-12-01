@@ -95,7 +95,7 @@ function opsiMapelUntukKelas(pengajaranOptions: PengajaranOption[], kelasIdStr: 
 // di bawah PORT APA ADANYA dari BuatTugasScreen.tsx lama (logikanya SUDAH
 // benar di situ, TIDAK ada bug spt versi web lama yg pernah memanggil fungsi
 // yg tidak pernah didefinisikan).
-export function GuruTugasScreen({ kunci }: { kunci?: KunciKelas } = {}) {
+export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: KunciKelas; hanyaForm?: boolean; onSelesai?: () => void } = {}) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   // Status Akun Alumni (guru purna bakti) - form "Buat Tugas" disembunyikan,
@@ -253,6 +253,7 @@ export function GuruTugasScreen({ kunci }: { kunci?: KunciKelas } = {}) {
     if (res.success) {
       setJudul(""); setDeskripsi(""); setDeadline(""); setDeadlineJam(""); setKunciOtomatis(false); setLampiran(null);
       loadList();
+      onSelesai?.(); // dipakai halaman Kelas: kembali ke daftar setelah berhasil dibuat
     }
   }
 
@@ -409,7 +410,7 @@ export function GuruTugasScreen({ kunci }: { kunci?: KunciKelas } = {}) {
         </Card>
       )}
 
-      <View>
+      {!hanyaForm ? (<View>
         <Text className="text-sm font-semibold text-foreground mb-2">Tugas Saya</Text>
         {!kunci ? (<View className="flex-row gap-2 mb-3">
           <View className="flex-1">
@@ -539,7 +540,7 @@ export function GuruTugasScreen({ kunci }: { kunci?: KunciKelas } = {}) {
             ))}
           </View>
         )}
-      </View>
+      </View>) : null}
     </KeyboardAwareScrollView>
   );
 }
