@@ -111,6 +111,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   const acuanRef = useRef<Acuan | null>(null);
   const pelacakRef = useRef(new PelacakArah());
   const antreanRef = useRef<AntreanKirim | null>(null);
+  const memeriksaRef = useRef(false); // foto depan sedang diperiksa server: belum boleh lanjut
   const tahanPesanRef = useRef(0); // pesan penting (ditolak/berhasil) tidak langsung ditimpa petunjuk pembacaan berikutnya
   const sesiRef = useRef(0); // naik tiap kamera dibuka: hasil permintaan terlambat dari sesi lama diabaikan
   const tandaRef = useRef<1 | -1 | null>(tandaTersimpan);
@@ -217,6 +218,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   }
 
   function stopCamera() {
+    memeriksaRef.current = false;
     antreanRef.current?.matikan(); // dibatalkan: foto yang masih antre tidak dikirim
     setCameraActive(false);
     setStarting(false);
@@ -260,20 +262,12 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
           return { ok: true };
         }
         const alasan = res.data?.reason || res.data?.detail || res.data?.message || res.message || "Foto tidak memenuhi syarat";
-        return { ok: false, alasan, ulang: !res.data }; // tanpa data = jaringan/server: dicoba lagi
+        return { ok: false, alasan, ulang: !res.data, duplikat: res.data?.status === "duplicate" }; // tanpa data = jaringan/server: dicoba lagi
       },
       {
         berubah: () => setKirim({ diterima: antrean.diterima.size, menunggu: antrean.menunggu() }),
         ditolak: (kode, alasan) => {
           const pelacak = pelacakRef.current;
-          if (kode === "front") {
-            // Foto depan ditolak (mis. wajah sudah terdaftar atas nama lain): sesi diulang dari hadap lurus.
-            antreanRef.current = buatAntrean();
-            faseRef.current = "lurus"; setFase("lurus"); acuanRef.current = null; pelacak.reset(); penahanRef.current.reset();
-            setSelesaiArah(0); setIsiHold(0); setKirim({ diterima: 0, menunggu: 0 });
-            ubahStatus("error", `Ulangi hadap lurus: ${alasan}`, 3500);
-            return;
-          }
           const k = ARAH.findIndex((x) => x.kode === kode);
           if (k < 0) return;
           pelacak.batalSelesai(k);
@@ -314,6 +308,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     const sesi = sesiRef.current;
     intervalRef.current = setInterval(async () => {
       if (memotretRef.current || terbangRef.current >= 2) return;
+      if (memeriksaRef.current) return;
       if (faseRef.current === "putar" && pelacakRef.current.semuaSelesai()) return; // semua arah tertangkap: tinggal menunggu antrean
       terbangRef.current += 1;
       try {
@@ -326,6 +321,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
         const pelacak = pelacakRef.current;
         const putar = faseRef.current === "putar";
         if (putar && pelacak.semuaSelesai()) return; // jawaban yang datang setelah lengkap tidak boleh mengubah status
+        if (memeriksaRef.current) return;
         const gagalBaca = (teks: string) => {
           if (!putar) { const r = penahanRef.current.catat(false, Date.now()); setIsiHold(r.isi); }
           ubahStatus("warn", teks);
@@ -346,14 +342,30 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
           ubahStatus("ok", "Tahan posisi...");
           if (!r.siap) return;
           penahanRef.current.reset();
-          setIsiHold(0);
-          // Langsung lanjut ke delapan arah; foto depan dikirim di latar belakang (bila ditolak, sesi kembali ke sini).
+          const antrean = antreanRef.current;
+          if (!antrean) return;
+          // Foto depan DITUNGGU: server memeriksa wajah ganda dan mutu dulu. Layar tidak boleh bilang "terekam" sebelum diterima.
+          memeriksaRef.current = true;
           acuanRef.current = acuan;
+          ubahStatus("busy", "Memeriksa wajah...", 60000);
+          const hasil = await antrean.kirimDepan(frame).finally(() => { memeriksaRef.current = false; });
+          if (sesi !== sesiRef.current) return;
+          setIsiHold(0);
+          if (!hasil.ok) {
+            acuanRef.current = null;
+            if (hasil.duplikat) {
+              // Wajah orang lain yang sudah terdaftar: hentikan, jangan mencoba berulang-ulang.
+              stopCamera();
+              setError(hasil.alasan ?? "Wajah ini sudah terdaftar atas nama orang lain.");
+              return;
+            }
+            penahanRef.current.reset();
+            ubahStatus("error", `Ditolak: ${hasil.alasan ?? "coba lagi"}`, 2500);
+            return;
+          }
           faseRef.current = "putar";
           setFase("putar");
           pelacak.reset();
-          antreanRef.current?.tambah("front", frame);
-          setKirim({ diterima: 0, menunggu: antreanRef.current?.menunggu() ?? 0 });
           Vibration.vibrate(40);
           ubahStatus("ok", "Wajah depan terekam. Sekarang gerakkan kepala ke segala arah", 1500);
           return;

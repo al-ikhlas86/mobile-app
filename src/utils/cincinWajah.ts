@@ -195,14 +195,14 @@ export function petunjukArah(tujuan: number, sedikitLagi: boolean): string {
   return sedikitLagi ? `Sedikit lagi ke ${ARAH[tujuan].nama}` : ARAH[tujuan].perintah;
 }
 
-export interface HasilKirim { ok: boolean; alasan?: string; /** gagal jaringan/server: boleh dicoba lagi */ ulang?: boolean }
+export interface HasilKirim { ok: boolean; alasan?: string; /** gagal jaringan/server: boleh dicoba lagi */ ulang?: boolean; /** wajah sudah terdaftar atas nama orang lain: sesi harus dihentikan */ duplikat?: boolean }
 export const TOTAL_FOTO_SESI = JUMLAH_ARAH + 1; // front + delapan arah
 const JEDA_ULANG_MS = 700;
 
 /**
- * Antrean pengiriman foto di LATAR BELAKANG (2026-12-03): cincin langsung hijau saat foto tertangkap, pengguna terus bergerak tanpa menunggu. Dikirim berurutan
- * (foto depan lebih dulu, server memakainya untuk mencocokkan foto arah). Foto yang ditolak dilaporkan lewat `ditolak` supaya sektornya dibuka lagi; bila foto
- * DEPAN ditolak, sisa antrean dibuang (sesi harus diulang). `terakhir` dihitung saat dikirim: hanya foto yang melengkapi sembilan.
+ * Pengiriman foto pendaftaran. Foto DEPAN dikirim dan DITUNGGU (`kirimDepan`): server memeriksa wajah ganda/mutu dulu, pengguna belum boleh lanjut sebelum diterima
+ * (bug 2026-12-03: layar hijau padahal server menolak). Foto arah dikirim di LATAR BELAKANG berurutan (`tambah`): cincin langsung hijau, pengguna terus bergerak;
+ * yang ditolak dilaporkan lewat `ditolak` supaya sektornya dibuka lagi. `terakhir` dihitung saat dikirim: hanya foto yang melengkapi sembilan.
  */
 export class AntreanKirim {
   private daftar: { kode: string; gambar: string }[] = [];
@@ -224,6 +224,24 @@ export class AntreanKirim {
   /** Foto yang belum selesai dikirim (termasuk yang sedang dikirim). */
   menunggu(): number { return this.daftar.length; }
   lengkap(): boolean { return this.diterima.size >= TOTAL_FOTO_SESI; }
+  /** Foto depan: dikirim sekarang dan ditunggu jawabannya. */
+  async kirimDepan(gambar: string): Promise<HasilKirim> {
+    const hasil = await this.coba("front", gambar, false);
+    if (hasil.ok && !this.mati) { this.diterima.add("front"); this.kejadian.berubah(); }
+    return hasil;
+  }
+
+  private async coba(kode: string, gambar: string, terakhir: boolean): Promise<HasilKirim> {
+    let hasil: HasilKirim = { ok: false };
+    for (let n = 0; n < 3; n++) {
+      try { hasil = await this.kirim(kode, gambar, terakhir); }
+      catch { hasil = { ok: false, ulang: true, alasan: "Gagal menghubungi server" }; }
+      if (hasil.ok || !hasil.ulang || this.mati) break;
+      await new Promise((r) => setTimeout(r, this.jedaUlangMs));
+    }
+    return hasil;
+  }
+
   /** Sesi ditutup/diulang: hasil yang datang belakangan diabaikan. */
   matikan(): void { this.mati = true; this.daftar = []; }
 
@@ -233,18 +251,11 @@ export class AntreanKirim {
     while (this.daftar.length > 0 && !this.mati) {
       const item = this.daftar[0];
       const terakhir = item.kode !== "front" && !this.diterima.has(item.kode) && this.diterima.size === TOTAL_FOTO_SESI - 1;
-      let hasil: HasilKirim = { ok: false };
-      for (let coba = 0; coba < 3; coba++) {
-        try { hasil = await this.kirim(item.kode, item.gambar, terakhir); }
-        catch { hasil = { ok: false, ulang: true, alasan: "Gagal menghubungi server" }; }
-        if (hasil.ok || !hasil.ulang || this.mati) break;
-        await new Promise((r) => setTimeout(r, this.jedaUlangMs));
-      }
+      const hasil = await this.coba(item.kode, item.gambar, terakhir);
       if (this.mati) break;
       this.daftar.shift();
       if (hasil.ok) this.diterima.add(item.kode);
       else {
-        if (item.kode === "front") this.daftar = [];
         this.kejadian.ditolak(item.kode, hasil.alasan ?? "Foto tidak memenuhi syarat");
       }
       this.kejadian.berubah();
