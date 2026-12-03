@@ -112,6 +112,10 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   const pelacakRef = useRef(new PelacakArah());
   const antreanRef = useRef<AntreanKirim | null>(null);
   const memeriksaRef = useRef(false); // foto depan sedang diperiksa server: belum boleh lanjut
+  // Simbol BESAR saat foto depan ditolak. "ganda" = wajah sudah terdaftar atas nama orang lain: bertahan sampai wajah itu menyingkir; kamera TIDAK ditutup.
+  const [tolak, setTolak] = useState<{ ganda: boolean; teks: string } | null>(null);
+  const tungguKosongRef = useRef(false);
+  const jedaRef = useRef(0); // selama simbol baru muncul, frame tidak dinilai
   const tahanPesanRef = useRef(0); // pesan penting (ditolak/berhasil) tidak langsung ditimpa petunjuk pembacaan berikutnya
   const sesiRef = useRef(0); // naik tiap kamera dibuka: hasil permintaan terlambat dari sesi lama diabaikan
   const tandaRef = useRef<1 | -1 | null>(tandaTersimpan);
@@ -202,6 +206,9 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     setSelesaiArah(0);
     penahanRef.current.reset();
     tahanPesanRef.current = 0;
+    tungguKosongRef.current = false;
+    jedaRef.current = 0;
+    setTolak(null);
     setKirim({ diterima: 0, menunggu: 0 });
     antreanRef.current = buatAntrean();
     if (!permission?.granted) {
@@ -308,7 +315,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     const sesi = sesiRef.current;
     intervalRef.current = setInterval(async () => {
       if (memotretRef.current || terbangRef.current >= 2) return;
-      if (memeriksaRef.current) return;
+      if (memeriksaRef.current || Date.now() < jedaRef.current) return;
       if (faseRef.current === "putar" && pelacakRef.current.semuaSelesai()) return; // semua arah tertangkap: tinggal menunggu antrean
       terbangRef.current += 1;
       try {
@@ -328,6 +335,12 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
         };
 
         if (!res.success) { penahanRef.current.reset(); setIsiHold(0); ubahStatus("error", res.message ?? "Gagal menghubungi server, mencoba lagi..."); return; }
+        if (tungguKosongRef.current) {
+          if (data?.face_detected) { ubahStatus("error", "Wajah ini sudah terdaftar. Silakan ganti orang."); return; }
+          tungguKosongRef.current = false;
+          tahanPesanRef.current = 0;
+        }
+        setTolak(null);
         if (!data?.face_detected) { gagalBaca("Wajah belum terlihat - masuk ke lingkaran"); return; }
         if (data.face_count > 1) { gagalBaca("Hanya satu wajah dalam lingkaran"); return; }
 
@@ -353,14 +366,15 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
           setIsiHold(0);
           if (!hasil.ok) {
             acuanRef.current = null;
-            if (hasil.duplikat) {
-              // Wajah orang lain yang sudah terdaftar: hentikan, jangan mencoba berulang-ulang.
-              stopCamera();
-              setError(hasil.alasan ?? "Wajah ini sudah terdaftar atas nama orang lain.");
-              return;
-            }
             penahanRef.current.reset();
-            ubahStatus("error", `Ditolak: ${hasil.alasan ?? "coba lagi"}`, 2500);
+            const ganda = Boolean(hasil.duplikat);
+            const teks = hasil.alasan ?? (ganda ? "Wajah ini sudah terdaftar atas nama orang lain." : "Coba lagi");
+            // Tidak menutup kamera: simbol besar, lalu pemindaian berjalan lagi.
+            tungguKosongRef.current = ganda;
+            jedaRef.current = Date.now() + (ganda ? 2500 : 2000);
+            setTolak({ ganda, teks });
+            ubahStatus("error", ganda ? "Wajah sudah terdaftar" : `Ditolak: ${teks}`, ganda ? 2500 : 2000);
+            Vibration.vibrate([0, 120, 80, 120]);
             return;
           }
           faseRef.current = "putar";
@@ -428,7 +442,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
   // ============================ TAHAP 2 - PINDAI ============================
   if (cameraActive || starting) {
-    const warna = fase === "putar" && (selesaiArah >= JUMLAH_ARAH || (status.kind !== "warn" && status.kind !== "error")) ? "#22c55e" : WARNA[status.kind];
+    const warna = tolak ? "#ef4444" : fase === "putar" && (selesaiArah >= JUMLAH_ARAH || (status.kind !== "warn" && status.kind !== "error")) ? "#22c55e" : WARNA[status.kind];
     const { w, h } = ukuranKamera;
     const cx = w / 2;
     const cy = h * 0.46;
@@ -483,6 +497,16 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
               <Path d={cincin.lit} fill="none" stroke="#22c55e" strokeWidth="4.5" strokeLinecap="round" />
             </Svg>
           )}
+
+          {tolak && cameraActive ? (
+            <View accessibilityRole="alert" pointerEvents="none" className="absolute inset-0 items-center justify-center px-5" style={{ backgroundColor: "rgba(0,0,0,0.4)", gap: 12 }}>
+              <View className="items-center justify-center" style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: tolak.ganda ? "#ef4444" : "#f59e0b" }}>
+                {tolak.ganda ? <X size={72} strokeWidth={3.5} color="#ffffff" /> : <Text style={{ color: "#ffffff", fontSize: 60, fontWeight: "800" }}>!</Text>}
+              </View>
+              <Text className="text-lg font-bold text-center" style={{ color: "#ffffff" }}>{tolak.ganda ? "Wajah sudah terdaftar" : "Foto ditolak"}</Text>
+              <Text className="text-xs text-center" style={{ color: "rgba(255,255,255,0.9)" }}>{tolak.teks}</Text>
+            </View>
+          ) : null}
 
           {(!cameraActive || (fase === "putar" && selesaiArah >= JUMLAH_ARAH)) && (
             <View className="absolute inset-0 items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.3)", gap: 8 }}>

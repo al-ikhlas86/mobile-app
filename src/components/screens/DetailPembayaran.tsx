@@ -88,25 +88,16 @@ export function DetailPembayaran() {
     );
   }
 
-  const kosong = aktif.tagihan.length === 0 && aktif.pembayaran.length === 0 && !aktif.saldo;
   const tagihanTampil = semua ? [...belumLunas, ...lunas] : belumLunas;
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}>
       <ChildSwitcher children={pilihan} activeId={activeId} onChange={setActiveId} />
 
-      {kosong ? (
-        <Card>
-          <Text className="text-sm text-foreground font-medium">Belum ada data keuangan untuk {aktif.anak.nama}.</Text>
-          <Text className="text-xs text-muted-foreground mt-1.5">
-            Data tagihan dan pembayaran dikirim otomatis dari bagian keuangan sekolah. Kalau Anda merasa sudah ada tagihan, mohon cek lagi nanti atau hubungi sekolah.
-          </Text>
-        </Card>
-      ) : (
-        <>
+      <>
           <Card>
             <Text className="text-xs text-muted-foreground">Total belum dibayar · {aktif.anak.nama}</Text>
-            <Text className={`text-2xl font-bold mt-1 ${totalSisa > 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"}`}>{formatRupiah(totalSisa)}</Text>
+            <Text className={`text-2xl font-bold mt-1 ${totalSisa > 0 ? "text-red-600 dark:text-red-400" : aktif.tagihan.length === 0 ? "text-foreground" : "text-green-600 dark:text-green-400"}`}>{formatRupiah(totalSisa)}</Text>
             {aktif.saldo && aktif.saldo.saldo !== 0 && (
               <Text className="text-xs text-muted-foreground mt-2">Saldo titipan di sekolah: <Text className="font-semibold text-foreground">{formatRupiah(aktif.saldo.saldo)}</Text></Text>
             )}
@@ -132,7 +123,7 @@ export function DetailPembayaran() {
               )}
             </View>
             {tagihanTampil.length === 0 ? (
-              <Card><Text className="text-sm text-muted-foreground">Tidak ada tagihan yang belum dibayar. 🎉</Text></Card>
+              <Card><Text className="text-sm text-muted-foreground">{aktif.tagihan.length === 0 ? "Belum ada tagihan." : "Tidak ada tagihan yang belum dibayar. 🎉"}</Text></Card>
             ) : (
               <View style={{ gap: 8 }}>
                 {tagihanTampil.map((t) => (
@@ -182,8 +173,7 @@ export function DetailPembayaran() {
             )}
           </View>
           ) : null}
-        </>
-      )}
+      </>
     </ScrollView>
   );
 }
