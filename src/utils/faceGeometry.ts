@@ -110,7 +110,7 @@ export class PenahanPosisi {
   private msPas = 0;
   private baik = 0;
   private terakhir = 0;
-  constructor(private readonly tahanMs: number, private readonly pembacaanMin = 2, private readonly peluruhanMs = 450) {}
+  constructor(private readonly tahanMs: number, private readonly pembacaanMin = 2, private readonly peluruhanMs = 450, private readonly langkahMinMs = 200) {}
 
   reset(): void { this.msPas = 0; this.baik = 0; this.terakhir = 0; }
 
@@ -119,7 +119,7 @@ export class PenahanPosisi {
     const dt = this.terakhir === 0 ? 0 : Math.min(sekarang - this.terakhir, 1200);
     this.terakhir = sekarang;
     if (pas) {
-      this.msPas += Math.max(dt, 200);
+      this.msPas += Math.max(dt, this.langkahMinMs);
       this.baik += 1;
     } else {
       this.msPas = Math.max(0, this.msPas - this.peluruhanMs);

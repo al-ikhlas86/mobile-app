@@ -248,12 +248,17 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   function buatAntrean(): AntreanKirim {
     antreanRef.current?.matikan();
     const anakId = activeChildId ?? undefined;
+    let acuanServer: Acuan | null = null; // pose foto depan MENURUT SERVER: foto arah diverifikasi dengan ukuran yang sama
     const antrean: AntreanKirim = new AntreanKirim(
       async (kode, gambar, terakhir): Promise<HasilKirim> => {
-        const acuan = acuanRef.current ?? { yaw: 0, pitch: 0 };
+        const acuan = acuanServer ?? acuanRef.current ?? { yaw: 0, pitch: 0 };
         const cincin = { cermin_foto: (tandaRef.current ?? -1) === 1, ref_yaw: acuan.yaw, ref_pitch: acuan.pitch, terakhir };
         const res = isChild ? await api.faceChildEnrollSample(kode, 1, gambar, anakId, cincin) : await api.faceEnrollSample(kode, 1, gambar, cincin);
-        if (res.success && res.data?.status !== "rejected") return { ok: true };
+        if (res.success && res.data?.status !== "rejected") {
+          const q = res.data?.quality;
+          if (kode === "front" && q?.pose_yaw != null && q?.pose_pitch != null) acuanServer = { yaw: Number(q.pose_yaw), pitch: Number(q.pose_pitch) };
+          return { ok: true };
+        }
         const alasan = res.data?.reason || res.data?.detail || res.data?.message || res.message || "Foto tidak memenuhi syarat";
         return { ok: false, alasan, ulang: !res.data }; // tanpa data = jaringan/server: dicoba lagi
       },
@@ -320,6 +325,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
         const data = res.data;
         const pelacak = pelacakRef.current;
         const putar = faseRef.current === "putar";
+        if (putar && pelacak.semuaSelesai()) return; // jawaban yang datang setelah lengkap tidak boleh mengubah status
         const gagalBaca = (teks: string) => {
           if (!putar) { const r = penahanRef.current.catat(false, Date.now()); setIsiHold(r.isi); }
           ubahStatus("warn", teks);
@@ -349,7 +355,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
           antreanRef.current?.tambah("front", frame);
           setKirim({ diterima: 0, menunggu: antreanRef.current?.menunggu() ?? 0 });
           Vibration.vibrate(40);
-          ubahStatus("ok", "Wajah depan terekam. Gerakkan kepala ke arah panah", 1500);
+          ubahStatus("ok", "Wajah depan terekam. Sekarang gerakkan kepala ke segala arah", 1500);
           return;
         }
 
@@ -391,7 +397,8 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
         setKirim((k) => ({ ...k, menunggu: antreanRef.current?.menunggu() ?? 0 }));
         Vibration.vibrate(40);
         const berikut = pelacak.tujuan();
-        ubahStatus("ok", berikut >= 0 ? ARAH[berikut].perintah : "Selesai merekam, tunggu sebentar...");
+        if (berikut >= 0) ubahStatus("ok", ARAH[berikut].perintah);
+        else ubahStatus("ok", "Lengkap! Menyimpan...", 60000);
       } finally {
         terbangRef.current -= 1;
       }
@@ -409,22 +416,15 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
   // ============================ TAHAP 2 - PINDAI ============================
   if (cameraActive || starting) {
-    const warna = fase === "putar" && status.kind !== "warn" && status.kind !== "error" ? "#22c55e" : WARNA[status.kind];
+    const warna = fase === "putar" && (selesaiArah >= JUMLAH_ARAH || (status.kind !== "warn" && status.kind !== "error")) ? "#22c55e" : WARNA[status.kind];
     const { w, h } = ukuranKamera;
     const cx = w / 2;
     const cy = h * 0.46;
     const r = Math.max(10, Math.min(w, h) * 0.36);
     const pelacak = pelacakRef.current;
     const tujuan = fase === "putar" ? pelacak.tujuan() : -1;
-    const cincin = bangunCincin(cx, cy, r, pelacak, fase, tujuan);
-    // Panah di dalam lingkaran menunjuk sektor yang disorot: ke sanalah kepala digerakkan.
-    let panah = "";
-    if (tujuan >= 0) {
-      const t = -(ARAH[tujuan].derajat * Math.PI) / 180, c = Math.cos(t), sn = Math.sin(t);
-      const titik = (maju: number, samping: number) => `${(cx + c * maju - sn * samping).toFixed(1)} ${(cy + sn * maju + c * samping).toFixed(1)}`;
-      panah = `M${titik(r - 8, 0)}L${titik(r - 30, 15)}L${titik(r - 30, -15)}Z`;
-    }
     const keliling = 2 * Math.PI * r;
+    const cincin = bangunCincin(cx, cy, r, pelacak, fase, tujuan);
 
     return (
       <View className="flex-1 bg-background" style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 12 }}>
@@ -465,7 +465,6 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
               {fase === "lurus" && isiHold > 0 && (
                 <SvgCircle cx={cx} cy={cy} r={r} fill="none" stroke="#22c55e" strokeWidth="4.5" strokeLinecap="round" strokeDasharray={`${keliling * isiHold} ${keliling}`} transform={`rotate(-90 ${cx} ${cy})`} />
               )}
-              {panah !== "" && <Path d={panah} fill="#ffffff" stroke="rgba(0,0,0,0.65)" strokeWidth="2.5" strokeLinejoin="round" opacity={denyut ? 1 : 0.4} />}
               <Path d={cincin.semua} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="8" strokeLinecap="round" />
               <Path d={cincin.normal} fill="none" stroke="#ffffff" strokeOpacity={fase === "lurus" ? 0.7 : 0.85} strokeWidth="4" strokeLinecap="round" />
               <Path d={cincin.target} fill="none" stroke="#ffffff" strokeOpacity={denyut ? 1 : 0.3} strokeWidth="5.5" strokeLinecap="round" />

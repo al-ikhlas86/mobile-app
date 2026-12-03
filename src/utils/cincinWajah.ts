@@ -44,6 +44,8 @@ export const TOLERANSI_ISI = 40;
 // Komponen minimal per sumbu (skala ternormalisasi), sedikit di atas lantai server (arah.py: tunggal yaw 8 / pitch 5, serong 5.5 / 3.5).
 const SUMBU_MIN_TUNGGAL = 0.57;
 const SUMBU_MIN_SERONG = 0.38;
+/** Kepala harus bergeser sejauh ini (skala ternormalisasi, ~6-8 derajat) dari pose foto arah sebelumnya: satu pose diam tidak boleh mengisi dua sektor dengan foto kembar. */
+export const GESER_MIN = 0.45;
 
 export interface Acuan { yaw: number; pitch: number }
 export interface VektorKepala {
@@ -107,10 +109,14 @@ export function cukupUntuk(k: number, v: VektorKepala): boolean {
 export class PelacakArah {
   readonly selesai: boolean[] = Array(JUMLAH_ARAH).fill(false);
   private terakhirSelesai = -1;
+  private poseTerekam: { xn: number; yn: number } | null = null;
+  private poseDilihat: { xn: number; yn: number } | null = null;
 
   reset(): void {
     this.selesai.fill(false);
     this.terakhirSelesai = -1;
+    this.poseTerekam = null;
+    this.poseDilihat = null;
   }
 
   jumlahSelesai(): number { return this.selesai.filter(Boolean).length; }
@@ -131,6 +137,8 @@ export class PelacakArah {
   /** Satu pembacaan baik: sektor belum terisi yang paling dekat dengan arah kepala dan gerakannya cukup. `v` null = wajah tidak valid. */
   catat(v: VektorKepala | null): HasilCatat {
     if (!v || v.mag < MAG_MIN || v.mag > MAG_MAKS) return { indeks: -1, siap: false };
+    if (this.poseTerekam && Math.hypot(v.xn - this.poseTerekam.xn, v.yn - this.poseTerekam.yn) < GESER_MIN) return { indeks: -1, siap: false };
+    this.poseDilihat = { xn: v.xn, yn: v.yn };
     let terbaik = -1;
     let selisihTerbaik = TOLERANSI_ISI;
     for (let k = 0; k < JUMLAH_ARAH; k++) {
@@ -143,12 +151,14 @@ export class PelacakArah {
 
   /** Foto arah terekam: sektor selesai. */
   selesaikan(k: number): void {
+    this.poseTerekam = this.poseDilihat;
     this.selesai[k] = true;
     this.terakhirSelesai = k;
   }
 
   /** Server menolak foto sektor yang sudah terlanjur ditandai selesai: buka lagi. */
   batalSelesai(k: number): void {
+    this.poseTerekam = null;
     this.selesai[k] = false;
     if (this.terakhirSelesai === k) this.terakhirSelesai = k - 1;
   }
