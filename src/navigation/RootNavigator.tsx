@@ -567,7 +567,7 @@ export function RootNavigator() {
             <Stack.Screen name="kondisi-vps" options={{ headerShown: true, title: "Kondisi VPS" }} component={ServerHealthScreen} />
             <Stack.Screen name="log-aktivitas" options={{ headerShown: true, title: "Log Aktivitas" }} component={ActivityLogScreen} />
             <Stack.Screen name="keuangan-admin" options={{ headerShown: true, title: "Keuangan" }} component={KeuanganAdmin} />
-            <Stack.Screen name="detail-pembayaran" options={{ headerShown: true, title: "Rincian Biaya" }} component={DetailPembayaran} />
+            <Stack.Screen name="detail-pembayaran" options={{ headerShown: true, title: "Pembayaran" }} component={DetailPembayaran} />
             <Stack.Screen name="slip-gaji" options={{ headerShown: true, title: "Slip Gaji" }} component={SlipGajiScreen} />
             <Stack.Screen name="nilai-raport" options={{ headerShown: true, title: "Nilai Raport" }} component={NilaiRaportAdminScreen} />
             <Stack.Screen name="nilai-guru" options={{ headerShown: true, title: "Nilai Raport" }} component={NilaiGuruScreen} />

@@ -28,6 +28,8 @@ const PETA: Record<string, string> = {
   "Akademik Anak": "akademik-anak",
   "Nilai Anak": "nilai-anak",
   "Rincian Biaya": "rincian-biaya",
+  "Pembayaran": "rincian-biaya",
+  "Pembayaran Anak": "rincian-biaya",
   "Kirim Aduan": "kirim-aduan",
   "Kirim Aduan Sekolah": "kirim-aduan",
   "Seragam": "seragam",

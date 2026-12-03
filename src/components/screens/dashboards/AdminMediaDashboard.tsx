@@ -11,6 +11,7 @@ import { type RoleName } from "../../../services/authService";
 import { DashboardLayout } from "../../DashboardLayout";
 import { useThemeColors } from "../../../context/ThemeContext";
 import { useAksesWebsite, dgnMenuWebsite } from "../../MenuKelolaWebsite";
+import { rapikanKategori } from "../../../utils/kategoriMenu";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; role: RoleName; }
 interface StatsSummary { total_published: number; total_likes: number; total_comments: number; }
@@ -54,7 +55,7 @@ export function AdminMediaDashboard({ onNavigate }: Props) {
   ];
 
   const bolehWebsite = useAksesWebsite();
-  const menuCategories = dgnMenuWebsite(menuDasar, bolehWebsite, onNavigate);
+  const menuCategories = rapikanKategori(dgnMenuWebsite(menuDasar, bolehWebsite, onNavigate));
 
   if (showAllMenu) return <SemuaMenuView categories={menuCategories} onBack={() => setShowAllMenu(false)} />;
 

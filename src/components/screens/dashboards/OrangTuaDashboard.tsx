@@ -135,7 +135,7 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
   const totalHadirBulanIni = attendance.filter((a) => a.student_cache_id === child.id && isPresent(a) && a.tanggal.slice(0, 7) === today.slice(0, 7)).length;
 
   const menuCategories: MenuCategory[] = [
-    { title: "Anak", items: [
+    { title: "Anak Saya", items: [
       { label: "Kehadiran Anak", icon: <Clock size={20} color="#b45309" />, colorScheme: "orange", onPress: () => onNavigate("presensi") },
       { label: "Kalender Kegiatan", icon: <BookOpen size={20} color="#4338ca" />, colorScheme: "indigo", onPress: () => onNavigate("kalender-kegiatan") },
       // Akademik (2026-09-24, Poin 3 Fase 2) - GANTI "Kalender Akademik" +
@@ -145,15 +145,19 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
       ...(tampilNilai ? [{ label: "Nilai Anak", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-anak"), badgeCount: nilaiBadge }] : []),
       ...(isAlumni ? [] : [
         { label: "Pengenalan Wajah Anak", icon: <ScanFace size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("pengenalan-wajah") },
-        { label: "Kirim Aduan", icon: <MessageSquareWarning size={20} color="#dc2626" />, colorScheme: "red" as const, onPress: () => onNavigate("kirim-aduan") },
       ]),
-      { label: "Rincian Biaya", icon: <CreditCard size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("detail-pembayaran") },
       // Placeholder - tombol saja dulu (2026-09-11, poin #9) - lihat catatan
       // lengkap di versi webview OrangTuaDashboard.tsx.
+    ] },
+    { title: "Keuangan", items: [
+      { label: "Pembayaran", icon: <CreditCard size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("detail-pembayaran") },
       { label: "Seragam", icon: <Shirt size={20} color="#c2410c" />, colorScheme: "orange", onPress: () => onNavigate("placeholder", { title: "Seragam (segera hadir)" }) },
     ] },
-    { title: "Informasi", items: [
+    { title: "Layanan & Informasi", items: [
       { label: "Berita", icon: <FileText size={20} color="#0f766e" />, colorScheme: "teal", onPress: () => onNavigate("berita-acara") },
+      ...(isAlumni ? [] : [
+          { label: "Kirim Aduan", icon: <MessageSquareWarning size={20} color="#dc2626" />, colorScheme: "red" as const, onPress: () => onNavigate("kirim-aduan") },
+      ]),
     ] },
     { title: "Akun", items: [
       { label: "Profil", icon: <User size={20} color="#4338ca" />, colorScheme: "indigo", onPress: () => onNavigate("profil") },

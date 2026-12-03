@@ -39,6 +39,8 @@ export interface BerandaPreferensi {
   menuOrder: string[];
   hideBeritaTerbaru: boolean;
   hideBeritaTerpopuler: boolean;
+  /** Beranda + folder buatan sendiri (utils/susunanMenu.ts); null = susunan bawaan. */
+  susunan?: { beranda: string[]; kategori: { id: string; nama: string; item: string[] }[] } | null;
 }
 
 export const ROLE_MAP: Record<string, RoleName> = {

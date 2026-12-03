@@ -7,6 +7,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { useBackWhen } from "../../../hooks/useBackWhen";
 import { DashboardLayout } from "../../DashboardLayout";
 import { useAksesWebsite, dgnMenuWebsite } from "../../MenuKelolaWebsite";
+import { rapikanKategori } from "../../../utils/kategoriMenu";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; }
 
@@ -43,7 +44,7 @@ export function KeuanganDashboard({ onNavigate }: Props) {
   ];
 
   const bolehWebsite = useAksesWebsite();
-  const menuCategories = dgnMenuWebsite(menuDasar, bolehWebsite, onNavigate);
+  const menuCategories = rapikanKategori(dgnMenuWebsite(menuDasar, bolehWebsite, onNavigate));
 
   if (showAllMenu) return <SemuaMenuView categories={menuCategories} onBack={() => setShowAllMenu(false)} />;
 

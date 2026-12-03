@@ -5,6 +5,7 @@ import { iconSourceUntukLabel } from "../utils/menuIcons";
 import { Grid3x3 } from "lucide-react-native";
 import { useThemeColors } from "../context/ThemeContext";
 import { api, type BerandaPreferensi } from "../services/api";
+import { MAKS_BERANDA, rapikanSusunan } from "../utils/susunanMenu";
 
 const DEFAULT_PREFS: BerandaPreferensi = { hiddenMenu: [], menuOrder: [], hideBeritaTerbaru: false, hideBeritaTerpopuler: false };
 
@@ -25,9 +26,12 @@ export function useBerandaPreferensi() {
     })();
   }, []);
 
-  async function simpan(next: BerandaPreferensi) {
+  /** true = tersimpan di server. Tampilan hanya berubah bila berhasil. */
+  async function simpan(next: BerandaPreferensi): Promise<boolean> {
+    const res: any = await api.updateBerandaPreferensi(next);
+    if (!res?.success) return false;
     setPrefs(next);
-    await api.updateBerandaPreferensi(next);
+    return true;
   }
 
   return { prefs, loading, simpan };
@@ -74,6 +78,24 @@ export const MENU_BG_COLORS: Record<string, string> = {
 // Tiap menu berupa kartu berbatas + bayangan tipis (2026-11-27): sebelumnya ubin menyatu dengan latar halaman. Sama dengan QuickMenuGrid web.
 const KARTU_MENU = { paddingVertical: 10, paddingHorizontal: 2, shadowColor: "#122518", shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 } as const;
 
+/** Ikon sebuah menu (gambar bila ada, kalau tidak ikon berwarna) - dipakai di editor Atur Menu. */
+export function IkonMenu({ item, ukuran }: { item: QuickMenuItem; ukuran: number }) {
+  const sumber = iconSourceUntukLabel(item.label);
+  const cadangan = React.isValidElement(item.icon) ? React.cloneElement(item.icon as React.ReactElement<{ size?: number }>, { size: Math.round(ukuran * 0.45) }) : item.icon;
+  return (
+    <View className={`rounded-2xl items-center justify-center ${sumber ? "bg-muted" : MENU_BG_COLORS[item.colorScheme]}`} style={{ width: ukuran, height: ukuran }}>
+      {sumber ? <Image source={sumber} style={{ width: ukuran * 0.8, height: ukuran * 0.8 }} resizeMode="contain" /> : cadangan}
+    </View>
+  );
+}
+
+/** Menu yang tampil di Beranda: pilihan pengguna bila ada, kalau tidak 8 pertama menurut preferensi lama. */
+export function menuBeranda(items: QuickMenuItem[], prefs: BerandaPreferensi): QuickMenuItem[] {
+  if (!prefs.susunan) return terapkanUrutanMenu(items, prefs).slice(0, MAKS_BERANDA);
+  const peta = new Map(items.map((i) => [i.label, i]));
+  return rapikanSusunan(prefs.susunan, [{ title: "Menu", item: items.map((i) => i.label) }]).beranda.flatMap((l) => peta.get(l) ?? []).slice(0, MAKS_BERANDA);
+}
+
 export function QuickMenuButton({ item }: { item: QuickMenuItem }) {
   const lencana = useLencana();
   const angka = lencanaLabel(item.label, lencana) ?? item.badgeCount ?? 0;
@@ -107,7 +129,7 @@ export function QuickMenuButton({ item }: { item: QuickMenuItem }) {
 export function QuickMenuGrid({ items, onSeeAll }: { items: QuickMenuItem[]; onSeeAll: () => void }) {
   const colors = useThemeColors();
   const { prefs } = useBerandaPreferensi();
-  const preview = terapkanUrutanMenu(items, prefs).slice(0, 8); // 8 menu + "Semua Menu" = kisi 3x3 penuh
+  const preview = menuBeranda(items, prefs); // maks 8 menu + "Semua Menu" = kisi 3x3 penuh
   // Menu berlencana yang tidak muat di beranda tetap kelihatan lewat angka di tombol "Semua Menu".
   const lencana = useLencana();
   const sisa = items.filter((i) => !preview.some((p) => p.label === i.label)).reduce((n, i) => n + (lencanaLabel(i.label, lencana) ?? i.badgeCount ?? 0), 0);

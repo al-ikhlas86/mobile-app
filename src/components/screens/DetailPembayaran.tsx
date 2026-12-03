@@ -36,6 +36,8 @@ export function DetailPembayaran() {
   const [data, setData] = useState<DataAnak[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [semua, setSemua] = useState(false);
+  // Menu "Pembayaran" (2026-12-03): dua tab, Tagihan dan Riwayat Pembayaran.
+  const [tab, setTab] = useState<"tagihan" | "riwayat">("tagihan");
 
   useEffect(() => {
     let batal = false;
@@ -80,7 +82,7 @@ export function DetailPembayaran() {
         <View className="w-20 h-20 rounded-2xl bg-primary/10 items-center justify-center"><Wallet size={36} color={colors.primary} /></View>
         <View>
           <Text className="text-lg font-bold text-foreground text-center">Belum Ada Anak Tertaut</Text>
-          <Text className="text-sm text-muted-foreground mt-2 text-center">Akun ini belum tertaut ke data anak, jadi rincian biaya belum bisa ditampilkan.</Text>
+          <Text className="text-sm text-muted-foreground mt-2 text-center">Akun ini belum tertaut ke data anak, jadi data pembayaran belum bisa ditampilkan.</Text>
         </View>
       </View>
     );
@@ -111,6 +113,15 @@ export function DetailPembayaran() {
             {terbaru && <Text className="text-[11px] text-muted-foreground mt-2">Data dari bagian keuangan sekolah · diperbarui {formatWaktuPerbarui(terbaru)}</Text>}
           </Card>
 
+          <View className="flex-row rounded-xl bg-muted p-1" style={{ gap: 4 }}>
+            {([["tagihan", belumLunas.length > 0 ? `Tagihan (${belumLunas.length})` : "Tagihan"], ["riwayat", "Riwayat Pembayaran"]] as const).map(([id, teks]) => (
+              <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)} className={`flex-1 items-center rounded-lg py-2 ${tab === id ? "bg-card" : ""}`}>
+                <Text className={`text-sm font-semibold ${tab === id ? "text-foreground" : "text-muted-foreground"}`}>{teks}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {tab === "tagihan" ? (
           <View>
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-sm font-semibold text-foreground">{semua ? "Semua Tagihan" : "Tagihan Belum Lunas"}</Text>
@@ -147,9 +158,10 @@ export function DetailPembayaran() {
               </View>
             )}
           </View>
+          ) : null}
 
+          {tab === "riwayat" ? (
           <View>
-            <Text className="text-sm font-semibold text-foreground mb-2">Riwayat Pembayaran</Text>
             {aktif.pembayaran.length === 0 ? (
               <Card><Text className="text-sm text-muted-foreground">Belum ada pembayaran tercatat.</Text></Card>
             ) : (
@@ -169,6 +181,7 @@ export function DetailPembayaran() {
               </View>
             )}
           </View>
+          ) : null}
         </>
       )}
     </ScrollView>
