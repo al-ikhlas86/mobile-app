@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, View } from "react-native";
+import { useLencana, lencanaLabel } from "../utils/lencana";
+import { Pressable, View, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Home, FileText, Clock, User, Sun, Moon } from "lucide-react-native";
@@ -67,6 +68,21 @@ function TabIcon({ IconCmp, focused, color, activeColor, isDark }: { IconCmp: Re
       {/* activeColor jadi emas (#D0AF68) di dark mode - ikon gelap wajib
           disitu, putih di light mode dimana activeColor hijau (#356447). */}
       <IconCmp color={isDark ? "#1A1710" : "#FFFFFF"} size={20} />
+    </View>
+  );
+}
+
+/** Ikon tab Berita dengan angka berita belum dibaca. */
+function IkonBerita(props: { focused: boolean; color: string; activeColor: string; isDark: boolean }) {
+  const angka = lencanaLabel("Berita", useLencana()) ?? 0;
+  return (
+    <View>
+      <TabIcon IconCmp={FileText} {...props} />
+      {angka > 0 ? (
+        <View className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 items-center justify-center" style={{ zIndex: 2, elevation: 5 }}>
+          <Text className="text-white text-[9px] font-bold">{angka > 9 ? "9+" : angka}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -143,7 +159,7 @@ export function MainTabs({ role, onLogout, onAvatarChanged, onOpenSwitcher, onOp
       </Tab.Screen>
       <Tab.Screen
         name="berita-acara"
-        options={{ title: "Berita", tabBarIcon: ({ color, focused }) => <TabIcon IconCmp={FileText} focused={focused} color={color} activeColor={activeColor} isDark={isDark} /> }}
+        options={{ title: "Berita", tabBarIcon: ({ color, focused }) => <IkonBerita focused={focused} color={color} activeColor={activeColor} isDark={isDark} /> }}
       >
         {() => <BeritaAcaraScreen onNavigate={onNavigateStack} />}
       </Tab.Screen>

@@ -36,12 +36,11 @@ import { isDemoActive } from "./demoService";
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  // Notifikasi ringkasan angka ikon (services/lencanaIkon.ts) senyap: tidak boleh memunculkan banner/bunyi.
+  handleNotification: async (n) => {
+    const ringkasan = n.request.content.data?.ringkasan === "1";
+    return { shouldShowBanner: !ringkasan, shouldShowList: true, shouldPlaySound: !ringkasan, shouldSetBadge: ringkasan };
+  },
 });
 
 export type NavigateFn = (screen: string, params?: Record<string, unknown>) => void;

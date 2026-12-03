@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLencana, lencanaLabel } from "../utils/lencana";
 import { View, Text, Pressable, Image } from "react-native";
 import { iconSourceUntukLabel } from "../utils/menuIcons";
 import { Grid3x3 } from "lucide-react-native";
@@ -74,6 +75,8 @@ export const MENU_BG_COLORS: Record<string, string> = {
 const KARTU_MENU = { paddingVertical: 10, paddingHorizontal: 2, shadowColor: "#122518", shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 } as const;
 
 export function QuickMenuButton({ item }: { item: QuickMenuItem }) {
+  const lencana = useLencana();
+  const angka = lencanaLabel(item.label, lencana) ?? item.badgeCount ?? 0;
   const iconSource = iconSourceUntukLabel(item.label);
   const ikonCadangan = React.isValidElement(item.icon) ? React.cloneElement(item.icon as React.ReactElement<{ size?: number }>, { size: 30 }) : item.icon;
   return (
@@ -89,9 +92,9 @@ export function QuickMenuButton({ item }: { item: QuickMenuItem }) {
             {ikonCadangan}
           </View>
         )}
-        {!!item.badgeCount && (
+        {angka > 0 && (
           <View className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-red-500 items-center justify-center px-1">
-            <Text className="text-white text-[10px] font-bold">{item.badgeCount > 9 ? "9+" : item.badgeCount}</Text>
+            <Text className="text-white text-[10px] font-bold">{angka > 9 ? "9+" : angka}</Text>
           </View>
         )}
       </View>
@@ -105,6 +108,9 @@ export function QuickMenuGrid({ items, onSeeAll }: { items: QuickMenuItem[]; onS
   const colors = useThemeColors();
   const { prefs } = useBerandaPreferensi();
   const preview = terapkanUrutanMenu(items, prefs).slice(0, 8); // 8 menu + "Semua Menu" = kisi 3x3 penuh
+  // Menu berlencana yang tidak muat di beranda tetap kelihatan lewat angka di tombol "Semua Menu".
+  const lencana = useLencana();
+  const sisa = items.filter((i) => !preview.some((p) => p.label === i.label)).reduce((n, i) => n + (lencanaLabel(i.label, lencana) ?? i.badgeCount ?? 0), 0);
   return (
     <View className="flex-row flex-wrap">
       {preview.map((item, idx) => (
@@ -116,6 +122,7 @@ export function QuickMenuGrid({ items, onSeeAll }: { items: QuickMenuItem[]; onS
           <Grid3x3 size={30} color={colors.primary} />
         </View>
         <Text className="mt-1.5 text-center text-[11.5px] font-medium text-foreground">Semua Menu</Text>
+          {sisa > 0 ? <View className="absolute top-1 right-3 min-w-[18px] h-[18px] rounded-full bg-red-500 items-center justify-center px-1"><Text className="text-white text-[10px] font-bold">{sisa > 9 ? "9+" : sisa}</Text></View> : null}
        </View>
       </Pressable>
     </View>

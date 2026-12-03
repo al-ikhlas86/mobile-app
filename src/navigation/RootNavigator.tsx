@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { View, Pressable, BackHandler, DeviceEventEmitter, AppState } from "react-native";
 import { X } from "lucide-react-native";
+import { bukaLayar, resetLencana } from "../utils/lencana";
+import { bersihkanAngkaIkon } from "../services/lencanaIkon";
 import { NavigationContainer, DefaultTheme, DarkTheme, type NavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { MainTabs } from "./MainTabs";
@@ -413,6 +415,8 @@ export function RootNavigator() {
     return () => {
       cancelled = true;
       disposePush?.();
+      resetLencana(); // ganti akun/keluar: angka akun lama tidak terbawa
+      void bersihkanAngkaIkon();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.accountId]);
@@ -435,6 +439,8 @@ export function RootNavigator() {
     <NavigationContainer
       ref={navigationRef}
       theme={navTheme}
+      // Membuka sebuah menu menandai notifikasi menu itu terbaca (lencana turun); lihat utils/lencana.ts.
+      onStateChange={() => { const n = navigationRef.current?.getCurrentRoute()?.name; if (n) void bukaLayar(n); }}
     >
       {/* animation:"none" - default native-stack Android SEKARANG pakai
           transisi "zoom"/scale (Android 14+ predictive-back style) yg

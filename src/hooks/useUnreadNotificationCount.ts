@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
-import * as Notifications from "expo-notifications";
+import { pasangAngkaIkon, bersihkanAngkaIkon } from "../services/lencanaIkon";
+import { muatLencana } from "../utils/lencana";
 import { api } from "../services/api";
 import { getLinkedParentAccount } from "../services/authService";
 
@@ -13,29 +14,7 @@ import { getLinkedParentAccount } from "../services/authService";
 // aman diabaikan kalau launcher tidak dukung, bukan error).
 const POLL_INTERVAL_MS = 15000;
 
-// Mitigasi (2026-09-05, W3B + susulan) - laporan user, direproduksi ULANG
-// di HP asli setelah fix pertama: buka app (badge MASIH ada di homescreen,
-// belum dibaca apa-apa), TUTUP app - badge ikut hilang dari homescreen
-// walau belum pernah membaca 1 pun notifikasi. Diaudit ULANG: TIDAK ADA
-// kode di app ini yang reset badge ke 0 - server-side count-nya sendiri
-// tetap benar (dikonfirmasi via layar Notifikasi in-app TETAP tampilkan
-// titik belum-dibaca). Kesimpulan diperkuat: ini MIUI/launcher Android
-// yang MENGANGGAP "app dibuka = user sudah lihat" & membersihkan badge-nya
-// SENDIRI di level OS begitu app di-foreground-kan - TIDAK PEDULI nilai
-// yang di-set lewat API, dan fix pertama (re-assert SEGERA saat 'active')
-// TERNYATA kalah waktu vs pembersihan MIUI itu sendiri (sama2 terjadi pas
-// app baru dibuka, race yang tidak selalu menang).
-//
-// Perkuat dgn 3 titik re-assert (bukan cuma 1): (1) segera saat 'active'
-// [sudah ada], (2) SEKALI LAGI ~1.2 detik setelah 'active' - menembak
-// SETELAH kemungkinan pembersihan MIUI selesai, bukan bersamaan, (3) saat
-// app baru mau ke 'background' - ini titik BARU yang paling penting utk
-// skenario "buka lalu langsung tutup tanpa baca": begitu user menutup app,
-// badge di-set ULANG ke nilai yg BENAR SEBELUM app kehilangan foreground -
-// jadi APAPUN yang MIUI lakukan saat app dibuka, nilai TERAKHIR yang
-// "menempel" di homescreen adalah nilai benar dari titik (3) ini.
-// TETAP bukan jaminan 100% (perilaku launcher pihak ketiga, di luar
-// kendali kode), tapi menutup celah race yang ditemukan di fix pertama.
+// Angka ikon aplikasi: lihat services/lencanaIkon.ts (dipasang saat aplikasi DITINGGALKAN, dibersihkan saat semua sudah dibaca).
 /**
  * `akademik` (2026-09-24, Poin 3 Fase 2, diminta eksplisit user: "icon
  * angka notifikasi" di menu tugas/materi) - dari `byType` yang backend
@@ -65,6 +44,7 @@ export function useUnreadNotificationCount(): UnreadNotificationCount {
 
   useEffect(() => {
     let cancelled = false;
+    let total_terakhir: number | null = null; // null = belum pernah berhasil dimuat: jangan menyentuh panel notifikasi
 
     async function poll() {
       const res = await api.notificationsUnreadCount();
@@ -81,26 +61,22 @@ export function useUnreadNotificationCount(): UnreadNotificationCount {
           akademikAnak: (anak?.byType?.tugas_baru ?? 0) + (anak?.byType?.materi_baru ?? 0),
           raportAnak: anak?.byType?.raport ?? 0,
         });
-        Notifications.setBadgeCountAsync(total).catch(() => {});
+        total_terakhir = total;
+        if (total === 0) void bersihkanAngkaIkon(); // semua sudah dibaca
+        void muatLencana(); // angka per menu
       }
     }
 
     poll();
     const interval = setInterval(poll, POLL_INTERVAL_MS);
-    let delayedTimer: ReturnType<typeof setTimeout> | null = null;
-    const appStateSub = AppState.addEventListener("change", (state) => {
-      if (state === "active") {
-        poll();
-        delayedTimer = setTimeout(poll, 1200);
-      } else if (state === "background") {
-        if (delayedTimer) clearTimeout(delayedTimer);
-        poll();
-      }
+    const appStateSub = AppState.addEventListener("change", (keadaan) => {
+      if (keadaan === "active") void poll();
+      // Ditinggalkan: pasang SEGERA dengan angka terakhir (jangan menunggu jaringan; proses bisa langsung dibekukan sistem).
+      else if (keadaan === "background" && total_terakhir !== null) void pasangAngkaIkon(total_terakhir);
     });
     return () => {
       cancelled = true;
       clearInterval(interval);
-      if (delayedTimer) clearTimeout(delayedTimer);
       appStateSub.remove();
     };
   }, []);
