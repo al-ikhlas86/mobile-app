@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getActiveSession } from "../services/authService";
 import { useLencana, lencanaLabel } from "../utils/lencana";
 import { View, Text, Pressable, Image } from "react-native";
 import { iconSourceUntukLabel } from "../utils/menuIcons";
@@ -14,27 +16,62 @@ const DEFAULT_PREFS: BerandaPreferensi = { hiddenMenu: [], menuOrder: [], hideBe
 // Label menu yang pernah berganti nama: preferensi beranda tersimpan per LABEL, jadi label lama dipetakan ke yang baru.
 const LABEL_LAMA: Record<string, string> = { "Status Sinkronisasi": "Perangkat" };
 const petakanLabel = (daftar: string[] | undefined) => (daftar ?? []).map((l) => LABEL_LAMA[l] ?? l);
+// Preferensi disimpan juga di perangkat (per akun) dan dipakai sejak gambar PERTAMA. Tanpa ini setiap kali Beranda/Semua Menu dibuka, susunan bawaan
+// tampil dulu lalu "meloncat" ke susunan milik pengguna begitu jawaban server datang (dilaporkan 2026-12-03). Server tetap dicek di belakang layar.
+const KUNCI = "alikhlas86_menu_";
+const gudang = new Map<string, BerandaPreferensi>();
+const pendengar = new Set<() => void>();
+const nomorSimpan = new Map<string, number>(); // jawaban baca yang diminta sebelum penyimpanan terakhir sudah basi
+const langganan = (f: () => void) => { pendengar.add(f); return () => { pendengar.delete(f); }; };
+const idAkun = () => getActiveSession()?.accountId ?? "";
+const rapikan = (d: Partial<BerandaPreferensi> | undefined): BerandaPreferensi => ({ ...DEFAULT_PREFS, ...d, hiddenMenu: petakanLabel(d?.hiddenMenu), menuOrder: petakanLabel(d?.menuOrder) });
+async function muatDariPerangkat(id: string) {
+  if (gudang.has(id)) return;
+  try {
+    const mentah = await AsyncStorage.getItem(KUNCI + id);
+    // Jawaban server bisa mendahului pembacaan ini: jangan ditimpa data lama.
+    if (mentah && !gudang.has(id)) { gudang.set(id, rapikan(JSON.parse(mentah))); pendengar.forEach((f) => f()); }
+  } catch { /* ambil dari server */ }
+}
+function tulis(id: string, p: BerandaPreferensi) {
+  if (JSON.stringify(gudang.get(id)) === JSON.stringify(p)) return;
+  gudang.set(id, p);
+  void AsyncStorage.setItem(KUNCI + id, JSON.stringify(p)).catch(() => {});
+  pendengar.forEach((f) => f());
+}
+
 export function useBerandaPreferensi() {
-  const [prefs, setPrefs] = useState<BerandaPreferensi>(DEFAULT_PREFS);
+  const id = idAkun();
+  const tersimpan = useSyncExternalStore(langganan, () => gudang.get(id));
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => { void muatDariPerangkat(id); }, [id]);
+
   useEffect(() => {
+    let hidup = true;
+    const sebelum = nomorSimpan.get(id) ?? 0;
     (async () => {
-      const res = await api.berandaPreferensi();
-      if (res.success) setPrefs({ ...DEFAULT_PREFS, ...res.data, hiddenMenu: petakanLabel(res.data?.hiddenMenu), menuOrder: petakanLabel(res.data?.menuOrder) });
-      setLoading(false);
+      try {
+        const res = await api.berandaPreferensi();
+        if (res.success && (nomorSimpan.get(id) ?? 0) === sebelum) tulis(id, rapikan(res.data));
+      } catch { /* offline: pakai yang tersimpan di perangkat */ }
+      if (hidup) setLoading(false);
     })();
-  }, []);
+    return () => { hidup = false; };
+  }, [id]);
 
   /** true = tersimpan di server. Tampilan hanya berubah bila berhasil. */
   async function simpan(next: BerandaPreferensi): Promise<boolean> {
     const res: any = await api.updateBerandaPreferensi(next);
     if (!res?.success) return false;
-    setPrefs(next);
+    nomorSimpan.set(id, (nomorSimpan.get(id) ?? 0) + 1);
+    tulis(id, next);
     return true;
   }
 
-  return { prefs, loading, simpan };
+  // loading = server belum dijawab (Atur Menu menunggu supaya tidak menimpa perubahan dari perangkat lain);
+  // belumAda = belum ada susunan sama sekali untuk digambar (hanya pertama kali di perangkat ini).
+  return { prefs: tersimpan ?? DEFAULT_PREFS, loading, belumAda: !tersimpan && loading, simpan };
 }
 
 export function terapkanUrutanMenu<T extends { label: string }>(items: T[], prefs: BerandaPreferensi): T[] {
@@ -128,13 +165,13 @@ export function QuickMenuButton({ item }: { item: QuickMenuItem }) {
 
 export function QuickMenuGrid({ items, onSeeAll }: { items: QuickMenuItem[]; onSeeAll: () => void }) {
   const colors = useThemeColors();
-  const { prefs } = useBerandaPreferensi();
+  const { prefs, belumAda } = useBerandaPreferensi();
   const preview = menuBeranda(items, prefs); // maks 8 menu + "Semua Menu" = kisi 3x3 penuh
   // Menu berlencana yang tidak muat di beranda tetap kelihatan lewat angka di tombol "Semua Menu".
   const lencana = useLencana();
   const sisa = items.filter((i) => !preview.some((p) => p.label === i.label)).reduce((n, i) => n + (lencanaLabel(i.label, lencana) ?? i.badgeCount ?? 0), 0);
   return (
-    <View className="flex-row flex-wrap">
+    <View className="flex-row flex-wrap" style={{ opacity: belumAda ? 0 : 1 }}>
       {preview.map((item, idx) => (
         <QuickMenuButton key={idx} item={item} />
       ))}

@@ -18,7 +18,7 @@ export function SemuaMenuView({ categories, onBack, hasBerita = false }: { categ
   const { isDark } = useTheme();
   const colors = useThemeColors();
   const backIconColor = isDark ? "#F1F1F2" : "#17201B";
-  const { prefs, loading, simpan } = useBerandaPreferensi();
+  const { prefs, loading, belumAda, simpan } = useBerandaPreferensi();
 
   const peta = new Map(categories.flatMap((c) => c.items).map((i) => [i.label, i]));
   const susunan = rapikanSusunan(prefs.susunan, categories.map((c) => ({ title: c.title, item: c.items.map((i) => i.label) })), prefs);
@@ -64,7 +64,7 @@ export function SemuaMenuView({ categories, onBack, hasBerita = false }: { categ
 
       <Input placeholder="Cari menu..." value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
 
-      {filtered.length === 0 ? (
+      {belumAda ? null : filtered.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Menu tidak ditemukan.</Text>
       ) : (
         filtered.map((cat) => (

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { api } from "../services/api";
 import { useAutoRefresh } from "./useAutoRefresh";
+import { useIngatanMenu } from "./useIngatanMenu";
 
 // Apakah fitur Nilai Raport sudah dinyalakan (saklar Admin IT)? Dipakai shell Akademik
 // untuk menyembunyikan tab "Nilai" selama fitur belum diumumkan. Admin IT tetap melihat
@@ -10,14 +11,14 @@ import { useAutoRefresh } from "./useAutoRefresh";
 // Gagal memuat (jaringan putus/401/galat server) -> nilai TERAKHIR dipertahankan (awalnya false = aman, tab
 // tidak muncul); kegagalan sesaat tidak boleh menyembunyikan menu yang sudah tampil.
 export function useRaportAktif(): boolean {
-  const [tampil, setTampil] = useState(false);
+  const [tampil, setTampil] = useIngatanMenu("raport");
   const batal = useRef(false);
   const muat = useCallback(async () => {
     try {
       const res: any = await api.raportStatus();
       if (!batal.current && res?.success) setTampil(Boolean(res.data.aktif || res.data.bisaMengatur));
     } catch { /* diam: pertahankan nilai terakhir */ }
-  }, []);
+  }, [setTampil]);
   useEffect(() => {
     batal.current = false;
     void muat();
