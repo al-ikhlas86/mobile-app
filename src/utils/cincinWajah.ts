@@ -34,13 +34,13 @@ export const JUMLAH_ARAH = ARAH.length;
 export const TIK_PER_SEKTOR = 8;
 export const TOTAL_TIK = JUMLAH_ARAH * TIK_PER_SEKTOR;
 
-// Skala gerak: 1.0 = yaw 18 derajat ATAU pitch 12 derajat (diagonal: tiap sumbu sekitar 70%). Server memakai lantai lebih rendah (arah.py), klien yang bilang pas pasti diterima.
-export const YAW_REF = 18;
-export const PITCH_REF = 12;
+// Skala gerak: 1.0 = yaw 16 derajat ATAU pitch 10 derajat (diagonal: tiap sumbu sekitar 70%). Server memakai lantai lebih rendah (arah.py), klien yang bilang pas pasti diterima.
+export const YAW_REF = 16;
+export const PITCH_REF = 10;
 export const MAG_MIN = 1;
 export const MAG_MAKS = 2.8;
-/** Pembacaan berturut-turut di sektor yang sama sebelum foto arah diambil. */
-export const DWELL_PERLU = 2;
+/** Pembacaan baik di sebuah sektor sebelum foto arah diambil. 1 = langsung (mengalir seperti Sumsub); server tetap memverifikasi pose pada foto itu juga. */
+export const DWELL_PERLU = 1;
 const HISTERESIS_DERAJAT = 28; // kandidat lama dipertahankan selama kepala masih sedekat ini dari pusat sektornya (cegah goyang di batas sektor)
 
 export interface Acuan { yaw: number; pitch: number }
@@ -154,6 +154,12 @@ export class PelacakArah {
     this.hitung = 0;
   }
 
+  /** Server menolak foto sektor yang sudah terlanjur ditandai selesai: buka lagi. */
+  batalSelesai(k: number): void {
+    this.selesai[k] = false;
+    if (this.terakhirSelesai === k) this.terakhirSelesai = k - 1;
+  }
+
   /** Foto ditolak server: ulangi menahan dari awal. */
   batalkanKandidat(): void { this.kandidat = -1; this.hitung = 0; }
 }
@@ -182,4 +188,62 @@ export function nilaiKetampakan(a: AnalisisWajah, frame: Ukuran, box: Ukuran, op
 export function petunjukArah(tujuan: number, sedangTahan: boolean): string {
   if (tujuan < 0) return "Selesai";
   return sedangTahan ? "Tahan..." : ARAH[tujuan].perintah;
+}
+
+export interface HasilKirim { ok: boolean; alasan?: string; /** gagal jaringan/server: boleh dicoba lagi */ ulang?: boolean }
+export const TOTAL_FOTO_SESI = JUMLAH_ARAH + 1; // front + delapan arah
+const JEDA_ULANG_MS = 700;
+
+/**
+ * Antrean pengiriman foto di LATAR BELAKANG (2026-12-03): cincin langsung hijau saat foto tertangkap, pengguna terus bergerak tanpa menunggu. Dikirim berurutan
+ * (foto depan lebih dulu, server memakainya untuk mencocokkan foto arah). Foto yang ditolak dilaporkan lewat `ditolak` supaya sektornya dibuka lagi; bila foto
+ * DEPAN ditolak, sisa antrean dibuang (sesi harus diulang). `terakhir` dihitung saat dikirim: hanya foto yang melengkapi sembilan.
+ */
+export class AntreanKirim {
+  private daftar: { kode: string; gambar: string }[] = [];
+  private jalan = false;
+  private mati = false;
+  readonly diterima = new Set<string>();
+
+  constructor(
+    private readonly kirim: (kode: string, gambar: string, terakhir: boolean) => Promise<HasilKirim>,
+    private readonly kejadian: { ditolak: (kode: string, alasan: string) => void; berubah: () => void },
+    private readonly jedaUlangMs = JEDA_ULANG_MS,
+  ) {}
+
+  tambah(kode: string, gambar: string): void {
+    this.daftar.push({ kode, gambar });
+    void this.proses();
+  }
+
+  /** Foto yang belum selesai dikirim (termasuk yang sedang dikirim). */
+  menunggu(): number { return this.daftar.length; }
+  lengkap(): boolean { return this.diterima.size >= TOTAL_FOTO_SESI; }
+  /** Sesi ditutup/diulang: hasil yang datang belakangan diabaikan. */
+  matikan(): void { this.mati = true; this.daftar = []; }
+
+  private async proses(): Promise<void> {
+    if (this.jalan) return;
+    this.jalan = true;
+    while (this.daftar.length > 0 && !this.mati) {
+      const item = this.daftar[0];
+      const terakhir = item.kode !== "front" && !this.diterima.has(item.kode) && this.diterima.size === TOTAL_FOTO_SESI - 1;
+      let hasil: HasilKirim = { ok: false };
+      for (let coba = 0; coba < 3; coba++) {
+        try { hasil = await this.kirim(item.kode, item.gambar, terakhir); }
+        catch { hasil = { ok: false, ulang: true, alasan: "Gagal menghubungi server" }; }
+        if (hasil.ok || !hasil.ulang || this.mati) break;
+        await new Promise((r) => setTimeout(r, this.jedaUlangMs));
+      }
+      if (this.mati) break;
+      this.daftar.shift();
+      if (hasil.ok) this.diterima.add(item.kode);
+      else {
+        if (item.kode === "front") this.daftar = [];
+        this.kejadian.ditolak(item.kode, hasil.alasan ?? "Foto tidak memenuhi syarat");
+      }
+      this.kejadian.berubah();
+    }
+    this.jalan = false;
+  }
 }

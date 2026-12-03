@@ -24,8 +24,8 @@ import { pilihAnak, useAnakTerpilih } from "../../services/anakTerpilihService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { nilaiPosisi, PenahanPosisi } from "../../utils/faceGeometry";
 import {
-  ARAH, JUMLAH_ARAH, MAG_MIN, MAG_MAKS, PITCH_REF, YAW_REF, TIK_PER_SEKTOR, TOTAL_TIK, PelacakArah, nilaiKetampakan, petunjukArah, poseMentah, sektorUntukTik, sudutTik, vektorKepala,
-  type Acuan,
+  ARAH, JUMLAH_ARAH, MAG_MIN, MAG_MAKS, PITCH_REF, YAW_REF, TIK_PER_SEKTOR, TOTAL_TIK, PelacakArah, AntreanKirim, TOTAL_FOTO_SESI, nilaiKetampakan, petunjukArah, poseMentah, sektorUntukTik, sudutTik, vektorKepala,
+  type Acuan, type HasilKirim,
 } from "../../utils/cincinWajah";
 
 interface Props {
@@ -33,9 +33,8 @@ interface Props {
   target?: "self" | "child";
 }
 
-const ANALYZE_INTERVAL_MS = 500; // takePictureAsync jauh lebih berat daripada snapshot canvas web; putaran berikut menunggu yang sebelumnya selesai
-const COOLDOWN_MS = 900;
-const HOLD_MS = 700;
+const ANALYZE_INTERVAL_MS = 100; // putaran berikut menunggu yang sebelumnya selesai (busyRef), jadi praktis secepat kamera + server
+const HOLD_MS = 500;       // fase hadap lurus: posisi pas harus bertahan sekian ms sebelum foto depan diambil
 const LEBAR_FRAME = 640;       // frame analisis/foto: cukup untuk deteksi 640 px server dan lebih ringan daripada 800
 type Fase = "lurus" | "putar";
 // Tanda yaw hasil kalibrasi (1 = foto sudah dicerminkan seperti pratinjau, -1 = foto mentah). Diingat selama proses aplikasi hidup.
@@ -91,11 +90,12 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   // `starting` = tombol sudah ditekan tapi kamera belum aktif (izin kamera dsb): layar pindai langsung tampil, tanpa berkedip ke menu lama.
   const [starting, setStarting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [capturing, setCapturing] = useState(false);
   const [status, setStatus] = useState<StatusInfo>({ kind: "idle", text: "Posisikan wajah di dalam lingkaran" });
   const [isiHold, setIsiHold] = useState(0);
   const [fase, setFase] = useState<Fase>("lurus");
   const [selesaiArah, setSelesaiArah] = useState(0);
+  // Foto dikirim di latar belakang: `diterima` = sudah diterima server, `menunggu` = masih di antrean.
+  const [kirim, setKirim] = useState({ diterima: 0, menunggu: 0 });
   const [arah, setArah] = useState<{ indeks: number; progres: number; mag: number; derajat: number } | null>(null);
   const [denyut, setDenyut] = useState(true); // sektor yang disorot berkedip pelan
   const [ukuranKamera, setUkuranKamera] = useState({ w: 0, h: 0 });
@@ -106,11 +106,12 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   const busyRef = useRef(false);
   const frameUkuranRef = useRef({ w: 0, h: 0 });
   const penahanRef = useRef(new PenahanPosisi(HOLD_MS));
-  const lastCaptureTimeRef = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const faseRef = useRef<Fase>("lurus");
   const acuanRef = useRef<Acuan | null>(null);
   const pelacakRef = useRef(new PelacakArah());
+  const antreanRef = useRef<AntreanKirim | null>(null);
+  const tahanPesanRef = useRef(0); // pesan penting (ditolak/berhasil) tidak langsung ditimpa petunjuk pembacaan berikutnya
   const sesiRef = useRef(0); // naik tiap kamera dibuka: hasil permintaan terlambat dari sesi lama diabaikan
   const tandaRef = useRef<1 | -1 | null>(tandaTersimpan);
   const kalibrasiRef = useRef<{ tanda: 1 | -1 | null; hitung: number }>({ tanda: null, hitung: 0 });
@@ -126,7 +127,9 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   }, [showSuccess, pop]);
 
   // setStatus hanya memicu render kalau isinya benar2 berubah (polling jalan terus).
-  const ubahStatus = useCallback((kind: StatusKind, text: string) => {
+  const ubahStatus = useCallback((kind: StatusKind, text: string, tahanMs = 0) => {
+    if (!tahanMs && Date.now() < tahanPesanRef.current) return;
+    tahanPesanRef.current = tahanMs ? Date.now() + tahanMs : 0;
     setStatus((prev) => (prev.kind === kind && prev.text === text ? prev : { kind, text }));
   }, []);
 
@@ -198,6 +201,9 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     setSelesaiArah(0);
     setArah(null);
     penahanRef.current.reset();
+    tahanPesanRef.current = 0;
+    setKirim({ diterima: 0, menunggu: 0 });
+    antreanRef.current = buatAntrean();
     if (!permission?.granted) {
       const res = await requestPermission();
       if (!res.granted) {
@@ -212,6 +218,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   }
 
   function stopCamera() {
+    antreanRef.current?.matikan(); // dibatalkan: foto yang masih antre tidak dikirim
     setCameraActive(false);
     setStarting(false);
     penahanRef.current.reset();
@@ -239,32 +246,52 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     }
   }, []);
 
-  /** Kirim satu foto; true bila diterima server. `terakhir` = foto arah terakhir (server lalu membuang sampel lama di luar set cincin). */
-  const submitSample = useCallback(async (imageBase64: string, angle: string, terakhir: boolean, acuan: Acuan): Promise<boolean> => {
-    const cincin = { cermin_foto: (tandaRef.current ?? -1) === 1, ref_yaw: acuan.yaw, ref_pitch: acuan.pitch, terakhir };
-    setCapturing(true);
-    ubahStatus("busy", "Menyimpan foto...");
-    const res = isChild ? await api.faceChildEnrollSample(angle, 1, imageBase64, activeChildId ?? undefined, cincin) : await api.faceEnrollSample(angle, 1, imageBase64, cincin);
-    setCapturing(false);
-    if (res.success && res.data?.status !== "rejected") {
-      Vibration.vibrate(40);
-      return true;
-    }
-    const reason = res.data?.reason || res.data?.detail || res.data?.message || res.message || "Foto tidak memenuhi syarat, coba lagi.";
-    ubahStatus("error", `Ditolak: ${reason}`);
-    return false;
-  }, [isChild, activeChildId, ubahStatus]);
+  /** Antrean foto sesi baru. Anak yang dipilih dibekukan di sini: foto tidak pernah pindah ke anak lain walau pilihan berubah. */
+  function buatAntrean(): AntreanKirim {
+    antreanRef.current?.matikan();
+    const anakId = activeChildId ?? undefined;
+    const antrean: AntreanKirim = new AntreanKirim(
+      async (kode, gambar, terakhir): Promise<HasilKirim> => {
+        const acuan = acuanRef.current ?? { yaw: 0, pitch: 0 };
+        const cincin = { cermin_foto: (tandaRef.current ?? -1) === 1, ref_yaw: acuan.yaw, ref_pitch: acuan.pitch, terakhir };
+        const res = isChild ? await api.faceChildEnrollSample(kode, 1, gambar, anakId, cincin) : await api.faceEnrollSample(kode, 1, gambar, cincin);
+        if (res.success && res.data?.status !== "rejected") return { ok: true };
+        const alasan = res.data?.reason || res.data?.detail || res.data?.message || res.message || "Foto tidak memenuhi syarat";
+        return { ok: false, alasan, ulang: !res.data }; // tanpa data = jaringan/server: dicoba lagi
+      },
+      {
+        berubah: () => setKirim({ diterima: antrean.diterima.size, menunggu: antrean.menunggu() }),
+        ditolak: (kode, alasan) => {
+          const pelacak = pelacakRef.current;
+          if (kode === "front") {
+            // Foto depan ditolak (mis. wajah sudah terdaftar atas nama lain): sesi diulang dari hadap lurus.
+            antreanRef.current = buatAntrean();
+            faseRef.current = "lurus"; setFase("lurus"); acuanRef.current = null; pelacak.reset(); penahanRef.current.reset();
+            setSelesaiArah(0); setArah(null); setIsiHold(0); setKirim({ diterima: 0, menunggu: 0 });
+            ubahStatus("error", `Ulangi hadap lurus: ${alasan}`, 3500);
+            return;
+          }
+          const k = ARAH.findIndex((x) => x.kode === kode);
+          if (k < 0) return;
+          pelacak.batalSelesai(k);
+          setSelesaiArah(pelacak.jumlahSelesai());
+          ubahStatus("error", `Ulangi arah ${ARAH[k].nama}: ${alasan}`, 2500);
+        },
+      },
+    );
+    return antrean;
+  }
 
-  // Delapan arah selesai -> tutup kamera & tampilkan layar BERHASIL (dari progres LOKAL sesi ini: foto terakhir sudah diterima server).
+  // Sembilan foto DITERIMA server -> tutup kamera & tampilkan layar BERHASIL (dari progres LOKAL sesi ini: foto terakhir sudah diterima server).
   useEffect(() => {
-    if (cameraActive && selesaiArah >= JUMLAH_ARAH) {
+    if (cameraActive && kirim.diterima >= TOTAL_FOTO_SESI) {
       setComplete(true);
       setAdaSampel(true);
       stopCamera();
       setShowSuccess(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selesaiArah, cameraActive]);
+  }, [kirim.diterima, cameraActive]);
 
   // Sektor yang disorot berkedip pelan selama fase putar.
   useEffect(() => {
@@ -284,7 +311,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     const sesi = sesiRef.current;
     intervalRef.current = setInterval(async () => {
       if (busyRef.current) return;
-      if (Date.now() - lastCaptureTimeRef.current < COOLDOWN_MS) return;
+      if (faseRef.current === "putar" && pelacakRef.current.semuaSelesai()) return; // semua arah tertangkap: tinggal menunggu antrean
       busyRef.current = true;
       try {
         const frame = await captureFrame();
@@ -315,18 +342,17 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
           ubahStatus("ok", "Tahan posisi...");
           if (!r.siap) return;
           penahanRef.current.reset();
-          lastCaptureTimeRef.current = Date.now();
-          const ok = await submitSample(frame, "front", false, acuan);
-          if (sesi !== sesiRef.current) return;
           setIsiHold(0);
-          if (ok) {
-            acuanRef.current = acuan;
-            faseRef.current = "putar";
-            setFase("putar");
-            pelacak.reset();
-            setArah(null);
-            ubahStatus("ok", "Bagus! Sekarang ikuti cincin");
-          }
+          // Langsung lanjut ke delapan arah; foto depan dikirim di latar belakang (bila ditolak, sesi kembali ke sini).
+          acuanRef.current = acuan;
+          faseRef.current = "putar";
+          setFase("putar");
+          pelacak.reset();
+          setArah(null);
+          antreanRef.current?.tambah("front", frame);
+          setKirim({ diterima: 0, menunggu: antreanRef.current?.menunggu() ?? 0 });
+          Vibration.vibrate(40);
+          ubahStatus("ok", "Wajah depan terekam. Gerakkan kepala ke arah panah", 1500);
           return;
         }
 
@@ -364,24 +390,20 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
         const sedangTahan = h.indeks >= 0 && h.progres > 0 && !h.siap;
         if (!h.siap) { ubahStatus(sedangTahan ? "ok" : "idle", petunjukArah(pelacak.tujuan(), sedangTahan)); return; }
 
-        lastCaptureTimeRef.current = Date.now();
-        const terakhir = pelacak.jumlahSelesai() === JUMLAH_ARAH - 1;
-        const ok = await submitSample(frame, ARAH[h.indeks].kode, terakhir, acuan);
-        if (sesi !== sesiRef.current) return;
-        if (ok) {
-          pelacak.selesaikan(h.indeks);
-          setSelesaiArah(pelacak.jumlahSelesai());
-          setArah(null);
-          ubahStatus("ok", "Bagus!");
-        } else {
-          pelacak.batalkanKandidat();
-        }
+        // Foto arah tertangkap: sektor langsung hijau, pengiriman menyusul di latar belakang - pengguna tidak perlu diam menunggu.
+        pelacak.selesaikan(h.indeks);
+        antreanRef.current?.tambah(ARAH[h.indeks].kode, frame);
+        setSelesaiArah(pelacak.jumlahSelesai());
+        setKirim((k) => ({ ...k, menunggu: antreanRef.current?.menunggu() ?? 0 }));
+        Vibration.vibrate(40);
+        const berikut = pelacak.tujuan();
+        ubahStatus("ok", berikut >= 0 ? ARAH[berikut].perintah : "Selesai merekam, tunggu sebentar...");
       } finally {
         busyRef.current = false;
       }
     }, ANALYZE_INTERVAL_MS);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [cameraActive, captureFrame, submitSample, ubahStatus]);
+  }, [cameraActive, captureFrame, ubahStatus]);
 
   if (loading) {
     return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
@@ -393,7 +415,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
   // ============================ TAHAP 2 - PINDAI ============================
   if (cameraActive || starting) {
-    const warna = WARNA[status.kind];
+    const warna = fase === "putar" && status.kind !== "warn" && status.kind !== "error" ? "#22c55e" : WARNA[status.kind];
     const { w, h } = ukuranKamera;
     const cx = w / 2;
     const cy = h * 0.46;
@@ -402,6 +424,13 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     const tujuan = fase === "putar" ? pelacak.tujuan() : -1;
     const cincin = bangunCincin(cx, cy, r, pelacak, fase, tujuan);
     const titikRad = arah && arah.mag >= 0.3 ? -(arah.derajat * Math.PI) / 180 : null;
+    // Panah di dalam lingkaran menunjuk sektor yang disorot: ke sanalah kepala digerakkan.
+    let panah = "";
+    if (tujuan >= 0) {
+      const t = -(ARAH[tujuan].derajat * Math.PI) / 180, c = Math.cos(t), sn = Math.sin(t);
+      const titik = (maju: number, samping: number) => `${(cx + c * maju - sn * samping).toFixed(1)} ${(cy + sn * maju + c * samping).toFixed(1)}`;
+      panah = `M${titik(r - 8, 0)}L${titik(r - 30, 15)}L${titik(r - 30, -15)}Z`;
+    }
     const keliling = 2 * Math.PI * r;
 
     return (
@@ -443,6 +472,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
               {fase === "lurus" && isiHold > 0 && (
                 <SvgCircle cx={cx} cy={cy} r={r} fill="none" stroke="#22c55e" strokeWidth="4.5" strokeLinecap="round" strokeDasharray={`${keliling * isiHold} ${keliling}`} transform={`rotate(-90 ${cx} ${cy})`} />
               )}
+              {panah !== "" && <Path d={panah} fill="#ffffff" stroke="rgba(0,0,0,0.65)" strokeWidth="2.5" strokeLinejoin="round" opacity={denyut ? 1 : 0.4} />}
               <Path d={cincin.semua} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="8" strokeLinecap="round" />
               <Path d={cincin.normal} fill="none" stroke="#ffffff" strokeOpacity={fase === "lurus" ? 0.7 : 0.85} strokeWidth="4" strokeLinecap="round" />
               <Path d={cincin.target} fill="none" stroke="#ffffff" strokeOpacity={denyut ? 1 : 0.3} strokeWidth="5.5" strokeLinecap="round" />
@@ -454,10 +484,10 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
             </Svg>
           )}
 
-          {(capturing || !cameraActive) && (
+          {(!cameraActive || (fase === "putar" && selesaiArah >= JUMLAH_ARAH)) && (
             <View className="absolute inset-0 items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.3)", gap: 8 }}>
               <ActivityIndicator size="large" color="#ffffff" />
-              {!cameraActive ? <Text className="text-xs" style={{ color: "rgba(255,255,255,0.9)" }}>Menyiapkan kamera...</Text> : null}
+              <Text className="text-xs" style={{ color: "rgba(255,255,255,0.9)" }}>{!cameraActive ? "Menyiapkan kamera..." : `Memproses ${kirim.menunggu} foto...`}</Text>
             </View>
           )}
         </View>
