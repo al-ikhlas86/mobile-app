@@ -1,8 +1,9 @@
 // Atur Menu (2026-12-03) - padanan native dari webview AturMenu.tsx (JAGA KEDUANYA SEJAJAR): tekan-tahan lalu geser ikon; jatuhkan di tengah ikon lain =
 // folder baru, di tepi = urutkan, di area folder = pindah, di Beranda = pintasan (maks 8). Ketuk ikon = pilihan yang sama sebagai tombol. Tombol Default.
 // Seret memakai PanResponder di akar: setelah tekan-tahan, gerakan jari diambil alih dari ikon/ScrollView.
+// Mulus di HP lama: ikon bayangan digerakkan lewat Animated (tanpa menggambar ulang React), React hanya diperbarui saat sasaran berganti, ikon dimemo.
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, ScrollView, Switch, TextInput, Modal, PanResponder, Vibration } from "react-native";
+import { View, Text, Pressable, ScrollView, Switch, TextInput, Modal, PanResponder, Vibration, Animated } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, ChevronDown, ChevronUp, FolderPlus, Home, Minus, RotateCcw, Check } from "lucide-react-native";
 import { IkonMenu, type MenuCategory, type QuickMenuItem } from "./QuickMenuGrid";
@@ -16,11 +17,51 @@ import {
 type Terukur = { measure: (cb: (x: number, y: number, w: number, h: number, pageX: number, pageY: number) => void) => void };
 const BERANDA = "beranda";
 const BARU = "folder-baru";
-const TAHAN_MS = 230;
+const TAHAN_MS = 180;
 
 interface Kotak { x: number; y: number; w: number; h: number }
 interface Sasaran { jenis: "gabung" | "sisip" | "wadah"; zona: string; label?: string; sesudah?: boolean }
 export interface HasilAtur { susunan: Susunan | null; hideBeritaTerbaru: boolean; hideBeritaTerpopuler: boolean }
+
+type DaftarUbin = React.MutableRefObject<Map<string, { view: Terukur; zona: string; label: string }>>;
+interface PropUbin {
+  item: QuickMenuItem; zona: string; diseret: boolean; tanda: "gabung" | "sebelum" | "sesudah" | null; warnaMinus: string; daftar: DaftarUbin;
+  aksi: React.MutableRefObject<{
+    mulai: (label: string, zona: string, x: number, y: number) => void;
+    lepas: () => void;
+    klik: (label: string, zona: string) => void;
+    keluarkan: (label: string) => void;
+  }>;
+}
+
+/** Satu ikon. Dimemo: saat menyeret hanya ikon yang tandanya berubah yang digambar ulang. */
+const Ubin = React.memo(function Ubin({ item, zona, diseret, tanda, warnaMinus, daftar, aksi }: PropUbin) {
+  const label = item.label;
+  const kunci = `${zona}|${label}`;
+  return (
+    <View ref={(v) => { if (v) daftar.current.set(kunci, { view: v as unknown as Terukur, zona, label }); else daftar.current.delete(kunci); }} collapsable={false} style={{ width: "25%", padding: 4 }}>
+      {tanda === "sebelum" || tanda === "sesudah" ? <View className="absolute top-2 bottom-2 w-1 rounded-full bg-primary" style={tanda === "sesudah" ? { right: 0 } : { left: 0 }} /> : null}
+      <Pressable
+        delayLongPress={TAHAN_MS}
+        onLongPress={(e) => aksi.current.mulai(label, zona, e.nativeEvent.pageX, e.nativeEvent.pageY)}
+        onPressOut={() => aksi.current.lepas()}
+        onPress={() => aksi.current.klik(label, zona)}
+        accessibilityLabel={`${label}. Ketuk untuk pilihan, tahan lalu geser untuk memindahkan`}
+        className={`items-center rounded-2xl border py-2 ${tanda === "gabung" ? "border-primary bg-primary/15" : "border-border bg-card"}`}
+        style={{ opacity: diseret ? 0.3 : 1, transform: [{ scale: tanda === "gabung" ? 1.06 : 1 }] }}
+      >
+        <IkonMenu item={item} ukuran={50} />
+        <Text numberOfLines={2} className="mt-1 text-center text-[10.5px] font-medium text-foreground px-0.5">{label}</Text>
+      </Pressable>
+      {zona === BERANDA ? (
+        <Pressable onPress={() => aksi.current.keluarkan(label)} hitSlop={8} accessibilityLabel={`Keluarkan ${label} dari Beranda`}
+          className="absolute top-0 left-0 h-6 w-6 rounded-full bg-muted border border-border items-center justify-center">
+          <Minus size={13} color={warnaMinus} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+});
 
 export function AturMenu({ categories, awal, hasBerita, hideTerbaru, hideTerpopuler, onBatal, onSimpan }: {
   categories: MenuCategory[]; awal: Susunan; hasBerita: boolean; hideTerbaru: boolean; hideTerpopuler: boolean;
@@ -34,7 +75,8 @@ export function AturMenu({ categories, awal, hasBerita, hideTerbaru, hideTerpopu
   const [bawaan, setBawaan] = useState(false);
   const [terbaru, setTerbaru] = useState(!hideTerbaru);
   const [terpopuler, setTerpopuler] = useState(!hideTerpopuler);
-  const [seret, setSeret] = useState<{ label: string; dari: string; x: number; y: number } | null>(null);
+  const [seret, setSeret] = useState<{ label: string; dari: string } | null>(null);
+  const hantu = useRef(new Animated.ValueXY()).current;
   const [sasaran, setSasaran] = useState<Sasaran | null>(null);
   const [pilih, setPilih] = useState<{ label: string; dari: string } | null>(null);
   const [namai, setNamai] = useState<string | null>(null);
@@ -123,13 +165,17 @@ export function AturMenu({ categories, awal, hasBerita, hideTerbaru, hideTerpopu
     return { jenis: "wadah", zona: wadah.zona };
   };
 
+  const geserHantu = (x: number, y: number) => hantu.setValue({ x: x - asalAkar.current.x - 32, y: y - asalAkar.current.y - 32 });
+
   const perbarui = () => {
     const a = aktif.current;
     if (!a) return;
+    geserHantu(a.x, a.y);
     const t = cari(a.x, a.y, a.label);
+    const lama = sasaranRef.current;
+    if (lama?.jenis === t?.jenis && lama?.zona === t?.zona && lama?.label === t?.label && lama?.sesudah === t?.sesudah) return;
     sasaranRef.current = t;
     setSasaran(t);
-    setSeret({ label: a.label, dari: a.dari, x: a.x, y: a.y });
   };
 
   const akhiri = (jatuhkan: boolean) => {
@@ -149,16 +195,19 @@ export function AturMenu({ categories, awal, hasBerita, hideTerbaru, hideTerpopu
     aktif.current = { label, dari, x, y, diambil: false };
     gulirAwal.current = posisiGulir.current;
     ukur();
-    Vibration.vibrate(25);
-    setSeret({ label, dari, x, y });
+    Vibration.vibrate(20);
+    geserHantu(x, y);
+    setSeret({ label, dari });
     // Gulir otomatis bila ikon dibawa ke tepi atas/bawah.
     timerGulir.current = setInterval(() => {
       const a = aktif.current;
       if (!a || !a.diambil) return;
       const atas = asalAkar.current.y, bawah = atas + asalAkar.current.h;
-      const arah = a.y < atas + 140 ? -1 : a.y > bawah - 170 ? 1 : 0;
-      if (arah === 0) return;
-      const tujuan = Math.max(0, posisiGulir.current + arah * 14);
+      // Makin dekat tepi makin cepat.
+      const keAtas = atas + 140 - a.y, keBawah = a.y - (bawah - 170);
+      const langkah = keAtas > 0 ? -Math.min(18, 3 + keAtas / 8) : keBawah > 0 ? Math.min(18, 3 + keBawah / 8) : 0;
+      if (langkah === 0) return;
+      const tujuan = Math.max(0, posisiGulir.current + langkah);
       gulir.current?.scrollTo({ y: tujuan, animated: false });
       perbarui();
     }, 16);
@@ -179,35 +228,22 @@ export function AturMenu({ categories, awal, hasBerita, hideTerbaru, hideTerpopu
     onPanResponderTerminationRequest: () => false,
   })).current;
 
+  const aksi = useRef<PropUbin["aksi"]["current"]>(null!);
+  aksi.current = {
+    mulai,
+    // Dilepas tanpa digeser: batalkan. (Bila gerakan sudah diambil alih PanResponder, `diambil` = true dan ini diabaikan.)
+    lepas: () => { setTimeout(() => { if (aktif.current && !aktif.current.diambil) akhiri(false); }, 0); },
+    klik: (label, zona) => setPilih({ label, dari: zona }),
+    keluarkan: (label) => { ubah(keluarkanBeranda(sRef.current, label)); },
+  };
+
   const ubin = (label: string, zona: string) => {
     const item = peta.get(label);
     if (!item) return null;
-    const kunci = `${zona}|${label}`;
-    const diseret = seret?.label === label && seret.dari === zona;
     const t = sasaran && sasaran.label === label && sasaran.zona === zona ? sasaran : null;
     return (
-      <View key={label} ref={(v) => { if (v) ubinRef.current.set(kunci, { view: v as unknown as Terukur, zona, label }); else ubinRef.current.delete(kunci); }} collapsable={false} style={{ width: "25%", padding: 4 }}>
-        {t?.jenis === "sisip" ? <View className="absolute top-2 bottom-2 w-1 rounded-full bg-primary" style={t.sesudah ? { right: 0 } : { left: 0 }} /> : null}
-        <Pressable
-          delayLongPress={TAHAN_MS}
-          onLongPress={(e) => mulai(label, zona, e.nativeEvent.pageX, e.nativeEvent.pageY)}
-          // Dilepas tanpa digeser: batalkan. (Bila gerakan sudah diambil alih PanResponder, `diambil` = true dan ini diabaikan.)
-          onPressOut={() => setTimeout(() => { if (aktif.current && !aktif.current.diambil) akhiri(false); }, 0)}
-          onPress={() => setPilih({ label, dari: zona })}
-          accessibilityLabel={`${label}. Ketuk untuk pilihan, tahan lalu geser untuk memindahkan`}
-          className={`items-center rounded-2xl border py-2 ${t?.jenis === "gabung" ? "border-primary bg-primary/15" : "border-border bg-card"}`}
-          style={{ opacity: diseret ? 0.3 : 1, transform: [{ scale: t?.jenis === "gabung" ? 1.06 : 1 }] }}
-        >
-          <IkonMenu item={item} ukuran={50} />
-          <Text numberOfLines={2} className="mt-1 text-center text-[10.5px] font-medium text-foreground px-0.5">{label}</Text>
-        </Pressable>
-        {zona === BERANDA ? (
-          <Pressable onPress={() => ubah(keluarkanBeranda(sRef.current, label))} hitSlop={8} accessibilityLabel={`Keluarkan ${label} dari Beranda`}
-            className="absolute top-0 left-0 h-6 w-6 rounded-full bg-muted border border-border items-center justify-center">
-            <Minus size={13} color={colors.foreground} />
-          </Pressable>
-        ) : null}
-      </View>
+      <Ubin key={label} item={item} zona={zona} aksi={aksi} daftar={ubinRef} warnaMinus={colors.foreground} diseret={seret?.label === label && seret.dari === zona}
+        tanda={t?.jenis === "gabung" ? "gabung" : t?.jenis === "sisip" ? (t.sesudah ? "sesudah" : "sebelum") : null} />
     );
   };
 
@@ -319,9 +355,9 @@ export function AturMenu({ categories, awal, hasBerita, hideTerbaru, hideTerpopu
       </View>
 
       {seret && itemSeret ? (
-        <View pointerEvents="none" style={{ position: "absolute", left: seret.x - asalAkar.current.x - 32, top: seret.y - asalAkar.current.y - 32, elevation: 12, zIndex: 20, transform: [{ scale: 1.1 }] }}>
+        <Animated.View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, elevation: 12, zIndex: 20, transform: [{ translateX: hantu.x }, { translateY: hantu.y }, { scale: 1.12 }] }}>
           <IkonMenu item={itemSeret} ukuran={64} />
-        </View>
+        </Animated.View>
       ) : null}
 
       <Modal visible={!!pilih} transparent animationType="fade" onRequestClose={() => setPilih(null)}>
