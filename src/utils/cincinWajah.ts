@@ -37,11 +37,13 @@ export const TOTAL_TIK = JUMLAH_ARAH * TIK_PER_SEKTOR;
 // Skala gerak: 1.0 = yaw 16 derajat ATAU pitch 10 derajat (diagonal: tiap sumbu sekitar 70%). Server memakai lantai lebih rendah (arah.py), klien yang bilang pas pasti diterima.
 export const YAW_REF = 16;
 export const PITCH_REF = 10;
-export const MAG_MIN = 1;
+export const MAG_MIN = 0.85;
 export const MAG_MAKS = 2.8;
-/** Pembacaan baik di sebuah sektor sebelum foto arah diambil. 1 = langsung (mengalir seperti Sumsub); server tetap memverifikasi pose pada foto itu juga. */
-export const DWELL_PERLU = 1;
-const HISTERESIS_DERAJAT = 28; // kandidat lama dipertahankan selama kepala masih sedekat ini dari pusat sektornya (cegah goyang di batas sektor)
+/** Kepala boleh melenceng sejauh ini dari pusat sektor yang BELUM terisi dan tetap mengisinya (sektor tetangga yang sudah hijau tidak "menelan" gerakan). */
+export const TOLERANSI_ISI = 40;
+// Komponen minimal per sumbu (skala ternormalisasi), sedikit di atas lantai server (arah.py: tunggal yaw 8 / pitch 5, serong 5.5 / 3.5).
+const SUMBU_MIN_TUNGGAL = 0.57;
+const SUMBU_MIN_SERONG = 0.38;
 
 export interface Acuan { yaw: number; pitch: number }
 export interface VektorKepala {
@@ -86,25 +88,28 @@ export function sektorUntukTik(i: number): number {
 }
 
 export interface HasilCatat {
-  /** Sektor yang sedang dituju kepala (bukan hanya yang belum selesai), -1 bila belum cukup menoleh/tak valid. */
+  /** Sektor belum terisi yang dipenuhi pembacaan ini, -1 bila tidak ada. */
   indeks: number;
-  /** Kemajuan menahan di sektor kandidat, 0..1. */
-  progres: number;
-  /** Foto arah siap diambil pada pembacaan ini. */
+  /** Foto arah diambil pada pembacaan ini (langsung, tanpa ditahan). */
   siap: boolean;
 }
 
-/** Pelacak delapan sektor: mana yang sudah selesai, mana yang sedang ditahan, mana tujuan berikutnya. */
+/** Apakah gerak kepala cukup untuk sektor k menurut aturan server? */
+export function cukupUntuk(k: number, v: VektorKepala): boolean {
+  const rad = (ARAH[k].derajat * Math.PI) / 180;
+  const dx = Math.round(Math.cos(rad));
+  const dy = Math.round(Math.sin(rad));
+  const min = dx !== 0 && dy !== 0 ? SUMBU_MIN_SERONG : SUMBU_MIN_TUNGGAL;
+  return (dx === 0 || dx * v.xn >= min) && (dy === 0 || dy * v.yn >= min);
+}
+
+/** Pelacak delapan sektor. Sektor terisi SEKETIKA begitu kepala mengarah ke sana (satu pembacaan, tanpa ditahan), urutan bebas. */
 export class PelacakArah {
   readonly selesai: boolean[] = Array(JUMLAH_ARAH).fill(false);
-  private kandidat = -1;
-  private hitung = 0;
   private terakhirSelesai = -1;
 
   reset(): void {
     this.selesai.fill(false);
-    this.kandidat = -1;
-    this.hitung = 0;
     this.terakhirSelesai = -1;
   }
 
@@ -120,38 +125,26 @@ export class PelacakArah {
     return -1;
   }
 
-  /** 0..1 untuk pengisian tanda di sektor k: penuh bila selesai, sebagian selagi ditahan. */
-  progresSektor(k: number): number {
-    if (this.selesai[k]) return 1;
-    return k === this.kandidat ? Math.min(1, this.hitung / DWELL_PERLU) : 0;
-  }
+  /** 0 atau 1 untuk pengisian tanda di sektor k. */
+  progresSektor(k: number): number { return this.selesai[k] ? 1 : 0; }
 
-  /** Satu pembacaan baik. `v` null = wajah tidak valid (hilang, buram, di luar jangkauan): kemajuan menahan dibatalkan. */
+  /** Satu pembacaan baik: sektor belum terisi yang paling dekat dengan arah kepala dan gerakannya cukup. `v` null = wajah tidak valid. */
   catat(v: VektorKepala | null): HasilCatat {
-    if (!v || v.mag < MAG_MIN || v.mag > MAG_MAKS) {
-      this.kandidat = -1;
-      this.hitung = 0;
-      return { indeks: -1, progres: 0, siap: false };
+    if (!v || v.mag < MAG_MIN || v.mag > MAG_MAKS) return { indeks: -1, siap: false };
+    let terbaik = -1;
+    let selisihTerbaik = TOLERANSI_ISI;
+    for (let k = 0; k < JUMLAH_ARAH; k++) {
+      if (this.selesai[k] || !cukupUntuk(k, v)) continue;
+      const d = selisihSudut(v.derajat, ARAH[k].derajat);
+      if (d <= selisihTerbaik) { terbaik = k; selisihTerbaik = d; }
     }
-    let { indeks } = sektorTerdekat(v.derajat);
-    // Histeresis: tetap di kandidat lama bila kepala masih dekat pusat sektor itu.
-    if (this.kandidat >= 0 && this.kandidat !== indeks && selisihSudut(v.derajat, ARAH[this.kandidat].derajat) <= HISTERESIS_DERAJAT) indeks = this.kandidat;
-    if (this.selesai[indeks]) {
-      this.kandidat = -1;
-      this.hitung = 0;
-      return { indeks, progres: 1, siap: false };
-    }
-    if (indeks === this.kandidat) this.hitung += 1;
-    else { this.kandidat = indeks; this.hitung = 1; }
-    return { indeks, progres: Math.min(1, this.hitung / DWELL_PERLU), siap: this.hitung >= DWELL_PERLU };
+    return { indeks: terbaik, siap: terbaik >= 0 };
   }
 
-  /** Foto arah diterima server: sektor selesai. */
+  /** Foto arah terekam: sektor selesai. */
   selesaikan(k: number): void {
     this.selesai[k] = true;
     this.terakhirSelesai = k;
-    this.kandidat = -1;
-    this.hitung = 0;
   }
 
   /** Server menolak foto sektor yang sudah terlanjur ditandai selesai: buka lagi. */
@@ -159,9 +152,11 @@ export class PelacakArah {
     this.selesai[k] = false;
     if (this.terakhirSelesai === k) this.terakhirSelesai = k - 1;
   }
+}
 
-  /** Foto ditolak server: ulangi menahan dari awal. */
-  batalkanKandidat(): void { this.kandidat = -1; this.hitung = 0; }
+/** Kepala sudah mengarah ke sektor tujuan tetapi belum cukup jauh (pesan "sedikit lagi"). */
+export function hampir(tujuan: number, v: VektorKepala): boolean {
+  return tujuan >= 0 && v.mag >= 0.4 && selisihSudut(v.derajat, ARAH[tujuan].derajat) <= TOLERANSI_ISI;
 }
 
 const LEBAR_MIN_FASE2 = 0.5;   // lebih longgar daripada fase hadap lurus (0.55-0.95): menoleh mengubah lebar kotak wajah
@@ -184,10 +179,10 @@ export function nilaiKetampakan(a: AnalisisWajah, frame: Ukuran, box: Ukuran, op
   return null;
 }
 
-/** Kalimat petunjuk tahap menoleh yang SELALU sejalan dengan yang tampil di cincin: "Tahan..." selagi sebuah sektor terisi, selain itu perintah ke sektor yang disorot (`tujuan`). */
-export function petunjukArah(tujuan: number, sedangTahan: boolean): string {
+/** Kalimat petunjuk tahap menoleh, selalu sejalan dengan sektor yang disorot (`tujuan`). */
+export function petunjukArah(tujuan: number, sedikitLagi: boolean): string {
   if (tujuan < 0) return "Selesai";
-  return sedangTahan ? "Tahan..." : ARAH[tujuan].perintah;
+  return sedikitLagi ? `Sedikit lagi ke ${ARAH[tujuan].nama}` : ARAH[tujuan].perintah;
 }
 
 export interface HasilKirim { ok: boolean; alasan?: string; /** gagal jaringan/server: boleh dicoba lagi */ ulang?: boolean }
