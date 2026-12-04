@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import { segar, gabung } from "../../services/simpananData";
+import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -69,16 +70,17 @@ export function PresensiAnak() {
   // terpilih/tab/form izin/posisi scroll tidak berubah).
   const load = async (senyap = false) => {
     if (!senyap) setLoading(true);
-    const [childrenRes, attendanceRes] = await Promise.all([api.myChildren(), api.attendanceMyChildren()]);
+    await segar("anak-presensi", () => gabung(api.myChildren(), api.attendanceMyChildren()), async ({ bagian: [childrenRes, attendanceRes] }: any) => {
     if (childrenRes.success) {
       setChildren(childrenRes.data);
       const nextActiveId = pilihAnak(childrenRes.data, activeChildIdRef.current); // anak dari ChildSwitcher/notifikasi, bukan selalu anak pertama
       activeChildIdRef.current = nextActiveId;
       setActiveChildId(nextActiveId);
       if (nextActiveId) {
-        const statRes = await api.attendanceStatistikAnak(nextActiveId);
+        void segar(`statistik-anak:${nextActiveId}`, () => api.attendanceStatistikAnak(nextActiveId), (statRes: any) => {
         // Lewati bila pengguna keburu mengganti anak selama menunggu - statistik anak lain jangan tertimpa.
         if (statRes.success && activeChildIdRef.current === nextActiveId) setStatistik(statRes.data);
+        });
       }
       setError("");
     } else if (activeChildIdRef.current === null) {
@@ -88,9 +90,10 @@ export function PresensiAnak() {
     }
     if (attendanceRes.success) setRecords(attendanceRes.data);
     setLoading(false);
+    });
   };
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
   useAutoRefresh(() => load(true), 20000);
 
   // Ganti anak aktif - reset form Izin/Sakit sekalian (cegah keterangan yang

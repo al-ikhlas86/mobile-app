@@ -6,7 +6,8 @@
 // fungsi INTI (baca, galeri foto+lightbox, like, komentar+balas+hapus+
 // blokir) tetap 100% ada.
 // ============================================================
-import React, { useState, useEffect } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, TextInput, ActivityIndicator, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -126,18 +127,20 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
   // reloadGen ikut dependency (2026-09-05, susulan W4E) - auto-retry
   // begitu TERDETEKSI online kembali, sama alasan dgn BeritaAcaraScreen.tsx
   // (koneksi terputus PAS layar ini fetch, jangan nyangkut di pesan error).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!newsId) { setError("Berita tidak ditemukan."); setLoading(false); return; }
     (async () => {
       setLoading(true);
       setError("");
-      const res = await api.beritaAcaraDetail(Number(newsId), ortu);
+      await segar(`berita-detail:${newsId}:${ortu}`, () => api.beritaAcaraDetail(Number(newsId), ortu), (res: any) => {
       if (res.success) {
         setPost(res.data);
-        const commentsRes = await api.beritaAcaraComments(Number(newsId), ortu);
+        void segar(`berita-komentar:${newsId}:${ortu}`, () => api.beritaAcaraComments(Number(newsId), ortu), (commentsRes: any) => {
         if (commentsRes.success) setComments(commentsRes.data);
+        });
       } else setError(res.message ?? "Berita tidak ditemukan.");
       setLoading(false);
+      });
     })();
   }, [newsId, reloadGen, ortu]);
 

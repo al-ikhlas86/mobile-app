@@ -184,9 +184,9 @@ function PekerjaanSiswa({ item }: { item: Baris }) {
   const [menyimpan, setMenyimpan] = useState<number | null>(null);
   const [pesan, setPesan] = useState("");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let batal = false;
-    (async () => { const res = await api.tugasRekap(item.id); if (!batal) setSiswa(res.success ? (res.data.siswa as Siswa[]) : []); })();
+    void segar(`rekap-tugas:${item.id}`, () => api.tugasRekap(item.id), (res: any) => { if (!batal) setSiswa(res.success ? (res.data.siswa as Siswa[]) : []); });
     return () => { batal = true; };
   }, [item.id]);
 

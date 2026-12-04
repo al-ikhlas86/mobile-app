@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, Alert, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -127,17 +128,18 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
   })();
   const filterKelasSelectOptions = [{ value: "", label: "Semua Kelas" }, ...kelasSelectOptions];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       setLoading(true);
-      const res = await api.tugasPengajaranOptions();
+      await segar("opsi-pengajaran", () => api.tugasPengajaranOptions(), (res: any) => {
       if (res.success) {
         setPengajaranOptions(res.data);
         const firstKelas = res.data[0];
         if (kunci) setKelasId(String(kunci.kelasId));
-        else if (firstKelas) setKelasId(String(firstKelas.kelasId));
+        else if (firstKelas) setKelasId((lama) => lama || String(firstKelas.kelasId));
       }
       setLoading(false);
+      });
     })();
   }, []);
 
@@ -150,16 +152,18 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
 
   async function loadList() {
     setListLoading(true);
-    const res = await api.tugasMine({
+    const saring = {
       jenis: "materi",
       kelasId: filterKelasId ? Number(filterKelasId) : undefined,
       mataPelajaranSourceId: filterMapelValue === "" ? undefined : filterMapelValue === SENTINEL_UMUM ? null : Number(filterMapelValue),
+    } as const;
+    await segar(`guru-materi:${JSON.stringify(saring)}`, () => api.tugasMine(saring), (res: any) => {
+      setListLoading(false);
+      if (res.success) setMateriList(res.data);
     });
-    setListLoading(false);
-    if (res.success) setMateriList(res.data);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     loadList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterKelasId, filterMapelValue]);

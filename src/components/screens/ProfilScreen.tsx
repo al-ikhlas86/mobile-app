@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -64,16 +65,16 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
-      const res = await api.me();
-      if (res.success) {
-        setPhone(res.user.phone);
-        setEmail(res.user.email);
-        setAvatarUrl(resolveAvatarUrl(res.user.avatar_url));
-      }
-      const prefRes = await api.notificationPreferences();
-      if (prefRes.success) setNotifPrefs(prefRes.data);
+      void segar("pref-notif", () => api.notificationPreferences(), (prefRes: any) => { if (prefRes.success) setNotifPrefs(prefRes.data); });
+      await segar("profil", () => api.me().then((r: any) => ({ success: r.success, offline: r.offline, user: r.user })), (res: any) => {
+        if (res.success) {
+          setPhone(res.user.phone);
+          setEmail(res.user.email);
+          setAvatarUrl(resolveAvatarUrl(res.user.avatar_url));
+        }
+      });
     })();
   }, []);
 

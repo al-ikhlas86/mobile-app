@@ -1,6 +1,7 @@
 // Komentar KELAS pada tugas/materi (2026-12-01) - port native dari webview (KomentarKelas.tsx), sama dengan "Komentar kelas" Google Classroom:
 // terlihat guru dan orang tua kelas itu; orang tua tampil sebagai "Orang tua <nama depan anak>". Data: backend routes/tugasKomentar.js (/kelas).
-import React, { useCallback, useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { ChevronDown, ChevronUp, MessageSquare, Send } from "lucide-react-native";
 import { api } from "../../services/api";
@@ -19,10 +20,11 @@ export function KomentarKelas({ tugasId, studentCacheId }: { tugasId: number; st
   const [galat, setGalat] = useState("");
 
   const muat = useCallback(async () => {
-    const res = await api.komentarKelasList(tugasId, studentCacheId);
-    if (res.success) setDaftar(res.data as Komentar[]); else { setDaftar([]); setGalat(res.message || "Gagal memuat komentar."); }
+    await segar(`komentar-kelas:${tugasId}:${studentCacheId}`, () => api.komentarKelasList(tugasId, studentCacheId), (res: any) => {
+      if (res.success) setDaftar(res.data as Komentar[]); else { setDaftar([]); setGalat(res.message || "Gagal memuat komentar."); }
+    });
   }, [tugasId, studentCacheId]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const kirim = async () => {
     const teks = isi.trim();

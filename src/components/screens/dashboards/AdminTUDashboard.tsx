@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text } from "react-native";
 import { QrCode, GraduationCap, FileText, Clock, UserCog, BarChart3, MessageSquareWarning, Search, MapPin, Award } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
@@ -25,12 +26,13 @@ export function AdminTUDashboard({ onNavigate }: Props) {
   useBackWhen(showAllMenu && isFocused, () => setShowAllMenu(false));
   const today = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       setLoading(true);
-      const res = await api.stats();
-      if (res.success) setStats(res.data);
-      setLoading(false);
+      await segar("statistik", () => api.stats(), (res: any) => {
+        if (res.success) setStats(res.data);
+        setLoading(false);
+      });
     })();
   }, []);
 

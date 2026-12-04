@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, Pressable, Linking } from "react-native";
 import { Printer, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -50,25 +51,25 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
   const [daysInMonth, setDaysInMonth] = useState(30);
   const [downloading, setDownloading] = useState(false);
 
-  useEffect(() => {
-    api.attendanceAkses().then((res: any) => {
-      if (res.success) { setAkses(res.data); setScope(res.data.scopeBulanan[0] ?? "kelas"); }
+  useLayoutEffect(() => {
+    void segar("akses-presensi", () => api.attendanceAkses(), (res: any) => {
+      if (res.success) { setAkses(res.data); setScope((lama: any) => (res.data.scopeBulanan.includes(lama) ? lama : res.data.scopeBulanan[0] ?? "kelas")); }
       else { setAksesError(res.message ?? "Gagal memuat hak akses presensi."); setLoading(false); }
     });
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (bolehPilihKelas) {
-      api.attendanceClasses().then((res) => {
+      void segar("kelas-presensi", () => api.attendanceClasses(), (res: any) => {
         if (res.success) {
           setClassOptions(res.data);
-          if (res.data[0]) setSelectedClass(`${res.data[0].tingkat}|${res.data[0].kelas}`);
+          if (res.data[0]) setSelectedClass((lama) => lama || `${res.data[0].tingkat}|${res.data[0].kelas}`);
         }
       });
     }
   }, [bolehPilihKelas]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       if (!akses) return;
       if (akses.scopeBulanan.length === 0) { setLoading(false); return; }
@@ -76,7 +77,7 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
       setLoading(true);
       setError("");
       const [tingkat, kelas] = selectedClass ? selectedClass.split("|") : [undefined, undefined];
-      const res = await api.attendanceMonthlyMatrix(scope, { tingkat, kelas, bulan, tahun });
+      await segar(`matriks:${scope}:${selectedClass}:${bulan}:${tahun}`, () => api.attendanceMonthlyMatrix(scope, { tingkat, kelas, bulan, tahun }), (res: any) => {
       if (res.success) {
         setRows(res.data);
         setJudul(res.meta.judul);
@@ -86,6 +87,7 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
         setRows([]);
       }
       setLoading(false);
+      });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [akses, scope, selectedClass, bulan, tahun]);

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { segar, gabung } from "../../../services/simpananData";
+import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { Clock, User, FileText, CheckCircle, AlertCircle, Info, ScanFace, BookOpen, ClipboardList, MessageSquareWarning, CreditCard, Shirt, Award } from "lucide-react-native";
@@ -80,13 +81,15 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
   // useAutoRefresh yang SENYAP - lihat catatan di PegawaiDashboard.tsx. Dulu useFocusEffect memuat ulang dengan
   // setLoading(true) tiap fokus, yang mengganti seluruh layar dengan spinner. Anak terpilih dipertahankan lewat
   // activeChildIdRef di applyChildrenData, jadi penyegaran tidak mereset pilihan anak.
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
-      const [childrenRes, attendanceRes] = await fetchChildrenData();
-      if (active) applyChildrenData(childrenRes, attendanceRes);
-      if (active) setLoading(false);
+      await segar("anak-presensi", () => gabung(api.myChildren(), api.attendanceMyChildren()), ({ bagian: [childrenRes, attendanceRes] }: any) => {
+        if (!active) return;
+        applyChildrenData(childrenRes, attendanceRes);
+        setLoading(false);
+      });
     })();
     return () => { active = false; };
   }, [fetchChildrenData]);

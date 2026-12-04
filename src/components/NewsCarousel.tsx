@@ -1,4 +1,5 @@
-import React, { useState, useCallback } from "react";
+import { segar } from "../services/simpananData";
+import React, { useState, useCallback, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { Newspaper } from "lucide-react-native";
@@ -39,9 +40,10 @@ export function useNewsList() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const res = await api.beritaAcaraList();
-    if (res.success) setItems(res.data);
-    setLoading(false);
+    await segar("berita", () => api.beritaAcaraList(), (res: any) => {
+      if (res.success) setItems(res.data);
+      setLoading(false);
+    });
   }, []);
 
   useFocusEffect(
@@ -56,7 +58,7 @@ export function useNewsList() {
   // terputus PAS carousel ini sedang/baru fetch, jangan nyangkut nunggu
   // aksi manual/timeout).
   const reloadGen = useImageReloadGeneration();
-  React.useEffect(() => { load(); }, [load, reloadGen]);
+  React.useLayoutEffect(() => { load(); }, [load, reloadGen]);
 
   const terbaru = items.slice(0, MAX_ITEMS);
   const terpopuler = [...items].sort((a, b) => (b.likes_count ?? 0) - (a.likes_count ?? 0)).slice(0, MAX_ITEMS);

@@ -5,6 +5,7 @@
 // (belum/sebagian/lengkap). Redesain 2026-10-01: ringkasan jumlah + bilah
 // progres, filter status, dan pencarian nama/NIS (sejajar dgn versi webview).
 // ============================================================
+import { segar } from "../../services/simpananData";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, FlatList, ActivityIndicator, RefreshControl, TextInput, Pressable } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
@@ -69,9 +70,11 @@ export function SiswaTerdaftarScreen() {
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError("");
     try {
-      const res = await api.faceClassStatus();
-      if (res.success) setStudents(res.data ?? []);
-      else setError(res.message ?? "Gagal memuat data siswa.");
+      await segar("wajah-kelas", () => api.faceClassStatus(), (res: any) => {
+        if (res.success) setStudents(res.data ?? []);
+        else setError(res.message ?? "Gagal memuat data siswa.");
+        setLoading(false);
+      });
     } catch {
       setError("Gagal memuat data siswa. Periksa koneksi internet.");
     }

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { segar, gabung } from "../../../services/simpananData";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, DeviceEventEmitter } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { Clock, Calendar, FileText, User, Users, CheckCircle, BookOpen, ClipboardCheck, ClipboardList, BarChart3, MessageSquareWarning, Award, PieChart, Search, Ban, CreditCard, MapPin, ScanFace, GraduationCap } from "lucide-react-native";
@@ -83,14 +84,16 @@ export function GuruDashboard({ onNavigate, role }: Props) {
   // Muat pertama (dengan flag loading) saat layar dibuat. Angka presensi TIDAK basi lagi saat pindah tab karena
   // useAutoRefresh di bawah memuat ulang SENYAP (kembali fokus / aplikasi aktif lagi / tiap 30 dtk) - lihat catatan di
   // PegawaiDashboard.tsx. Menggantikan useFocusEffect lama yang memuat ulang tiap fokus.
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
-      const [res, statRes] = await fetchAttendanceData();
-      if (active && res.success) setRecords(res.data);
-      if (active && statRes.success && statRes.data) setDaysPresent(statRes.data.days_present);
-      if (active) setLoading(false);
+      await segar("presensi-saya", () => gabung(api.attendanceMe(), api.attendanceStatistikMe()), ({ bagian: [res, statRes] }: any) => {
+        if (!active) return;
+        if (res.success) setRecords(res.data);
+        if (statRes.success && statRes.data) setDaysPresent(statRes.data.days_present);
+        setLoading(false);
+      });
     })();
     return () => { active = false; };
   }, [fetchAttendanceData]);

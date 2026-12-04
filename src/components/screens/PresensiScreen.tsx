@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar, gabung } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, RefreshControl, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
@@ -126,14 +127,15 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
   // teks, dan posisi scroll tidak berubah).
   const load = async (senyap = false) => {
     if (!senyap) setLoading(true);
-    const [res, statRes] = await Promise.all([api.attendanceMe(), api.attendanceStatistikMe()]);
+    await segar("presensi-saya", () => gabung(api.attendanceMe(), api.attendanceStatistikMe()), ({ bagian: [res, statRes] }: any) => {
     if (res.success) setRecords(res.data);
     if (statRes.success) setStatistik(statRes.data);
     setLoading(false);
+    });
     setRefreshing(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
   // Presensi yang tercatat di tempat lain (kiosk wajah, HP lain) langsung tampil tanpa tarik-refresh manual: tab
   // bottom-tabs tidak di-unmount saat pindah tab, jadi tanpa ini datanya hanya dimuat sekali. Menggantikan
   // useFocusEffect lama yang memuat DENGAN spinner tiap fokus - sekarang kembali-fokus/aplikasi-aktif/interval semuanya senyap.

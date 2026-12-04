@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { segar, gabung } from "../../../services/simpananData";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, DeviceEventEmitter } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { Clock, Calendar, FileText, User, CheckCircle, Award, Users, ClipboardCheck, BarChart3, PieChart, MessageSquareWarning, Search, Ban, CreditCard, ClipboardList, ScanFace, GraduationCap } from "lucide-react-native";
@@ -69,14 +70,16 @@ export function PegawaiDashboard({ onNavigate }: Props) {
   // (laporan bug user, root cause). Dulu diatasi useFocusEffect yang memuat ulang DENGAN flag loading tiap fokus; sekarang
   // muat pertama saja di sini, sisanya (kembali fokus / aplikasi aktif lagi / tiap 30 dtk) ditangani useAutoRefresh yang
   // SENYAP.
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
-      const [res, statRes] = await fetchAttendanceData();
-      if (active && res.success) setRecords(res.data);
-      if (active && statRes.success && statRes.data) setDaysPresent(statRes.data.days_present);
-      if (active) setLoading(false);
+      await segar("presensi-saya", () => gabung(api.attendanceMe(), api.attendanceStatistikMe()), ({ bagian: [res, statRes] }: any) => {
+        if (!active) return;
+        if (res.success) setRecords(res.data);
+        if (statRes.success && statRes.data) setDaysPresent(statRes.data.days_present);
+        setLoading(false);
+      });
     })();
     return () => { active = false; };
   }, [fetchAttendanceData]);
