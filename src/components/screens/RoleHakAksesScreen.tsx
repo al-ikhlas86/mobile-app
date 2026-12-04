@@ -21,6 +21,7 @@ const ROLES: { name: string; desc: string; auto?: string }[] = [
   { name: "Supervisor", desc: "Memantau data katalog (unit) yang ditentukan lewat Tambah Role - bisa mengapit >1 katalog sekaligus dalam 1 role." },
   { name: "Guru", desc: "Akses presensi & data mengajar sendiri. Guru yang berstatus wali kelas otomatis mendapat menu tambahan (data siswa kelasnya, persetujuan izin, dst).", auto: "Otomatis dari jabatan pegawai (guru_kelas/guru_bidang) di Hub API - status wali kelas sendiri BUKAN role terpisah, tambahan otomatis dari penetapan Wali Kelas di Data Master" },
   { name: "Kepala Sekolah", desc: "BUKAN role tersendiri - tambahan di atas role apa pun (Guru/Pegawai): menyetujui/menolak izin guru unitnya, pantau rekap presensi unitnya. Role dasar TIDAK berubah.", auto: "Otomatis dari penanda di Data Master (tabel kepala_sekolah, pola sama Wali Kelas) - TIDAK bisa di-assign manual lewat Manajemen Pengguna" },
+  { name: "Ketua Yayasan", desc: "BUKAN role tersendiri - tambahan di atas akun pegawai: melihat rekap presensi, ringkasan, performa, PSB, dan data semua unit, serta menyetujui/menolak izin para Kepala Sekolah dan pengurus. Tidak bisa mengubah pengaturan.", auto: "Otomatis dari Struktur Organisasi di Data Master Edisi Perusahaan - TIDAK bisa di-assign manual lewat Manajemen Pengguna" },
   { name: "Pegawai", desc: "Akses presensi pribadi.", auto: "Otomatis dari jabatan pegawai (karyawan) di Hub API" },
   { name: "Orang Tua", desc: "Akses data & presensi anak.", auto: "Otomatis dari data siswa - tidak bisa dipromosikan manual" },
 ];

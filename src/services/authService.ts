@@ -59,6 +59,7 @@ export interface SavedAccount {
   avatarUrl: string | null;
   token: string;
   isKepalaSekolah?: boolean;
+  isKetuaYayasan?: boolean;
   // Manajemen Pengguna multi-flag (2026-09-04) - lihat catatan lengkap di
   // webview authService.ts.
   capabilities?: string[];
@@ -85,6 +86,7 @@ export interface ActiveSession {
   avatarUrl: string | null;
   loginAt: string;
   isKepalaSekolah?: boolean;
+  isKetuaYayasan?: boolean;
   capabilities?: string[];
   isWaliKelas?: boolean;
   isAlumni?: boolean;
@@ -142,6 +144,7 @@ async function purgeAdminItOnColdStart(
       fullName: next.fullName, avatarInitials: next.avatarInitials,
       avatarUrl: next.avatarUrl, loginAt: new Date().toISOString(),
       isKepalaSekolah: next.isKepalaSekolah,
+      isKetuaYayasan: next.isKetuaYayasan,
       capabilities: next.capabilities,
       isWaliKelas: next.isWaliKelas,
       isAlumni: next.isAlumni,
@@ -221,6 +224,7 @@ export async function saveSession(account: SavedAccount): Promise<ActiveSession>
     avatarUrl: account.avatarUrl,
     loginAt: new Date().toISOString(),
     isKepalaSekolah: account.isKepalaSekolah,
+    isKetuaYayasan: account.isKetuaYayasan,
     capabilities: account.capabilities,
     isWaliKelas: account.isWaliKelas,
     isAlumni: account.isAlumni,
@@ -245,6 +249,7 @@ export async function refreshActiveSessionCapabilities(fresh: {
   avatarInitials: string;
   avatarUrl: string | null;
   isKepalaSekolah?: boolean;
+  isKetuaYayasan?: boolean;
   capabilities?: string[];
   isWaliKelas?: boolean;
   isAlumni?: boolean;
@@ -294,6 +299,7 @@ export function getActiveSession(): ActiveSession | null {
       avatarUrl: demo.avatarUrl,
       loginAt: new Date().toISOString(),
       isKepalaSekolah: demo.isKepalaSekolah,
+      isKetuaYayasan: demo.isKetuaYayasan,
       capabilities: demo.capabilities,
       isWaliKelas: demo.isWaliKelas,
       catalogRoles: demo.catalogRoles,
@@ -383,6 +389,7 @@ export async function switchAccount(accountId: string): Promise<ActiveSession | 
     avatarUrl: saved.avatarUrl,
     loginAt: new Date().toISOString(),
     isKepalaSekolah: saved.isKepalaSekolah,
+    isKetuaYayasan: saved.isKetuaYayasan,
     capabilities: saved.capabilities,
     isWaliKelas: saved.isWaliKelas,
     isAlumni: saved.isAlumni,

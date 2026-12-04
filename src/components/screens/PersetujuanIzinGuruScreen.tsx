@@ -1,3 +1,4 @@
+import { getActiveSession } from "../../services/authService";
 import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,6 +31,12 @@ function formatDateFull(dateStr: string): string {
 // reject saja (otorisasi unit_id, bukan phone/employee - Kepala Sekolah
 // akun administratif murni).
 export function PersetujuanIzinGuruScreen() {
+  // Dipakai Kepala Sekolah (pegawai unitnya) dan Ketua Yayasan (izin Kepala Sekolah dan pengurus).
+  const sesi = getActiveSession();
+  const judul = "Persetujuan Izin/Sakit";
+  const keterangan = sesi?.isKetuaYayasan
+    ? (sesi.isKepalaSekolah ? "Pegawai unit Anda, para Kepala Sekolah, dan pengurus." : "Pengajuan para Kepala Sekolah dan pengurus.")
+    : "Pengajuan guru dan pegawai di unit Anda.";
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [rows, setRows] = useState<PendingRow[]>([]);
@@ -68,9 +75,9 @@ export function PersetujuanIzinGuruScreen() {
       <View className="px-4 pt-5 pb-2">
         <View className="flex-row items-center gap-2">
           <ClipboardCheck size={18} color={colors.primary} />
-          <Text className="text-sm font-semibold text-foreground">Persetujuan Izin/Sakit Guru</Text>
+          <Text className="text-sm font-semibold text-foreground">{judul}</Text>
         </View>
-        <Text className="text-xs text-muted-foreground mt-1">Berlaku untuk semua guru (wali kelas maupun bukan). Pegawai non-guru tidak melalui persetujuan ini.</Text>
+        <Text className="text-xs text-muted-foreground mt-1">{keterangan}</Text>
       </View>
 
       <FlatList

@@ -75,6 +75,7 @@ interface ServerUser {
   full_name: string;
   avatar_filename?: string | null;
   is_kepala_sekolah?: boolean | number;
+  is_ketua_yayasan?: boolean | number;
   capabilities?: string[];
   catalog_roles?: { roleType: string; catalogId: number }[];
   is_wali_kelas?: boolean | number;
@@ -96,6 +97,7 @@ function toSavedAccount(user: ServerUser, token: string): SavedAccount {
     avatarUrl: user.avatar_filename ? `${API_URL}/uploads/avatars/${user.avatar_filename}` : null,
     token,
     isKepalaSekolah: Number(user.is_kepala_sekolah) === 1,
+    isKetuaYayasan: Number(user.is_ketua_yayasan) === 1,
     capabilities: user.capabilities ?? [],
     catalogRoles: user.catalog_roles ?? [],
     isWaliKelas: Number(user.is_wali_kelas) === 1,
@@ -326,6 +328,7 @@ export async function refreshSessionFromServer() {
     avatarInitials: initials(res.user.full_name),
     avatarUrl: res.user.avatar_url ?? null,
     isKepalaSekolah: Number(res.user.is_kepala_sekolah) === 1,
+    isKetuaYayasan: Number(res.user.is_ketua_yayasan) === 1,
     capabilities: res.user.capabilities ?? [],
     catalogRoles: res.user.catalog_roles ?? [],
     isWaliKelas: Number(res.user.is_wali_kelas) === 1,

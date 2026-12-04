@@ -43,6 +43,7 @@ export function PegawaiDashboard({ onNavigate }: Props) {
   // Kepala Sekolah (2026-09-04) - FLAG di atas role dasar, BUKAN dashboard
   // terpisah lagi. Lihat catatan lengkap di webview PegawaiDashboard.tsx.
   const isKepalaSekolah = session?.isKepalaSekolah === true;
+  const isKetua = session?.isKetuaYayasan === true;
   // Manajemen Pengguna multi-flag (2026-09-04) - lihat catatan lengkap di
   // webview GuruDashboard.tsx.
   const capabilities = session?.capabilities ?? [];
@@ -114,18 +115,18 @@ export function PegawaiDashboard({ onNavigate }: Props) {
       { label: "Pengenalan Wajah", icon: <User size={20} color="#7c3aed" />, colorScheme: "purple", onPress: () => onNavigate("pengenalan-wajah") },
     ] },
     { title: "Kehadiran & Rekap", items: [
-      ...(isTuLike || isKepalaSekolah ? [
+      ...(isTuLike || isKepalaSekolah || isKetua ? [
         { label: "Kehadiran Siswa", icon: <Users size={20} color="#0f766e" />, colorScheme: "teal" as const, onPress: () => onNavigate("presensi-admin-tu") },
         { label: "Rekapitulasi Kehadiran", icon: <BarChart3 size={20} color="#4338ca" />, colorScheme: "indigo" as const, onPress: () => onNavigate("rekapitulasi-kehadiran") },
         { label: "Ringkasan Presensi", icon: <PieChart size={20} color="#b45309" />, colorScheme: "orange" as const, onPress: () => onNavigate("ringkasan") },
       ] : []),
-      ...(isTuLike ? [
+      ...(isTuLike || isKepalaSekolah || isKetua ? [
         { label: "Performa Individu", icon: <BarChart3 size={20} color="#0d9488" />, colorScheme: "teal" as const, onPress: () => onNavigate("performa-cari") },
       ] : []),
     ] },
     { title: "Persetujuan & Aduan", items: [
-      ...(isKepalaSekolah ? [
-        { label: "Persetujuan Izin Guru", icon: <ClipboardCheck size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("persetujuan-izin-guru") },
+      ...(isKepalaSekolah || isKetua ? [
+        { label: isKepalaSekolah ? "Persetujuan Izin Guru" : "Izin Kepsek & Pengurus", icon: <ClipboardCheck size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("persetujuan-izin-guru") },
       ] : []),
       // Kepsek TANPA capability TU juga butuh lihat Aduan Masuk (sejak Aduan
       // Pegawai ada, 2026-09-14) - blok isTuLike di bawah SUDAH menyertakan
@@ -143,7 +144,7 @@ export function PegawaiDashboard({ onNavigate }: Props) {
       ...(isAdminTuCap && tampilNilai ? [
         { label: "Pengaturan Nilai Raport", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-raport") },
       ] : []),
-      ...(isTuLike ? [
+      ...(isTuLike || isKepalaSekolah || isKetua ? [
         { label: "Pendaftaran PSB", icon: <GraduationCap size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("psb-online") },
         { label: "Cari Siswa & Guru", icon: <Search size={20} color="#0f766e" />, colorScheme: "teal" as const, onPress: () => onNavigate("cari-siswa-guru") },
       ] : []),
@@ -196,7 +197,7 @@ export function PegawaiDashboard({ onNavigate }: Props) {
   if (showAllMenu) return <SemuaMenuView categories={menuCategories} onBack={() => setShowAllMenu(false)} />;
 
   return (
-    <DashboardLayout name={session?.fullName ?? "Pegawai"} roleLabel={isKepalaSekolah ? "Ruang Kepala Sekolah" : "Ruang Pegawai"} date={todayLabel} onRefresh={handleRefresh}>
+    <DashboardLayout name={session?.fullName ?? "Pegawai"} roleLabel={isKetua ? "Ruang Ketua Yayasan" : isKepalaSekolah ? "Ruang Kepala Sekolah" : "Ruang Pegawai"} date={todayLabel} onRefresh={handleRefresh}>
       <View>
         <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase">Hari Ini</Text>
         {loading ? (

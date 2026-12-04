@@ -86,7 +86,8 @@ export function lencanaLabel(label: string, d: DataLencana): number | undefined 
     case "Nilai Anak": return diri("nilai") + anak("nilai");
     case "Aduan Masuk": return diri("aduan");
     case "Persetujuan Izin": return diri("izin");
-    case "Persetujuan Izin Guru": return diri("izinGuru");
+    case "Persetujuan Izin Guru":
+    case "Izin Kepsek & Pengurus": return diri("izinGuru");
     case "Kehadiran Anak": return diri("presensiAnak") + anak("presensiAnak");
     case "Presensi":
     case "Presensi Pegawai": return diri("presensi");

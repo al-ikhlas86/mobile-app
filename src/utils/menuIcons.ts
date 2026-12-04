@@ -11,6 +11,7 @@ const PETA: Record<string, string> = {
   "Kehadiran Siswa": "kehadiran-siswa",
   "Persetujuan Izin": "persetujuan-izin",
   "Persetujuan Izin Guru": "persetujuan-izin-guru",
+  "Izin Kepsek & Pengurus": "persetujuan-izin-guru",
   "Presensi": "rekap-harian",
   "Rekapitulasi Kehadiran": "rekapitulasi-kehadiran",
   "Ringkasan Presensi": "ringkasan-presensi",

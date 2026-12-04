@@ -41,6 +41,7 @@ export function GuruDashboard({ onNavigate, role }: Props) {
   // Kepala Sekolah (2026-09-04) - FLAG di atas role dasar, BUKAN dashboard
   // terpisah lagi. Lihat catatan lengkap di webview GuruDashboard.tsx.
   const isKepalaSekolah = session?.isKepalaSekolah === true;
+  const isKetua = session?.isKetuaYayasan === true;
   // Guru Kelas jadi FLAG (2026-09-04, Fase 3) - dulu `isGuruKelas = role ===
   // "Guru Kelas"`, sekarang session flag, pola PERSIS isKepalaSekolah di
   // atas - lihat catatan lengkap di webview GuruDashboard.tsx.
@@ -135,10 +136,11 @@ export function GuruDashboard({ onNavigate, role }: Props) {
       // murni supaya tidak dobel.
       // Kepsek (bukan wali kelas, bukan TU) juga butuh Kehadiran Siswa/Rekapitulasi/Ringkasan - pola sama
       // PegawaiDashboard (isTuLike || isKepalaSekolah); wali kelas & TU sudah dapat lewat blok masing-masing.
-      ...(isKepalaSekolah && !isWaliKelas && !isTuLike ? [
+      ...((isKepalaSekolah || isKetua) && !isWaliKelas && !isTuLike ? [
         { label: "Kehadiran Siswa", icon: <Users size={20} color="#0f766e" />, colorScheme: "teal" as const, onPress: () => onNavigate("presensi-admin-tu") },
         { label: "Rekapitulasi Kehadiran", icon: <BarChart3 size={20} color="#4338ca" />, colorScheme: "indigo" as const, onPress: () => onNavigate("rekapitulasi-kehadiran") },
         { label: "Ringkasan Presensi", icon: <PieChart size={20} color="#b45309" />, colorScheme: "orange" as const, onPress: () => onNavigate("ringkasan") },
+        { label: "Performa Individu", icon: <BarChart3 size={20} color="#0d9488" />, colorScheme: "teal" as const, onPress: () => onNavigate("performa-cari") },
       ] : []),
       // Kapasitas Admin TU SD/TK/Supervisor (2026-09-04, capability jamak) -
       // lihat catatan lengkap di webview GuruDashboard.tsx.
@@ -154,8 +156,8 @@ export function GuruDashboard({ onNavigate, role }: Props) {
         { label: "Persetujuan Izin", icon: <ClipboardCheck size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("persetujuan-izin") },
         { label: "Aduan Masuk", icon: <MessageSquareWarning size={20} color="#dc2626" />, colorScheme: "red" as const, onPress: () => onNavigate("aduan-masuk") },
       ] : []),
-      ...(isKepalaSekolah ? [
-        { label: "Persetujuan Izin Guru", icon: <ClipboardCheck size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("persetujuan-izin-guru") },
+      ...(isKepalaSekolah || isKetua ? [
+        { label: isKepalaSekolah ? "Persetujuan Izin Guru" : "Izin Kepsek & Pengurus", icon: <ClipboardCheck size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("persetujuan-izin-guru") },
       ] : []),
       ...(isKepalaSekolah && !isWaliKelas && !isTuLike ? [
         { label: "Aduan Masuk", icon: <MessageSquareWarning size={20} color="#dc2626" />, colorScheme: "red" as const, onPress: () => onNavigate("aduan-masuk") },
@@ -177,7 +179,7 @@ export function GuruDashboard({ onNavigate, role }: Props) {
       ...(isAdminTuCap && tampilNilai ? [
         { label: "Pengaturan Nilai Raport", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-raport") },
       ] : []),
-      ...(isTuLike ? [
+      ...(isTuLike || isKepalaSekolah || isKetua ? [
         { label: "Pendaftaran PSB", icon: <GraduationCap size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("psb-online") },
         { label: "Cari Siswa & Guru", icon: <Search size={20} color="#0f766e" />, colorScheme: "teal" as const, onPress: () => onNavigate("cari-siswa-guru") },
       ] : []),
@@ -233,7 +235,7 @@ export function GuruDashboard({ onNavigate, role }: Props) {
   if (showAllMenu) return <SemuaMenuView categories={menuCategories} onBack={() => setShowAllMenu(false)} hasBerita />;
 
   return (
-    <DashboardLayout name={session?.fullName ?? (isWaliKelas ? "Guru Kelas" : "Guru")} roleLabel={isKepalaSekolah ? "Ruang Kepala Sekolah" : isWaliKelas ? "Ruang Guru Kelas" : "Ruang Guru"} date={todayLabel} onRefresh={handleRefresh}>
+    <DashboardLayout name={session?.fullName ?? (isWaliKelas ? "Guru Kelas" : "Guru")} roleLabel={isKetua ? "Ruang Ketua Yayasan" : isKepalaSekolah ? "Ruang Kepala Sekolah" : isWaliKelas ? "Ruang Guru Kelas" : "Ruang Guru"} date={todayLabel} onRefresh={handleRefresh}>
       <View>
         <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase">Hari Ini</Text>
         {loading ? (

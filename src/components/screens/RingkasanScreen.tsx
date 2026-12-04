@@ -58,7 +58,7 @@ export function RingkasanScreen({ role }: { role: RoleName }) {
   const colors = useThemeColors();
   // isSupervisorCap (2026-09-21) - port 1:1 dari perbaikan webview.
   const isSupervisorCap = (getActiveSession()?.capabilities ?? []).includes("supervisor");
-  const canPickUnit = role === "Admin IT" || role === "Supervisor" || isSupervisorCap;
+  const canPickUnit = role === "Admin IT" || role === "Supervisor" || isSupervisorCap || getActiveSession()?.isKetuaYayasan === true;
   const [units, setUnits] = useState<{ id: number; label: string }[]>([]);
   const [unitId, setUnitId] = useState<number | undefined>(undefined);
   const now = new Date();
