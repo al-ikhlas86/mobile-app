@@ -7,7 +7,7 @@
 import { DeviceEventEmitter } from "react-native";
 import Constants from "expo-constants";
 import {
-  saveSession, addLinkedAccount, getActiveToken, getLinkedParentAccount, logout,
+  saveSession, addLinkedAccount, getSavedAccounts, updateAccountTokens, getActiveToken, getLinkedParentAccount, logout,
   refreshActiveSessionCapabilities, getRealActiveSession,
   type RoleName, type SavedAccount,
 } from "./authService";
@@ -233,6 +233,26 @@ function pilihToken(path: string, paksaOrangTua = false): string | null {
 }
 
 // paksaOrangTua = true -> pakai token akun Orang Tua tertaut walau path-nya bukan jalur orang tua (notifikasi sisi anak).
+// Sesi tetap login (2026-12-05): perpanjang token SEMUA akun tersimpan (bukan hanya yang aktif, mis. akun Orang Tua tertaut), kecuali Admin IT.
+// Memakai fetch langsung: kegagalan di sini tidak boleh me-logout siapa pun.
+let perpanjangTerakhir = 0;
+export async function perpanjangSesi(): Promise<void> {
+  if (Date.now() - perpanjangTerakhir < 6 * 60 * 60 * 1000) return;
+  perpanjangTerakhir = Date.now();
+  const baru: Record<string, string> = {};
+  for (const akun of getSavedAccounts()) {
+    if (akun.role === "Admin IT" || !akun.token) continue;
+    try {
+      const res = await fetch(`${API_URL}/api/auth/me`, { headers: { Authorization: `Bearer ${akun.token}` } });
+      const isi = res.ok ? await res.json() : null;
+      if (isi?.token_baru) baru[akun.id.replace(/^USR/, "")] = isi.token_baru;
+    } catch {
+      perpanjangTerakhir = 0; // tidak ada jaringan: coba lagi kesempatan berikutnya
+    }
+  }
+  if (Object.keys(baru).length) await updateAccountTokens(baru);
+}
+
 async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: number = FETCH_TIMEOUT_MS, paksaOrangTua = false) {
   const token = pilihToken(path, paksaOrangTua);
   // X-Viewing-Tahun-Ajaran (2026-09-04, Fase 4) - dipasang di SETIAP request
@@ -313,6 +333,7 @@ export function fileFromUri(uri: string, name: string, mimeType: string) {
 // RootNavigator.tsx. Lihat catatan panjang aslinya (bug capability tidak
 // pernah muncul) di authService.ts::refreshActiveSessionCapabilities.
 export async function refreshSessionFromServer() {
+  perpanjangSesi().catch(() => {});
   if (isDemoActive()) return;
   const sesiAwal = getRealActiveSession();
   if (!sesiAwal) return;
