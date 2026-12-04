@@ -692,7 +692,7 @@ export const api = {
     authedFetch("/api/admin/role-definitions", { method: "POST", body: JSON.stringify(data) }),
   // Cuma label - lihat catatan lengkap di routes/admin.js kenapa
   // roleType/katalog TIDAK bisa diubah lewat sini.
-  adminUpdateRoleDefinition: (id: number, data: { label: string }) =>
+  adminUpdateRoleDefinition: (id: number, data: { label: string; catalogIds?: number[] }) =>
     authedFetch(`/api/admin/role-definitions/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   adminDeleteRoleDefinition: (id: number) => authedFetch(`/api/admin/role-definitions/${id}`, { method: "DELETE" }),
   adminRoleDefinitionHolders: (id: number) => authedFetch(`/api/admin/role-definitions/${id}/holders`),

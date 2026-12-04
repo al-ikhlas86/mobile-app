@@ -102,6 +102,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   const [editingRoleDefId, setEditingRoleDefId] = useState<number | null>(null);
   const [editRoleLabel, setEditRoleLabel] = useState("");
   const [editRoleLabelError, setEditRoleLabelError] = useState("");
+  const [editRoleCatalogIds, setEditRoleCatalogIds] = useState<number[]>([]);
 
   const loadCatalogs = async () => {
     const res = await api.adminCatalogs();
@@ -201,6 +202,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   const openEditRoleDefinition = (def: RoleDefinition) => {
     setEditingRoleDefId(def.id);
     setEditRoleLabel(def.label);
+    setEditRoleCatalogIds(def.catalogs.map((c) => c.id));
     setEditRoleLabelError("");
   };
 
@@ -209,12 +211,38 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
       setEditRoleLabelError("Label wajib diisi.");
       return;
     }
-    setRoleDefBusyId(id); setEditRoleLabelError("");
-    const res = await api.adminUpdateRoleDefinition(id, { label: editRoleLabel.trim() });
+    if (editRoleCatalogIds.length === 0) {
+      setEditRoleLabelError("Pilih minimal 1 katalog.");
+      return;
+    }
+    const lama = roleDefinitions.find((d) => d.id === id)?.catalogs.map((c) => c.id) ?? [];
+    const berubah = lama.length !== editRoleCatalogIds.length || lama.some((c) => !editRoleCatalogIds.includes(c));
+    setEditRoleLabelError("");
+    // Katalog berubah = hak orang yang memegang role ini ikut berubah: tampilkan namanya dulu.
+    if (berubah) {
+      setRoleDefBusyId(id);
+      const h = await api.adminRoleDefinitionHolders(id);
+      setRoleDefBusyId(null);
+      if (!h.success) {
+        setEditRoleLabelError(h.message ?? "Gagal memeriksa pemegang role.");
+        return;
+      }
+      const nama: string[] = h.data.map((u: { full_name: string }) => u.full_name);
+      if (nama.length > 0) {
+        const pesan = `Hak akses ${nama.length} orang ikut berubah: ${nama.slice(0, 10).join(", ")}${nama.length > 10 ? ", dan lainnya" : ""}. Simpan?`;
+        const lanjut = await new Promise<boolean>((ok) => Alert.alert("Ubah katalog role", pesan, [
+          { text: "Batal", style: "cancel", onPress: () => ok(false) },
+          { text: "Simpan", onPress: () => ok(true) },
+        ], { cancelable: false }));
+        if (!lanjut) return;
+      }
+    }
+    setRoleDefBusyId(id);
+    const res = await api.adminUpdateRoleDefinition(id, { label: editRoleLabel.trim(), ...(berubah ? { catalogIds: editRoleCatalogIds } : {}) });
     setRoleDefBusyId(null);
     if (res.success) {
-      setRoleDefinitions((prev) => prev.map((d) => (d.id === id ? { ...d, label: editRoleLabel.trim() } : d)));
       setEditingRoleDefId(null);
+      loadRoleDefinitions();
     } else {
       setEditRoleLabelError(res.message ?? "Gagal menyimpan perubahan.");
     }
@@ -527,6 +555,22 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                         maxLength={150}
                         className="bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground"
                       />
+                      <Text className="text-xs font-medium text-muted-foreground">Katalog (ketuk untuk menambah atau melepas)</Text>
+                      <View className="flex-row flex-wrap gap-1.5">
+                        {catalogs.map((c) => {
+                          const checked = editRoleCatalogIds.includes(c.id);
+                          return (
+                            <Pressable
+                              key={c.id}
+                              accessibilityState={{ selected: checked }}
+                              onPress={() => setEditRoleCatalogIds((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id]))}
+                              className={`px-2.5 py-1.5 rounded-full border ${checked ? "bg-primary border-primary" : "border-border"}`}
+                            >
+                              <Text className={`text-xs font-medium ${checked ? "text-white" : "text-foreground"}`}>{checked ? "✓ " : ""}{c.nama}</Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
                       {editRoleLabelError ? <Text className="text-xs text-red-500">{editRoleLabelError}</Text> : null}
                       <View className="flex-row gap-2">
                         <Button size="sm" onPress={() => handleUpdateRoleDefinitionLabel(def.id)} loading={roleDefBusyId === def.id}>Simpan</Button>
