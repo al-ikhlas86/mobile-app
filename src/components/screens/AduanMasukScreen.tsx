@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar, gabung } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image as ImageIcon, CheckCircle, Inbox } from "lucide-react-native";
@@ -55,7 +56,7 @@ export function AduanMasukScreen() {
 
   async function load() {
     setLoading(true);
-    const [ortuRes, pegawaiRes] = await Promise.all([api.aduanInbox(), api.aduanPegawaiInbox()]);
+    await segar("aduan-masuk", () => gabung(api.aduanInbox(), api.aduanPegawaiInbox()), ({ bagian: [ortuRes, pegawaiRes] }: any) => {
     const ortuRows: AduanRow[] = ortuRes.success ? ortuRes.data.map((r: AduanRow) => ({ ...r, sumber: "ortu" as const })) : [];
     const pegawaiRows: AduanRow[] = pegawaiRes.success ? pegawaiRes.data.map((r: AduanRow) => ({ ...r, sumber: "pegawai" as const })) : [];
     const combined = [...ortuRows, ...pegawaiRows].sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -68,9 +69,10 @@ export function AduanMasukScreen() {
       markRead(r.id).catch(() => {});
     }
     setLoading(false);
+    });
   }
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
 
   async function handleResolve(row: AduanRow) {
     setBusyKey(`${row.sumber}-${row.id}`);

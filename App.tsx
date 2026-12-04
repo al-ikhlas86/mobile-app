@@ -1,3 +1,4 @@
+import { SpandukLuring } from "./src/components/SpandukLuring";
 import "./src/styles/global.css";
 import React, { useEffect, useState } from "react";
 import { View, ActivityIndicator, StatusBar, AppState } from "react-native";
@@ -96,6 +97,7 @@ export default function App() {
         <SafeAreaProvider>
           <ThemeProvider>
             <ThemedApp ready={ready} />
+            <SpandukLuring />
           </ThemeProvider>
         </SafeAreaProvider>
       </KeyboardProvider>

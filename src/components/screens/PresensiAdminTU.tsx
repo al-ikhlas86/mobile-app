@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, BarChart3 } from "lucide-react-native";
@@ -63,9 +64,9 @@ export function PresensiAdminTU({ onNavigate }: Props = {}) {
   // tab diganti) dibuang supaya tidak menimpa data pilihan terbaru.
   const idMuat = useRef(0);
 
-  useEffect(() => {
-    api.attendanceAkses().then((res: any) => {
-      if (res.success) { setAkses(res.data); setTab(res.data.tabHarian[0] ?? null); }
+  useLayoutEffect(() => {
+    void segar("akses-presensi", () => api.attendanceAkses(), (res: any) => {
+      if (res.success) { setAkses(res.data); setTab((lama: any) => lama ?? res.data.tabHarian[0] ?? null); }
       else setAksesError(res.message ?? "Gagal memuat hak akses presensi.");
     });
   }, []);
@@ -84,14 +85,15 @@ export function PresensiAdminTU({ onNavigate }: Props = {}) {
     const id = ++idMuat.current;
     if (!senyap || !sudahMuat.current) setLoading(true);
     const [tingkat, kelas] = selectedClass ? selectedClass.split("|") : [undefined, undefined];
-    const res = await api.attendanceAllFiltered(tab, date, tingkat, kelas);
-    if (id !== idMuat.current) return;
-    if (res.success) setRecords(res.data);
-    sudahMuat.current = true;
-    setLoading(false);
+    await segar(`rekap:${tab}:${date}:${selectedClass}`, () => api.attendanceAllFiltered(tab, date, tingkat, kelas), (res: any) => {
+      if (id !== idMuat.current) return;
+      if (res.success) setRecords(res.data);
+      sudahMuat.current = true;
+      setLoading(false);
+    });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     sudahMuat.current = false;
     muat();
     // eslint-disable-next-line react-hooks/exhaustive-deps

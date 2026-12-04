@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Calendar, AlertCircle, User, PartyPopper } from "lucide-react-native";
@@ -172,30 +173,32 @@ export function JadwalPelajaranScreen({ mode }: { mode: "guru" | "anak" }) {
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       setLoading(true); setError("");
-      const kalenderPromise = api.scheduleKalender(undefined, undefined, mode === "anak").catch(() => null);
+      const kalenderPromise = segar(`kalender:${mode}`, () => api.scheduleKalender(undefined, undefined, mode === "anak"), (kal: any) => {
+        if (kal?.success) setAgendaLibur(((kal.data ?? []) as AgendaItem[]).filter((a) => Number(a.is_libur) === 1));
+      }).catch(() => {});
       if (mode === "anak") {
-        const childrenRes = await api.myChildren();
+        await segar("anak", () => api.myChildren(), async (childrenRes: any) => {
         if (!childrenRes.success) { setError(childrenRes.message ?? "Gagal memuat data anak."); setLoading(false); return; }
         setChildren(childrenRes.data);
         const firstChildId = pilihAnak(childrenRes.data, null);
         const firstChild = childrenRes.data.find((c: { id: number }) => c.id === firstChildId) ?? null;
         setActiveChildId(firstChild?.id ?? null);
         if (!firstChild) { setLoading(false); return; }
-        const res = await api.scheduleAnak(firstChild.id);
-        if (res.success) { setSlots(res.data); setMeta(res.meta ?? null); } else setError(res.message ?? "Gagal memuat jadwal pelajaran.");
+        await segar(`jadwal-anak:${firstChild.id}`, () => api.scheduleAnak(firstChild.id), (res: any) => {
+          if (res.success) { setSlots(res.data); setMeta(res.meta ?? null); } else setError(res.message ?? "Gagal memuat jadwal pelajaran.");
+          setLoading(false);
+        });
+        });
       } else {
-        const res = await api.scheduleMe();
-        if (res.success) { setSlots(res.data); setMeta(res.meta ?? null); } else setError(res.message ?? "Gagal memuat jadwal mengajar.");
+        await segar("jadwal-saya", () => api.scheduleMe(), (res: any) => {
+          if (res.success) { setSlots(res.data); setMeta(res.meta ?? null); } else setError(res.message ?? "Gagal memuat jadwal mengajar.");
+          setLoading(false);
+        });
       }
-      const kal = await kalenderPromise;
-      if (kal?.success) {
-        const rawAgenda: AgendaItem[] = kal.data ?? [];
-        setAgendaLibur(rawAgenda.filter((a) => Number(a.is_libur) === 1));
-      }
-      setLoading(false);
+      await kalenderPromise;
     })();
   }, [mode]);
 
@@ -206,17 +209,18 @@ export function JadwalPelajaranScreen({ mode }: { mode: "guru" | "anak" }) {
     setActiveChildId(id);
     setLoading(true);
     setError("");
-    const res = await api.scheduleAnak(id);
-    if (req !== anakReqRef.current) return;
-    if (res.success) { setSlots(res.data); setMeta(res.meta ?? null); } else setError(res.message ?? "Gagal memuat jadwal pelajaran.");
-    setLoading(false);
+    await segar(`jadwal-anak:${id}`, () => api.scheduleAnak(id), (res: any) => {
+      if (req !== anakReqRef.current) return;
+      if (res.success) { setSlots(res.data); setMeta(res.meta ?? null); } else setError(res.message ?? "Gagal memuat jadwal pelajaran.");
+      setLoading(false);
+    });
   }
 
   const child = children.find((c) => c.id === activeChildId) ?? null;
 
   // Anak dipilih di layar lain / lewat notifikasi -> jadwal ikut anak yang sama.
   const anakTerpilih = useAnakTerpilih();
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== "anak" || anakTerpilih === null || anakTerpilih === activeChildId) return;
     if (children.some((c) => c.id === anakTerpilih)) void handleSelectChild(anakTerpilih);
     // eslint-disable-next-line react-hooks/exhaustive-deps

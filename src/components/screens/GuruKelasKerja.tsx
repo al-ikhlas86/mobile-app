@@ -1,7 +1,8 @@
 // Tab "Tugas kelas" untuk GURU, ala Google Classroom (2026-12-01) - port native dari webview (GuruKelasKerja.tsx): daftar tugas + materi kelas
 // (baris datar), tombol "Buat", dan halaman satu item dengan tab "Petunjuk" dan "Pekerjaan siswa" (status kumpul, jawaban, nilai, komentar
 // pribadi per siswa) + komentar kelas. Memakai ulang form buat di GuruTugasScreen/GuruMateriScreen (mode hanyaForm) dan api rekap/nilai/kunci/hapus.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useCallback, useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator, Alert, Linking, Modal } from "react-native";
 import { ArrowLeft, BookOpen, CheckCircle, ClipboardList, FileText, Lock, Plus, Trash2, Unlock, X } from "lucide-react-native";
 import { api, API_URL } from "../../services/api";
@@ -36,10 +37,10 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
   const [menuBuat, setMenuBuat] = useState(false);
 
   const muat = useCallback(async () => {
-    const res = await api.tugasMine({ kelasId: kunci.kelasId, mataPelajaranSourceId: kunci.mataPelajaranSourceId });
-    setDaftar(res.success ? (res.data as Baris[]) : []);
+    await segar(`tugas-kelas:${kunci.kelasId}:${kunci.mataPelajaranSourceId}`, () => api.tugasMine({ kelasId: kunci.kelasId, mataPelajaranSourceId: kunci.mataPelajaranSourceId }),
+      (res: any) => { setDaftar(res.success ? (res.data as Baris[]) : []); });
   }, [kunci.kelasId, kunci.mataPelajaranSourceId]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const item = useMemo(() => (bukaId !== null ? daftar?.find((x) => x.id === bukaId) : undefined), [daftar, bukaId]);
   useEffect(() => { if (mode === "item" && daftar !== null && !item) { setMode("daftar"); setBukaId(null); } }, [mode, daftar, item]);

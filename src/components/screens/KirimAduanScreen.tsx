@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar, gabung } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -54,16 +55,17 @@ export function KirimAduanScreen() {
 
   async function load() {
     setLoading(true);
-    const [childrenRes, mineRes] = await Promise.all([api.myChildren(), api.aduanMine()]);
+    await segar("aduan-saya", () => gabung(api.myChildren(), api.aduanMine()), ({ bagian: [childrenRes, mineRes] }: any) => {
     if (childrenRes.success) {
       setChildren(childrenRes.data);
       setActiveChildId((prev) => pilihAnak(childrenRes.data, prev));
     }
     if (mineRes.success) setRiwayat(mineRes.data);
     setLoading(false);
+    });
   }
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
 
   const anakTerpilih = useAnakTerpilih();
   useEffect(() => {

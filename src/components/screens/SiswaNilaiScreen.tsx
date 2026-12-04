@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { AlertCircle, ChevronDown, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -37,12 +38,12 @@ export function SiswaNilaiScreen({ studentCacheId, studentNama }: { studentCache
   const [pilih, setPilih] = useState<PeriodeOpsi | null>(null);
   const [terbuka, setTerbuka] = useState<number | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let batal = false;
     setMemuat(true);
     setError("");
     setMati(false);
-    api.raportAnak(studentCacheId, pilih?.tahunSourceId, pilih?.semester).then((res: any) => {
+    segar(`raport:${studentCacheId}:${pilih?.tahunSourceId}:${pilih?.semester}`, () => api.raportAnak(studentCacheId, pilih?.tahunSourceId, pilih?.semester), (res: any) => {
       if (batal) return;
       if (!res?.success) {
         if (res?.code === "RAPORT_NONAKTIF") setMati(true);

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CalendarDays, GraduationCap, AlertCircle } from "lucide-react-native";
@@ -55,18 +56,19 @@ export function AkademikSiswaScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       setLoading(true);
       setError("");
-      const res = await api.myChildren();
+      await segar("anak", () => api.myChildren(), (res: any) => {
       if (res.success) {
         setChildren(res.data);
-        setActiveChildId(pilihAnak(res.data, null));
+        setActiveChildId((lama) => pilihAnak(res.data, lama));
       } else {
         setError(res.message ?? "Gagal memuat data anak.");
       }
       setLoading(false);
+      });
     })();
   }, []);
 

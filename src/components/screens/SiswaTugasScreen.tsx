@@ -1,4 +1,5 @@
-import React, { useRef, useState, useEffect } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { ClipboardList, CheckCircle, Paperclip, AlertCircle, Award, FileText, X, Send, Pencil, ChevronRight, ArrowLeft } from "lucide-react-native";
@@ -127,12 +128,12 @@ if (res.success) setTugasList(res.data);
 else setError(res.message ?? "Gagal memuat tugas.");
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
 (async () => {
   setLoading(true);
   setError("");
   setMapelFilter("all");
-  const res = await api.tugasAnak(studentCacheId, { jenis: "tugas" });
+  await segar(`tugas:${studentCacheId}`, () => api.tugasAnak(studentCacheId, { jenis: "tugas" }), (res: any) => {
   if (res.success) {
 setAllTugas(res.data);
 setTugasList(res.data);
@@ -140,6 +141,7 @@ setTugasList(res.data);
 setError(res.message ?? "Gagal memuat tugas.");
   }
   setLoading(false);
+});
 })();
   }, [studentCacheId]);
 

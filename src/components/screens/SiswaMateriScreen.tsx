@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native";
 import { BookOpen, Paperclip, AlertCircle, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -86,12 +87,12 @@ void api.tugasDibuka(bukaId);
   }, [bukaId, loading, materiList]); // eslint-disable-line react-hooks/exhaustive-deps
   const colors = useThemeColors();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
 (async () => {
   setLoading(true);
   setError("");
   setMapelFilter("all");
-  const res = await api.tugasAnak(studentCacheId, { jenis: "materi" });
+  await segar(`materi:${studentCacheId}`, () => api.tugasAnak(studentCacheId, { jenis: "materi" }), (res: any) => {
   if (res.success) {
 setAllMateri(res.data);
 setMateriList(res.data);
@@ -99,6 +100,7 @@ setMateriList(res.data);
 setError(res.message ?? "Gagal memuat materi.");
   }
   setLoading(false);
+});
 })();
   }, [studentCacheId]);
 

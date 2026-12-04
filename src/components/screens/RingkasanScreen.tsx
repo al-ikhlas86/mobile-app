@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "../ui/Card";
@@ -80,15 +81,16 @@ export function RingkasanScreen({ role }: { role: RoleName }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (canPickUnit && !unitId) return;
     (async () => {
       setLoading(true);
       setError("");
-      const res = await api.ringkasan({ unitId, year, month });
-      setLoading(false);
-      if (res.success) setData(res);
-      else setError(res.message ?? "Gagal memuat ringkasan.");
+      await segar(`ringkasan:${unitId}:${year}:${month}`, () => api.ringkasan({ unitId, year, month }), (res: any) => {
+        setLoading(false);
+        if (res.success) setData(res);
+        else setError(res.message ?? "Gagal memuat ringkasan.");
+      });
     })();
   }, [unitId, year, month, canPickUnit]);
 

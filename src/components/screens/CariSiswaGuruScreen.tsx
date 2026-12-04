@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { segar, gabung } from "../../services/simpananData";
+import React, { useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, FlatList, Pressable, Linking, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, GraduationCap, UserCog, Phone, AlertCircle } from "lucide-react-native";
@@ -23,15 +24,16 @@ export function CariSiswaGuruScreen() {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"siswa" | "pegawai">("siswa");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       setLoading(true);
-      const [sRes, eRes] = await Promise.all([api.students(), api.employees()]);
+      await segar("direktori", () => gabung(api.students(), api.employees()), ({ bagian: [sRes, eRes] }: any) => {
       if (!sRes.success) { setError(sRes.message ?? "Gagal memuat data siswa."); setLoading(false); return; }
       if (!eRes.success) { setError(eRes.message ?? "Gagal memuat data pegawai."); setLoading(false); return; }
       setStudents(sRes.data);
       setEmployees(eRes.data);
       setLoading(false);
+      });
     })();
   }, []);
 

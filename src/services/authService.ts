@@ -5,6 +5,7 @@
 // tumbuh - AsyncStorage dipilih sama seperti localStorage di web krn
 // data ini bukan rahasia super-sensitif, cuma token sesi yang expire).
 // ============================================================
+import { hapusSimpanan } from "./simpananData";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { getActiveDemoAccount, exitDemoMode as clearDemoSession } from "./demoService";
@@ -445,6 +446,7 @@ export async function updateAccountFullName(accountId: string, fullName: string)
 }
 
 export async function removeAccount(accountId: string): Promise<void> {
+  hapusSimpanan(accountId);
   assertLoaded();
   cachedAccounts = cachedAccounts.filter((a) => a.id !== accountId);
   await persistAccounts();
@@ -460,6 +462,7 @@ export async function removeAccount(accountId: string): Promise<void> {
 // ke akun asli lewat jalur 401 (lihat api.ts), bukan efek samping
 // disengaja tapi konsekuensi alami desain ini. Sama persis pola webview.
 export async function logout(): Promise<void> {
+  hapusSimpanan();
   if (getActiveDemoAccount()) {
     await clearDemoSession();
     return;

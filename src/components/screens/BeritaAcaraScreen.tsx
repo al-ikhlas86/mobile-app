@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useCallback, useLayoutEffect } from "react";
 import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share } from "react-native";
 import { Search, FileText, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { Input } from "../ui/Input";
@@ -64,12 +65,13 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
   const reloadGen = useImageReloadGeneration();
 
   const load = useCallback(async () => {
-    const res = await api.beritaAcaraList();
-    if (res.success) setItems(res.data ?? []);
-    setLoading(false);
+    await segar("berita", () => api.beritaAcaraList(), (res: any) => {
+      if (res.success) setItems(res.data ?? []);
+      setLoading(false);
+    });
     setRefreshing(false);
   }, []);
-  useEffect(() => { load(); }, [load, reloadGen]);
+  useLayoutEffect(() => { load(); }, [load, reloadGen]);
 
   async function handleToggleLike(id: number) {
     if (likeBusyId) return;

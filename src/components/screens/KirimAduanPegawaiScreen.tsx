@@ -2,7 +2,8 @@
 // (versi Orang Tua), TAPI TANPA ChildSwitcher (tidak ada anak yang terkait)
 // dan kategori tujuan berbeda (Kepala Sekolah/TU/Admin IT - unit sendiri,
 // lihat backend routes/aduanPegawai.js).
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -52,12 +53,13 @@ export function KirimAduanPegawaiScreen() {
 
   async function load() {
     setLoading(true);
-    const res = await api.aduanPegawaiMine();
-    if (res.success) setRiwayat(res.data);
-    setLoading(false);
+    await segar("aduan-pegawai-saya", () => api.aduanPegawaiMine(), (res: any) => {
+      if (res.success) setRiwayat(res.data);
+      setLoading(false);
+    });
   }
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
 
   async function handlePickFoto() {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8 });

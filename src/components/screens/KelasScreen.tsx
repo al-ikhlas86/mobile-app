@@ -2,10 +2,11 @@
 // Menggantikan tab "Materi" dan "Tugas" di menu Akademik: daftar kartu kelas berwarna -> halaman kelas dengan tab Aliran | Tugas kelas |
 // Orang | Nilai (guru). Tugas/materi ada DI DALAM tiap kelas: layar lama dikunci ke satu kelas lewat prop `kunci`. Data: backend routes/kelas.js.
 // Guru: layar mengatur ScrollView sendiri. Orang tua: dipasang di dalam ScrollView milik AkademikSiswaScreen, jadi di sini hanya View biasa.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, Pressable, ScrollView, ActivityIndicator, Alert, Modal, StyleSheet } from "react-native";
+import { segar } from "../../services/simpananData";
+import React, { useCallback, useEffect, useMemo, useState, useLayoutEffect } from "react";
+import { View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { ArrowLeft, Archive, ArchiveRestore, BookOpen, ClipboardList, GraduationCap, MoreVertical } from "lucide-react-native";
+import { ArrowLeft, BookOpen, ClipboardList, GraduationCap } from "lucide-react-native";
 import { api } from "../../services/api";
 import { GuruKelasKerja } from "./GuruKelasKerja";
 import { SiswaTugasScreen } from "./SiswaTugasScreen";
@@ -58,8 +59,7 @@ function LatarTema({ k }: { k: KelasItem }) {
   );
 }
 
-function KartuKelas({ k, mode, onBuka, onArsip }: { k: KelasItem; mode: "guru" | "ortu"; onBuka: () => void; onArsip: () => void }) {
-  const [menu, setMenu] = useState(false);
+function KartuKelas({ k, mode, onBuka }: { k: KelasItem; mode: "guru" | "ortu"; onBuka: () => void }) {
   return (
     <View className="rounded-2xl overflow-hidden" style={{ minHeight: 168 }}>
       <LatarTema k={k} />
@@ -74,22 +74,6 @@ function KartuKelas({ k, mode, onBuka, onArsip }: { k: KelasItem; mode: "guru" |
           {mode === "ortu" && (k.belumDikerjakan ?? 0) > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-full px-2.5 py-0.5">{k.belumDikerjakan} belum dikerjakan</Text> : null}
         </View>
       </Pressable>
-      {mode === "guru" ? (
-        <Pressable onPress={() => setMenu(true)} accessibilityLabel="Menu kelas" hitSlop={8} className="absolute right-2 top-2 p-2 rounded-full">
-          <MoreVertical size={20} color="#fff" />
-        </Pressable>
-      ) : null}
-      <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
-        <Pressable onPress={() => setMenu(false)} className="flex-1 bg-black/40 justify-end">
-          <View className="bg-card rounded-t-2xl p-2 pb-6">
-            <Text className="text-sm font-medium text-foreground px-4 py-3" numberOfLines={1}>{k.judul}</Text>
-            <Pressable onPress={() => { setMenu(false); onArsip(); }} className="flex-row items-center gap-3 px-4 py-3">
-              {k.diarsipkan ? <ArchiveRestore size={18} color="#6b7280" /> : <Archive size={18} color="#6b7280" />}
-              <Text className="text-base text-foreground">{k.diarsipkan ? "Pulihkan kelas" : "Arsipkan kelas"}</Text>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
     </View>
   );
 }
@@ -98,14 +82,12 @@ type TabKelas = "aliran" | "tugas" | "orang" | "nilai";
 
 function useFeed(k: KelasItem, mode: "guru" | "ortu", studentCacheId?: number) {
   const [items, setItems] = useState<FeedItem[] | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     let batal = false;
-    (async () => {
-      const res = mode === "guru"
-        ? await api.tugasMine({ kelasId: k.kelasId, mataPelajaranSourceId: k.mataPelajaranSourceId })
-        : await api.tugasAnak(studentCacheId ?? 0, { mataPelajaranSourceId: k.mataPelajaranSourceId });
-      if (!batal) setItems(res.success ? (res.data as FeedItem[]) : []);
-    })();
+    void segar(`forum:${mode}:${studentCacheId}:${k.kelasId}:${k.mataPelajaranSourceId}`, () => mode === "guru"
+      ? api.tugasMine({ kelasId: k.kelasId, mataPelajaranSourceId: k.mataPelajaranSourceId })
+      : api.tugasAnak(studentCacheId ?? 0, { mataPelajaranSourceId: k.mataPelajaranSourceId }),
+    (res: any) => { if (!batal) setItems(res.success ? (res.data as FeedItem[]) : []); });
     return () => { batal = true; };
   }, [k.kelasId, k.mataPelajaranSourceId, mode, studentCacheId]);
   return items;
@@ -115,13 +97,11 @@ function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru
   const colors = useThemeColors();
   const items = useFeed(k, mode, studentCacheId);
   const [jumlah, setJumlah] = useState<Record<string, number>>({});
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!items || items.length === 0) return;
     let batal = false;
-    (async () => {
-      const res = await api.komentarKelasJumlah(items.map((t) => t.id), mode === "ortu" ? studentCacheId : undefined);
-      if (!batal && res.success) setJumlah(res.data as Record<string, number>);
-    })();
+    void segar(`komentar:${mode}:${studentCacheId}:${items.map((t) => t.id).join(",")}`, () => api.komentarKelasJumlah(items.map((t) => t.id), mode === "ortu" ? studentCacheId : undefined),
+      (res: any) => { if (!batal && res.success) setJumlah(res.data as Record<string, number>); });
     return () => { batal = true; };
   }, [items, mode, studentCacheId]);
   const urut = useMemo(() => [...(items ?? [])].sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal))), [items]);
@@ -160,12 +140,10 @@ function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru
 
 function Orang({ k, mode, studentCacheId }: { k: KelasItem; mode: "guru" | "ortu"; studentCacheId?: number }) {
   const [data, setData] = useState<{ guru: string[]; siswa?: { id: number; nama: string }[]; jumlahSiswa: number } | null | "gagal">(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     let batal = false;
-    (async () => {
-      const res = await api.kelasOrang(k.kelasId, k.mataPelajaranSourceId, mode === "ortu" ? studentCacheId : undefined);
-      if (!batal) setData(res.success ? res.data : "gagal");
-    })();
+    void segar(`orang:${mode}:${studentCacheId}:${k.kelasId}:${k.mataPelajaranSourceId}`, () => api.kelasOrang(k.kelasId, k.mataPelajaranSourceId, mode === "ortu" ? studentCacheId : undefined),
+      (res: any) => { if (!batal) setData(res.success ? res.data : "gagal"); });
     return () => { batal = true; };
   }, [k.kelasId, k.mataPelajaranSourceId, mode, studentCacheId]);
   const warna = temaDari(k).dari;
@@ -295,29 +273,19 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
 
 export function KelasScreen({ mode, studentCacheId, studentNama, kelasNama }: Props) {
   const colors = useThemeColors();
-  const [arsip, setArsip] = useState(false);
+  const arsip = false; // kelas diatur TU lewat Data Master; guru tidak mengarsipkan
   const [daftar, setDaftar] = useState<KelasItem[] | null>(null);
   const [galat, setGalat] = useState("");
   const [terpilih, setTerpilih] = useState<KelasItem | null>(null);
 
   const muat = useCallback(async () => {
     setDaftar(null); setGalat("");
-    const res = mode === "guru" ? await api.kelasSaya(arsip) : await api.kelasAnak(studentCacheId ?? 0, arsip);
-    if (res.success) setDaftar(res.data as KelasItem[]); else { setDaftar([]); setGalat(res.message || "Gagal memuat kelas."); }
+    await segar(`kelas:${mode}:${studentCacheId}:${arsip}`, () => (mode === "guru" ? api.kelasSaya(arsip) : api.kelasAnak(studentCacheId ?? 0, arsip)), (res: any) => {
+      if (res.success) setDaftar(res.data as KelasItem[]); else { setDaftar([]); setGalat(res.message || "Gagal memuat kelas."); }
+    });
   }, [mode, arsip, studentCacheId]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
   useEffect(() => { setTerpilih(null); }, [studentCacheId]);
-
-  const ubahArsip = (k: KelasItem) => {
-    const baru = !k.diarsipkan;
-    const kerjakan = async () => {
-      const res = await api.kelasArsip(k.kelasId, k.mataPelajaranSourceId, baru);
-      if (!res.success) { Alert.alert("Gagal", res.message || "Gagal mengubah arsip."); return; }
-      void muat();
-    };
-    if (!baru) { void kerjakan(); return; }
-    Alert.alert("Arsipkan kelas?", `"${k.judul}" pindah ke daftar Diarsipkan dan bisa dipulihkan kapan saja.`, [{ text: "Batal", style: "cancel" }, { text: "Arsipkan", onPress: () => void kerjakan() }]);
-  };
 
   if (terpilih) return <DetailKelas k={terpilih} mode={mode} studentCacheId={studentCacheId} studentNama={studentNama} kelasNama={kelasNama} onKembali={() => setTerpilih(null)} />;
 
@@ -325,13 +293,9 @@ export function KelasScreen({ mode, studentCacheId, studentNama, kelasNama }: Pr
     <View className="gap-4">
       <View className="flex-row items-end justify-between gap-3">
         <View>
-          <Text className="text-base font-semibold text-foreground">{arsip ? "Kelas diarsipkan" : "Kelas aktif"}</Text>
+          <Text className="text-base font-semibold text-foreground">Kelas aktif</Text>
           <Text className="text-xs text-muted-foreground">{daftar === null ? "Memuat..." : `${daftar.length} kelas`}</Text>
         </View>
-        <Pressable onPress={() => setArsip(!arsip)} accessibilityRole="button" hitSlop={8} className="flex-row items-center gap-1.5 py-1">
-          {arsip ? <ArrowLeft size={14} color={colors.primary} /> : <Archive size={14} color={colors.primary} />}
-          <Text className="text-sm font-medium text-primary">{arsip ? "Kelas aktif" : "Diarsipkan"}</Text>
-        </Pressable>
       </View>
       {galat ? <Text className="text-sm text-red-600">{galat}</Text> : null}
       {daftar === null ? (
@@ -339,12 +303,12 @@ export function KelasScreen({ mode, studentCacheId, studentNama, kelasNama }: Pr
       ) : daftar.length === 0 ? (
         <View className="rounded-2xl border border-dashed border-border p-8">
           <Text className="text-center text-sm text-muted-foreground">
-            {arsip ? "Tidak ada kelas yang diarsipkan." : mode === "guru" ? "Anda belum terdaftar mengajar kelas manapun pada tahun ajaran ini." : "Belum ada kelas untuk anak ini. Daftar kelas muncul setelah jadwal pelajaran diisi."}
+            {mode === "guru" ? "Anda belum terdaftar mengajar kelas manapun pada tahun ajaran ini." : "Belum ada kelas untuk anak ini. Daftar kelas muncul setelah jadwal pelajaran diisi."}
           </Text>
         </View>
       ) : (
         <View className="gap-3">
-          {daftar.map((k) => <KartuKelas key={`${k.kelasId}:${k.mataPelajaranSourceId ?? 0}`} k={k} mode={mode} onBuka={() => setTerpilih(k)} onArsip={() => ubahArsip(k)} />)}
+          {daftar.map((k) => <KartuKelas key={`${k.kelasId}:${k.mataPelajaranSourceId ?? 0}`} k={k} mode={mode} onBuka={() => setTerpilih(k)} />)}
         </View>
       )}
     </View>

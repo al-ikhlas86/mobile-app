@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, TextInput, Pressable, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -50,16 +51,16 @@ export function KalenderKegiatanScreen() {
   const [formError, setFormError] = useState("");
 
   const loadCatatan = async () => {
-    const res = await api.catatanList();
-    if (res.success) setCatatan(res.data ?? []);
+    await segar("catatan", () => api.catatanList(), (res: any) => { if (res.success) setCatatan(res.data ?? []); });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     (async () => {
       setLoading(true);
-      const res = await api.scheduleKalender();
-      if (res.success) setAgenda(res.data ?? []);
-      setLoading(false);
+      await segar("kalender-agenda", () => api.scheduleKalender(), (res: any) => {
+        if (res.success) setAgenda(res.data ?? []);
+        setLoading(false);
+      });
     })();
     loadCatatan();
   }, []);

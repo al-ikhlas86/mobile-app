@@ -4,6 +4,7 @@
 // cuma cara nyimpen sesi & cara broadcast "session expired" yang beda
 // (AsyncStorage + DeviceEventEmitter, bukan localStorage + window event).
 // ============================================================
+import { hapusSimpanan } from "./simpananData";
 import { DeviceEventEmitter } from "react-native";
 import Constants from "expo-constants";
 import {
@@ -265,6 +266,8 @@ async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: n
   const viewingYear = token === getActiveToken() ? getViewingYear() : null;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  // Setelah menyimpan/mengirim sesuatu, data tersimpan di layar tidak boleh dipakai lagi.
+  if ((options.method ?? "GET").toUpperCase() !== "GET" && !/dibuka|baca|read|push|fcm|preferensi/i.test(path)) hapusSimpanan();
   try {
     const res = await fetch(`${API_URL}${path}`, {
       ...options,
@@ -283,7 +286,7 @@ async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: n
     return await res.json();
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "AbortError";
-    return { success: false, message: timedOut ? "Waktu koneksi habis, coba lagi." : "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
+    return { success: false, offline: true, message: timedOut ? "Waktu koneksi habis, coba lagi." : "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
   } finally {
     clearTimeout(timeoutId);
   }
@@ -301,6 +304,8 @@ async function authedUpload(path: string, formData: FormData, method: string = "
   const token = pilihToken(path, paksaOrangTua);
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+  // Setelah menyimpan/mengirim sesuatu, data tersimpan di layar tidak boleh dipakai lagi.
+  if (method !== "GET" && !/dibuka|baca|read|push|fcm|preferensi/i.test(path)) hapusSimpanan();
   try {
     const res = await fetch(`${API_URL}${path}`, {
       method,
@@ -315,7 +320,7 @@ async function authedUpload(path: string, formData: FormData, method: string = "
     return await res.json();
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "AbortError";
-    return { success: false, message: timedOut ? "Upload gagal (waktu habis), coba lagi." : "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
+    return { success: false, offline: true, message: timedOut ? "Upload gagal (waktu habis), coba lagi." : "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
   } finally {
     clearTimeout(timeoutId);
   }
@@ -587,8 +592,6 @@ export const api = {
   // Kelas ala Google Classroom (2026-12-01) - lihat backend routes/kelas.js
   kelasSaya: (arsip = false) => authedFetch(`/api/kelas/saya?arsip=${arsip ? 1 : 0}`),
   kelasAnak: (studentCacheId: number, arsip = false) => authedFetch(`/api/kelas/anak?studentCacheId=${studentCacheId}&arsip=${arsip ? 1 : 0}`),
-  kelasArsip: (kelasId: number, mataPelajaranSourceId: number | null, arsip: boolean) =>
-    authedFetch("/api/kelas/arsip", { method: "POST", body: JSON.stringify({ kelasId, mataPelajaranSourceId, arsip }) }),
   kelasOrang: (kelasId: number, mataPelajaranSourceId: number | null, studentCacheId?: number) => {
     const qs = new URLSearchParams({ kelasId: String(kelasId), mataPelajaranSourceId: mataPelajaranSourceId === null ? "null" : String(mataPelajaranSourceId) });
     if (studentCacheId !== undefined) qs.set("studentCacheId", String(studentCacheId));

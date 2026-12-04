@@ -1,5 +1,6 @@
+import { segar } from "../../services/simpananData";
 import { getActiveSession } from "../../services/authService";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckCircle, XCircle, Image as ImageIcon, ClipboardCheck } from "lucide-react-native";
@@ -47,12 +48,13 @@ export function PersetujuanIzinGuruScreen() {
 
   const load = async () => {
     setLoading(true);
-    const res = await api.leavePendingGuru();
-    if (res.success) setRows(res.data);
-    setLoading(false);
+    await segar("izin-pegawai", () => api.leavePendingGuru(), (res: any) => {
+      if (res.success) setRows(res.data);
+      setLoading(false);
+    });
   };
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
 
   async function handleApprove(id: number) {
     setBusyId(id);

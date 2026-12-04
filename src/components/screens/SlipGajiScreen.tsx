@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { Receipt, AlertCircle, ChevronDown } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -25,9 +26,9 @@ export function SlipGajiScreen() {
   const [terbuka, setTerbuka] = useState<string | null>(null);
   const [tahunAjaran, setTahunAjaran] = useState<string | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let batal = false;
-    api.keuanganSlip().then((res: any) => {
+    segar("slip", () => api.keuanganSlip(), (res: any) => {
       if (batal) return;
       if (!res?.success) { setError(res?.message ?? "Gagal memuat slip gaji."); setLoading(false); return; }
       const urut = ([...(res.data ?? [])] as Slip[]).sort((a, b) => b.periode.localeCompare(a.periode));

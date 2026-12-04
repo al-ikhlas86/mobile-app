@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { segar } from "../../services/simpananData";
+import React, { useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { Wallet, AlertCircle } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -39,13 +40,13 @@ export function DetailPembayaran() {
   // Menu "Pembayaran" (2026-12-03): dua tab, Tagihan dan Riwayat Pembayaran.
   const [tab, setTab] = useState<"tagihan" | "riwayat">("tagihan");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let batal = false;
-    api.keuanganAnak().then((res: any) => {
+    segar("pembayaran", () => api.keuanganAnak(), (res: any) => {
       if (batal) return;
       if (!res?.success) { setError(res?.message ?? "Gagal memuat rincian biaya."); setLoading(false); return; }
       setData(res.data ?? []);
-      setActiveId(res.data?.[0]?.anak.id ?? null);
+      setActiveId((lama) => lama ?? res.data?.[0]?.anak.id ?? null);
       setLoading(false);
     }).catch(() => { if (!batal) { setError("Gagal memuat rincian biaya. Periksa koneksi internet."); setLoading(false); } });
     return () => { batal = true; };
