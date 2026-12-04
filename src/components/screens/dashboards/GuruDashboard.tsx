@@ -233,7 +233,7 @@ export function GuruDashboard({ onNavigate, role }: Props) {
   if (showAllMenu) return <SemuaMenuView categories={menuCategories} onBack={() => setShowAllMenu(false)} hasBerita />;
 
   return (
-    <DashboardLayout name={session?.fullName ?? (isWaliKelas ? "Guru Kelas" : "Guru")} roleLabel={`${isWaliKelas ? "Ruang Guru Kelas" : "Ruang Guru"}${isKepalaSekolah ? " + Kepala Sekolah" : ""}`} date={todayLabel} onRefresh={handleRefresh}>
+    <DashboardLayout name={session?.fullName ?? (isWaliKelas ? "Guru Kelas" : "Guru")} roleLabel={isKepalaSekolah ? "Ruang Kepala Sekolah" : isWaliKelas ? "Ruang Guru Kelas" : "Ruang Guru"} date={todayLabel} onRefresh={handleRefresh}>
       <View>
         <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase">Hari Ini</Text>
         {loading ? (

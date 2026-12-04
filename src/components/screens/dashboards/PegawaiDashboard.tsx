@@ -196,7 +196,7 @@ export function PegawaiDashboard({ onNavigate }: Props) {
   if (showAllMenu) return <SemuaMenuView categories={menuCategories} onBack={() => setShowAllMenu(false)} />;
 
   return (
-    <DashboardLayout name={session?.fullName ?? "Pegawai"} roleLabel={`Ruang Pegawai${isKepalaSekolah ? " + Kepala Sekolah" : ""}`} date={todayLabel} onRefresh={handleRefresh}>
+    <DashboardLayout name={session?.fullName ?? "Pegawai"} roleLabel={isKepalaSekolah ? "Ruang Kepala Sekolah" : "Ruang Pegawai"} date={todayLabel} onRefresh={handleRefresh}>
       <View>
         <Text className="text-sm font-semibold text-muted-foreground mb-3 uppercase">Hari Ini</Text>
         {loading ? (
