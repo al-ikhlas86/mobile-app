@@ -149,12 +149,10 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
       ...(isAlumni ? [] : [
         { label: "Pengenalan Wajah Anak", icon: <ScanFace size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("pengenalan-wajah") },
       ]),
-      // Placeholder - tombol saja dulu (2026-09-11, poin #9) - lihat catatan
-      // lengkap di versi webview OrangTuaDashboard.tsx.
     ] },
     { title: "Keuangan", items: [
       { label: "Pembayaran", icon: <CreditCard size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("detail-pembayaran") },
-      { label: "Seragam", icon: <Shirt size={20} color="#c2410c" />, colorScheme: "orange", onPress: () => onNavigate("placeholder", { title: "Seragam (segera hadir)" }) },
+      { label: "Seragam", icon: <Shirt size={20} color="#c2410c" />, colorScheme: "orange", onPress: () => onNavigate("seragam") },
     ] },
     { title: "Layanan & Informasi", items: [
       { label: "Berita", icon: <FileText size={20} color="#0f766e" />, colorScheme: "teal", onPress: () => onNavigate("berita-acara") },

@@ -2,7 +2,7 @@ import { segar, gabung } from "../../../services/simpananData";
 import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, DeviceEventEmitter } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { Clock, Calendar, FileText, User, CheckCircle, Award, Users, ClipboardCheck, BarChart3, PieChart, MessageSquareWarning, Search, Ban, CreditCard, ClipboardList, ScanFace, GraduationCap } from "lucide-react-native";
+import { Clock, Calendar, FileText, User, CheckCircle, Award, Users, ClipboardCheck, BarChart3, PieChart, MessageSquareWarning, Search, Ban, CreditCard, ClipboardList, ScanFace, GraduationCap, Shirt } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
 import { QuickMenuGrid, type MenuCategory } from "../../QuickMenuGrid";
 import { SemuaMenuView } from "../../SemuaMenuView";
@@ -172,6 +172,7 @@ export function PegawaiDashboard({ onNavigate }: Props) {
       { label: "Akademik Anak", icon: <ClipboardList size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("akademik-anak"), badgeCount: akademikAnakBadge },
       ...(tampilNilai ? [{ label: "Nilai Anak", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-anak"), badgeCount: nilaiAnakBadge }] : []),
       { label: "Pembayaran Anak", icon: <CreditCard size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("detail-pembayaran") },
+      { label: "Seragam Anak", icon: <Shirt size={20} color="#c2410c" />, colorScheme: "orange" as const, onPress: () => onNavigate("seragam") },
       { label: "Pengenalan Wajah Anak", icon: <ScanFace size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("pengenalan-wajah-anak") },
       { label: "Kirim Aduan Sekolah", icon: <MessageSquareWarning size={20} color="#b91c1c" />, colorScheme: "red" as const, onPress: () => onNavigate("kirim-aduan") },
       // Pindah ke akun Orang Tua tertaut (satu orang = satu akun): RootNavigator mendengarkan event ini & memanggil

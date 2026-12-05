@@ -34,6 +34,7 @@ const PETA: Record<string, string> = {
   "Kirim Aduan": "kirim-aduan",
   "Kirim Aduan Sekolah": "kirim-aduan",
   "Seragam": "seragam",
+  "Seragam Anak": "seragam",
   "Slip Gaji": "slip-gaji",
   "Cari Siswa & Guru": "cari-siswa-guru",
   "Data Pembayaran Siswa": "data-pembayaran-siswa",

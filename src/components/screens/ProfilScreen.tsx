@@ -217,7 +217,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
 
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-1">Notifikasi</Text>
-        <Text className="text-xs text-muted-foreground mb-3">Pilih jenis pemberitahuan yang ingin Anda terima. Pengumuman, aduan, dan peringatan keamanan selalu dikirim.</Text>
+        <Text className="text-xs text-muted-foreground mb-3">Pilih jenis pemberitahuan yang ingin Anda terima. Pengumuman, aduan, status pesanan seragam, dan peringatan keamanan selalu dikirim.</Text>
         {notifPrefs ? (
           [
             { key: "notif_berita", label: "Berita Acara", icon: <Newspaper size={15} color="#1d4ed8" />, bg: "bg-blue-50 dark:bg-blue-900/10" },

@@ -39,6 +39,7 @@ import { ServerHealthScreen } from "../components/screens/ServerHealthScreen";
 import { ActivityLogScreen } from "../components/screens/ActivityLogScreen";
 import { KeuanganAdmin } from "../components/screens/KeuanganAdmin";
 import { DetailPembayaran } from "../components/screens/DetailPembayaran";
+import { SeragamScreen } from "../components/screens/SeragamScreen";
 import { SlipGajiScreen } from "../components/screens/SlipGajiScreen";
 import { NilaiRaportAdminScreen } from "../components/screens/NilaiRaportAdminScreen";
 import { NilaiGuruScreen } from "../components/screens/NilaiGuruScreen";
@@ -568,6 +569,7 @@ export function RootNavigator() {
             <Stack.Screen name="log-aktivitas" options={{ headerShown: true, title: "Log Aktivitas" }} component={ActivityLogScreen} />
             <Stack.Screen name="keuangan-admin" options={{ headerShown: true, title: "Keuangan" }} component={KeuanganAdmin} />
             <Stack.Screen name="detail-pembayaran" options={{ headerShown: true, title: "Pembayaran" }} component={DetailPembayaran} />
+            <Stack.Screen name="seragam" options={{ headerShown: true, title: "Seragam" }} component={SeragamScreen} />
             <Stack.Screen name="slip-gaji" options={{ headerShown: true, title: "Slip Gaji" }} component={SlipGajiScreen} />
             <Stack.Screen name="nilai-raport" options={{ headerShown: true, title: "Nilai Raport" }} component={NilaiRaportAdminScreen} />
             <Stack.Screen name="nilai-guru" options={{ headerShown: true, title: "Nilai Raport" }} component={NilaiGuruScreen} />

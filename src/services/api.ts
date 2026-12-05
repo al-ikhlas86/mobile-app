@@ -224,6 +224,7 @@ const JALUR_ORANG_TUA: RegExp[] = [
   /^\/api\/aduan\/(submit|mine)/,
   /^\/api\/face\/child\//,
   /^\/api\/keuangan-saya\/anak/,
+  /^\/api\/seragam\//,
 ];
 function pilihToken(path: string, paksaOrangTua = false): string | null {
   if (paksaOrangTua || JALUR_ORANG_TUA.some((r) => r.test(path))) {
@@ -678,6 +679,11 @@ export const api = {
   // Data keuangan (salinan dari aplikasi Keuangan sekolah, read-only) - 2026-10-01.
   keuanganAnak: (studentCacheId?: number) => authedFetch(`/api/keuangan-saya/anak${studentCacheId ? `?studentCacheId=${studentCacheId}` : ""}`),
   keuanganSlip: () => authedFetch("/api/keuangan-saya/slip"),
+  // Toko seragam orang tua (2026-12-05): katalog/stok dari Keuangan, pesanan hangus bila tidak datang.
+  seragamToko: (studentCacheId?: number) => authedFetch(`/api/seragam/toko${studentCacheId ? `?studentCacheId=${studentCacheId}` : ""}`),
+  seragamPesan: (studentCacheId: number, items: { ukuran: string; jumlah: number }[]) =>
+    authedFetch("/api/seragam/pesanan", { method: "POST", body: JSON.stringify({ studentCacheId, items }) }),
+  seragamBatal: (kode: string) => authedFetch(`/api/seragam/pesanan/${encodeURIComponent(kode)}/batal`, { method: "POST" }),
   stats: () => authedFetch("/api/stats"),
   adminUsers: () => authedFetch("/api/admin/users"),
   adminCreateUser: (data: { username: string; password: string; full_name: string; role: string; phone?: string }) =>
