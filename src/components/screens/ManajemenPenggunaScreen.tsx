@@ -40,7 +40,7 @@ const CREATABLE_ROLE_OPTIONS = CREATABLE_ROLES.map((r) => ({ value: r, label: RO
 
 // Role Definitions (2026-09-15) - 4 role dasar yg BISA didaftarkan sbg
 // kombinasi Role+Katalog di tab "Tambah Role" - pola sama KapasitasTambahanScreen.tsx.
-const ROLE_TYPE_OPTIONS = ["admin_tu", "admin_media", "keuangan", "supervisor", "admin_website"];
+const ROLE_TYPE_OPTIONS = ["admin_tu", "admin_media", "keuangan", "admin_website"];
 const ROLE_TYPE_SELECT_OPTIONS = ROLE_TYPE_OPTIONS.map((r) => ({ value: r, label: ROLE_MAP[r] ?? r }));
 
 type Tab = "Akun Admin" | "Kelola Katalog" | "Tambah Role";
@@ -329,7 +329,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
         <>
           <Text className="text-xs text-muted-foreground">
             Halaman ini khusus akun administratif MANDIRI. Akun Guru/Pegawai/Orang Tua tidak tampil di
-            sini. Akun baru yang bisa dibuat di sini cuma Admin IT - peran lain (Supervisor, Admin TU, Admin
+            sini. Akun baru yang bisa dibuat di sini cuma Admin IT - peran lain (Admin TU, Admin
             Media, Keuangan) ditempelkan ke guru/pegawai yang sudah ada lewat menu Kapasitas Tambahan, bukan
             dibuat sebagai akun baru di sini.
           </Text>
@@ -338,7 +338,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             <Users2 size={18} color={colors.primary} />
             <View className="flex-1">
               <Text className="text-sm font-semibold text-foreground">Kapasitas Tambahan</Text>
-              <Text className="text-xs text-muted-foreground">Tempelkan Admin TU/Media/Keuangan/Supervisor ke guru/pegawai yang sudah ada</Text>
+              <Text className="text-xs text-muted-foreground">Tempelkan Admin TU/Media/Keuangan ke guru/pegawai yang sudah ada</Text>
             </View>
             <ChevronRight size={16} color={colors.mutedForeground} />
           </Pressable>
@@ -379,7 +379,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                 ) : (
                   <Text className="text-xs text-muted-foreground px-1">
                     Peran: <Text className="font-medium text-foreground">{ROLE_MAP[CREATABLE_ROLES[0]] ?? CREATABLE_ROLES[0]}</Text>.
-                    Peran lain (Admin TU/Media/Keuangan/Supervisor) ditempelkan lewat menu Kapasitas Tambahan ke guru/pegawai yang sudah ada, bukan dibuat baru di sini.
+                    Peran lain (Admin TU/Media/Keuangan) ditempelkan lewat menu Kapasitas Tambahan ke guru/pegawai yang sudah ada, bukan dibuat baru di sini.
                   </Text>
                 )}
                 {addError ? <Text className="text-xs text-red-500">{addError}</Text> : null}
