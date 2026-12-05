@@ -3,7 +3,7 @@ import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, Wallet, Receipt, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper } from "lucide-react-native";
+import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper, BookOpen, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
@@ -217,15 +217,15 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
 
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-1">Notifikasi</Text>
-        <Text className="text-xs text-muted-foreground mb-3">Pilih jenis pemberitahuan yang ingin Anda terima.</Text>
+        <Text className="text-xs text-muted-foreground mb-3">Pilih jenis pemberitahuan yang ingin Anda terima. Pengumuman, aduan, dan peringatan keamanan selalu dikirim.</Text>
         {notifPrefs ? (
           [
             { key: "notif_berita", label: "Berita Acara", icon: <Newspaper size={15} color="#1d4ed8" />, bg: "bg-blue-50 dark:bg-blue-900/10" },
             { key: "notif_komentar", label: "Komentar", icon: <MessageCircle size={15} color="#0f766e" />, bg: "bg-teal-50 dark:bg-teal-900/10" },
             { key: "notif_like", label: "Suka (Like)", icon: <Heart size={15} color="#ec4899" />, bg: "bg-pink-50 dark:bg-pink-900/10" },
             { key: "notif_presensi", label: "Presensi", icon: <Clock size={15} color="#b45309" />, bg: "bg-amber-50 dark:bg-amber-900/10" },
-            { key: "notif_bayaran", label: "Bayaran", icon: <Wallet size={15} color="#16a34a" />, bg: "bg-green-50 dark:bg-green-900/10" },
-            { key: "notif_tagihan", label: "Tagihan", icon: <Receipt size={15} color="#7c3aed" />, bg: "bg-purple-50 dark:bg-purple-900/10" },
+            ...(role === "Orang Tua" ? [{ key: "notif_tugas", label: "Tugas & Materi", icon: <BookOpen size={15} color="#16a34a" />, bg: "bg-green-50 dark:bg-green-900/10" }] : []),
+            ...(role === "Orang Tua" ? [{ key: "notif_nilai", label: "Nilai Raport", icon: <Award size={15} color="#7c3aed" />, bg: "bg-purple-50 dark:bg-purple-900/10" }] : []),
           ].map((item, idx, arr) => {
             const enabled = !!notifPrefs[item.key];
             return (

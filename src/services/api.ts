@@ -413,7 +413,7 @@ export const api = {
   markNotificationRead: (id: number, anak = false) => authedFetch(`/api/notifications/${id}/read`, { method: "PATCH" }, FETCH_TIMEOUT_MS, anak),
   deleteNotification: (id: number, anak = false) => authedFetch(`/api/notifications/${id}`, { method: "DELETE" }, FETCH_TIMEOUT_MS, anak),
   notificationPreferences: () => authedFetch("/api/notifications/preferences"),
-  updateNotificationPreferences: (prefs: Partial<Record<"notif_komentar" | "notif_like" | "notif_presensi" | "notif_bayaran" | "notif_tagihan", boolean>>) =>
+  updateNotificationPreferences: (prefs: Partial<Record<"notif_komentar" | "notif_like" | "notif_presensi" | "notif_bayaran" | "notif_tagihan" | "notif_tugas" | "notif_nilai", boolean>>) =>
     authedFetch("/api/notifications/preferences", { method: "PUT", body: JSON.stringify(prefs) }),
   berandaPreferensi: (): Promise<{ success: boolean; data: BerandaPreferensi }> => authedFetch("/api/auth/beranda-preferensi"),
   updateBerandaPreferensi: (data: BerandaPreferensi) =>
