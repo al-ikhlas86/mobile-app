@@ -233,11 +233,18 @@ export function SeragamScreen() {
                 const warna = ready ? WARNA_STATUS.selesai : WARNA_STATUS.hangus;
                 return (
                   <Pressable key={p.kode} accessibilityRole="button" onPress={() => setBuka(p)} className="rounded-2xl border border-border bg-card overflow-hidden" style={{ width: "48.5%" }}>
-                    <Foto p={p} rasio={1} />
+                    <View>
+                      <Foto p={p} rasio={1} />
+                      {!ready && (
+                        <View className="absolute inset-0 items-center justify-center bg-black/55">
+                          <View className="rounded-full bg-black/70 px-3 py-1.5"><Text className="text-xs font-bold text-white">{ukuran ? `Ukuran ${ukuran} habis` : "Stok habis"}</Text></View>
+                        </View>
+                      )}
+                    </View>
                     <View className="p-2.5">
                       <Text className="text-sm font-semibold text-foreground" numberOfLines={2}>{p.nama}</Text>
                       <Text className="text-xs font-bold text-primary mt-0.5">{rentangHarga(p, formatRupiah)}</Text>
-                      <View className={`self-start rounded-full px-2 py-0.5 mt-1.5 ${warna.box}`}><Text className={`text-[10px] font-semibold ${warna.txt}`}>{ready ? "Ready stok" : "Stok habis"}</Text></View>
+                      <View className={`self-start rounded-full px-2 py-0.5 mt-1.5 ${warna.box}`}><Text className={`text-[10px] font-semibold ${warna.txt}`}>{ready ? "Ready stok" : "Tidak tersedia"}</Text></View>
                       <Text className="text-[11px] text-muted-foreground mt-1" numberOfLines={1}>Ukuran {p.ukuran.map((u) => u.label).join(", ")}</Text>
                     </View>
                   </Pressable>
