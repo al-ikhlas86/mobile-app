@@ -1,6 +1,6 @@
 import { segar } from "../../services/simpananData";
-import React, { useEffect, useState, useCallback, useLayoutEffect } from "react";
-import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share } from "react-native";
+import React, { useEffect, useState, useCallback, useLayoutEffect, useMemo } from "react";
+import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share, PanResponder } from "react-native";
 import { Search, FileText, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { Input } from "../ui/Input";
 import { api, resolveAvatarUrl } from "../../services/api";
@@ -95,26 +95,33 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
   const hitung = (k: "acara" | "keuangan") => items.filter((item) => (item.kategori ?? "acara") === k).length;
   const filtered = items.filter((item) => (item.kategori ?? "acara") === kategori && item.title.toLowerCase().includes(search.toLowerCase()));
 
+  // Geser kiri/kanan = pindah Berita Acara <-> Berita Keuangan. "Capture" saat gerakan jelas mendatar supaya kartu yang tersentuh tidak ikut terbuka.
+  const geser = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > 2 * Math.abs(g.dy),
+    onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 60) setKategori(g.dx < 0 ? "keuangan" : "acara"); },
+  }), []);
+
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
+    <View className="flex-1" {...geser.panHandlers}>
     <FlatList
       className="flex-1 bg-background"
-      contentContainerStyle={{ paddingVertical: 12, gap: 8 }}
+      contentContainerStyle={{ paddingBottom: 12, gap: 8, flexGrow: 1 }}
       data={filtered}
       keyExtractor={(item) => String(item.id)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
       ListHeaderComponent={
-        <View className="px-4 mb-1 gap-3">
-          <View className="flex-row gap-2" accessibilityRole="tablist">
+        <View className="gap-2">
+          <View className="flex-row" accessibilityRole="tablist">
             {BAGIAN.map((b) => (
               <Pressable key={b.id} onPress={() => setKategori(b.id)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
-                className={`flex-1 items-center py-2.5 rounded-xl border ${kategori === b.id ? "bg-primary border-primary" : "bg-card border-border"}`}>
+                className={`flex-1 items-center py-3 border-b ${kategori === b.id ? "bg-primary border-primary" : "bg-card border-border"}`}>
                 <Text className={`text-sm font-semibold ${kategori === b.id ? "text-primary-foreground" : "text-foreground"}`}>{b.teks}{hitung(b.id) > 0 ? ` (${hitung(b.id)})` : ""}</Text>
               </Pressable>
             ))}
           </View>
-          <Input placeholder={kategori === "keuangan" ? "Cari berita keuangan..." : "Cari berita acara..."} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
+          <Input kotak placeholder={kategori === "keuangan" ? "Cari berita keuangan..." : "Cari berita acara..."} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
         </View>
       }
       ListEmptyComponent={
@@ -176,5 +183,6 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
         );
       }}
     />
+    </View>
   );
 }
