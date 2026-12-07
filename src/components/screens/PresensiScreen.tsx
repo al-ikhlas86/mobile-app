@@ -16,6 +16,8 @@ import { getActiveSession } from "../../services/authService";
 import { getTodayLocal } from "../../utils/formatters";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 interface Props {
   role: string;
@@ -209,62 +211,15 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
   const todayRecord = records.find((r) => r.tanggal === today);
 
   return (
+    <GayaRata.Provider value>
     <View className="flex-1 bg-background">
-      <View className="px-4 pt-5">
-        <View className="flex-row gap-2 p-1 bg-muted rounded-xl">
-          <Pressable onPress={() => setActiveTab("hadir")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "hadir" ? "bg-card" : ""}`}>
-            <CalendarCheck size={15} color={activeTab === "hadir" ? colors.primary : colors.mutedForeground} />
-            <Text className={`text-sm font-medium ${activeTab === "hadir" ? "text-foreground" : "text-muted-foreground"}`}>Hadir</Text>
-          </Pressable>
-          {!isAlumni && (
-            <Pressable onPress={() => setActiveTab("izin")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "izin" ? "bg-card" : ""}`}>
-              <FileWarning size={15} color={activeTab === "izin" ? colors.primary : colors.mutedForeground} />
-              <Text className={`text-sm font-medium ${activeTab === "izin" ? "text-foreground" : "text-muted-foreground"}`}>Izin / Sakit</Text>
-            </Pressable>
-          )}
-        </View>
-      </View>
-
-      {activeTab === "izin" && !isAlumni ? (
-        <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
-          <Card padding="lg">
-            <Text className="text-sm font-semibold text-foreground mb-1">Ajukan Izin / Sakit / Terlambat</Text>
-            <Text className="text-xs text-muted-foreground mb-4">Pengajuan Sakit/Izin berstatus Menunggu Persetujuan sampai disetujui Kepala Sekolah - jika ditolak, hari itu dianggap Alfa. Pengajuan Terlambat cuma catatan alasan di muka - Anda tetap wajib presensi Masuk seperti biasa nanti.</Text>
-            <View className="gap-3">
-              <View>
-                <Text className="text-xs font-medium text-foreground mb-1.5">Tanggal</Text>
-                <SimpleCalendarPicker value={izinTanggal} onChange={setIzinTanggal} />
-              </View>
-              <View>
-                <Text className="text-xs font-medium text-foreground mb-1.5">Jenis Pengajuan</Text>
-                <SimplePicker value={izinJenis} options={JENIS_OPTIONS} onChange={(v) => setIzinJenis(v as "sakit" | "izin" | "terlambat")} />
-              </View>
-              <View>
-                <Text className="text-xs font-medium text-foreground mb-1.5">Alasan / Keterangan</Text>
-                <Input value={izinKeterangan} onChangeText={setIzinKeterangan} placeholder="Tuliskan alasan izin/sakit..." multiline numberOfLines={3} style={{ minHeight: 80, textAlignVertical: "top", paddingTop: 12 }} />
-              </View>
-              <View>
-                <Text className="text-xs font-medium text-foreground mb-1.5">Unggah Bukti Foto (Surat Dokter/Izin) - opsional</Text>
-                <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
-                  <Paperclip size={15} color={colors.mutedForeground} />
-                  <Text className="text-sm text-muted-foreground flex-1" numberOfLines={1}>{izinFoto ? izinFoto.name : "Pilih file foto..."}</Text>
-                </Pressable>
-              </View>
-              <Button onPress={handleSubmitIzin} disabled={izinBusy} loading={izinBusy} className="mt-1">
-                <Send size={14} color={colors.primaryForeground} />{"  "}Kirim Form Izin/Sakit
-              </Button>
-              {izinMessage && (
-                <Text className={`text-xs text-center ${izinMessage.ok ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>{izinMessage.text}</Text>
-              )}
-            </View>
-          </Card>
-        </ScrollView>
-      ) : (
-        <ScrollView
-          className="flex-1 px-4 pt-4"
-          contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 20 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} />}
-        >
+      <TabRata
+        tab={[{ label: "Hadir", Icon: CalendarCheck }, ...(isAlumni ? [] : [{ label: "Izin / Sakit", Icon: FileWarning }])]}
+        aktif={activeTab === "izin" && !isAlumni ? 1 : 0}
+        onPilih={(i) => setActiveTab(i === 1 ? "izin" : "hadir")}
+      />
+      <PanelGeser aktif={activeTab === "izin" && !isAlumni ? 1 : 0} onPilih={(i) => setActiveTab(i === 1 ? "izin" : "hadir")} panel={[
+        <Halaman refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} />}>
           <Card padding="md">
             <View className="flex-row items-center gap-1.5 mb-2">
               <MapPin size={14} color={colors.primary} />
@@ -372,8 +327,44 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
               </View>
             )}
           </View>
-        </ScrollView>
-      )}
+        </Halaman>,
+        ...(isAlumni ? [] : [
+        <Halaman>
+          <Card padding="lg">
+            <Text className="text-sm font-semibold text-foreground mb-1">Ajukan Izin / Sakit / Terlambat</Text>
+            <Text className="text-xs text-muted-foreground mb-4">Pengajuan Sakit/Izin berstatus Menunggu Persetujuan sampai disetujui Kepala Sekolah - jika ditolak, hari itu dianggap Alfa. Pengajuan Terlambat cuma catatan alasan di muka - Anda tetap wajib presensi Masuk seperti biasa nanti.</Text>
+            <View className="gap-3">
+              <View>
+                <Text className="text-xs font-medium text-foreground mb-1.5">Tanggal</Text>
+                <SimpleCalendarPicker value={izinTanggal} onChange={setIzinTanggal} />
+              </View>
+              <View>
+                <Text className="text-xs font-medium text-foreground mb-1.5">Jenis Pengajuan</Text>
+                <SimplePicker value={izinJenis} options={JENIS_OPTIONS} onChange={(v) => setIzinJenis(v as "sakit" | "izin" | "terlambat")} />
+              </View>
+              <View>
+                <Text className="text-xs font-medium text-foreground mb-1.5">Alasan / Keterangan</Text>
+                <Input value={izinKeterangan} onChangeText={setIzinKeterangan} placeholder="Tuliskan alasan izin/sakit..." multiline numberOfLines={3} style={{ minHeight: 80, textAlignVertical: "top", paddingTop: 12 }} />
+              </View>
+              <View>
+                <Text className="text-xs font-medium text-foreground mb-1.5">Unggah Bukti Foto (Surat Dokter/Izin) - opsional</Text>
+                <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
+                  <Paperclip size={15} color={colors.mutedForeground} />
+                  <Text className="text-sm text-muted-foreground flex-1" numberOfLines={1}>{izinFoto ? izinFoto.name : "Pilih file foto..."}</Text>
+                </Pressable>
+              </View>
+              <Button onPress={handleSubmitIzin} disabled={izinBusy} loading={izinBusy} className="mt-1">
+                <Send size={14} color={colors.primaryForeground} />{"  "}Kirim Form Izin/Sakit
+              </Button>
+              {izinMessage && (
+                <Text className={`text-xs text-center ${izinMessage.ok ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>{izinMessage.text}</Text>
+              )}
+            </View>
+          </Card>
+        </Halaman>,
+        ]),
+      ]} />
     </View>
+    </GayaRata.Provider>
   );
 }

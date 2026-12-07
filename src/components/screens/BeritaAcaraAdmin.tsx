@@ -15,6 +15,8 @@ import { getTodayLocal } from "../../utils/formatters";
 import { SimplePicker } from "../ui/SimplePicker";
 import { getActiveSession, type RoleName } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 // Sistem Katalog (2026-09-14) - katalog data dari api.adminCatalogs().
 // Server (routes/beritaAcara.js) TETAP jadi gerbang asli (menolak 403 kalau
@@ -254,8 +256,7 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
 
   const thumbnail = editingMedia.find((m) => m.media_type === "thumbnail");
   const activityImages = editingMedia.filter((m) => m.media_type === "activity");
-  const deKategori = items.filter((p) => (p.kategori ?? "acara") === kategori);
-  const filtered = statusFilter === "all" ? deKategori : deKategori.filter((p) => p.status === statusFilter);
+  const daftarUntuk = (k: Kategori) => items.filter((p) => (p.kategori ?? "acara") === k && (statusFilter === "all" || p.status === statusFilter));
   const bisaTulis = akses ? akses[kategori] : true;
 
   if (view === "form") {
@@ -394,21 +395,18 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
     );
   }
 
+  const bagian: Kategori[] = akses?.acara && akses?.keuangan ? ["acara", "keuangan"] : [kategori];
+  const aktifBagian = Math.max(0, bagian.indexOf(kategori));
+  const pilihBagian = (i: number) => { setKategori(bagian[i]); setStatusFilter("all"); };
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      <TabRata tab={bagian.map((k) => ({ label: NAMA_KATEGORI[k] }))} aktif={aktifBagian} onPilih={pilihBagian} />
+      <View className="px-4 py-2 gap-2">
       <View className="flex-row items-center justify-between">
         <Text className="text-base font-bold text-foreground">Kelola Berita</Text>
         {bisaTulis ? <Pressable onPress={openCreate} className="flex-row items-center gap-1.5 bg-primary px-3 py-2 rounded-xl"><Plus size={15} color={colors.primaryForeground} /><Text className="text-sm font-semibold text-primary-foreground">Tambah</Text></Pressable> : null}
       </View>
-      {akses?.acara && akses?.keuangan ? (
-        <View className="flex-row gap-2" accessibilityRole="tablist">
-          {(["acara", "keuangan"] as const).map((k) => (
-            <Pressable key={k} onPress={() => { setKategori(k); setStatusFilter("all"); }} accessibilityRole="tab" accessibilityState={{ selected: kategori === k }} className={`flex-1 items-center py-2.5 rounded-xl border ${kategori === k ? "bg-primary border-primary" : "bg-card border-border"}`}>
-              <Text className={`text-sm font-semibold ${kategori === k ? "text-primary-foreground" : "text-foreground"}`}>{NAMA_KATEGORI[k]}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : <Text className="text-xs text-muted-foreground">{NAMA_KATEGORI[kategori]}</Text>}
       <View className="flex-row gap-2">
         {(["all", "disetujui", "draft"] as const).map((f) => (
           <Pressable key={f} onPress={() => setStatusFilter(f)} className={`px-3 py-1.5 rounded-full ${statusFilter === f ? "bg-primary" : "bg-secondary"}`}>
@@ -416,19 +414,21 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
           </Pressable>
         ))}
       </View>
-
-      {loading ? (
+      </View>
+      <PanelGeser aktif={aktifBagian} onPilih={pilihBagian} panel={bagian.map((k) => (
+        <Halaman>
+          {loading ? (
         <ActivityIndicator color={colors.primary} />
-      ) : filtered.length === 0 ? (
+      ) : daftarUntuk(k).length === 0 ? (
         <View className="py-12 items-center">
           <Text className="text-muted-foreground text-sm">Belum ada berita untuk filter ini.</Text>
           <Pressable onPress={openCreate}><Text className="mt-3 text-primary text-sm font-medium">+ Buat berita pertama</Text></Pressable>
         </View>
       ) : (
-        filtered.map((item) => {
+        daftarUntuk(k).map((item) => {
           const thumb = item.media.find((m) => m.media_type === "thumbnail");
           return (
-            <View key={item.id} className="bg-card border border-border rounded-2xl p-4 gap-2">
+            <View key={item.id} className="-mx-4 bg-card border-y border-border p-4 gap-2">
               <View className="flex-row items-start justify-between gap-2">
                 <View className="flex-1">
                   <View className="flex-row items-center gap-2 mb-1">
@@ -456,6 +456,9 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
           );
         })
       )}
-    </ScrollView>
+        </Halaman>
+      ))} />
+    </View>
+    </GayaRata.Provider>
   );
 }

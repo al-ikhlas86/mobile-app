@@ -12,6 +12,8 @@ import {
   STATUS_SERAGAM, daftarKategori, daftarUkuran, jumlahBarang, kolomDetail, rentangHarga, saring, siapStok, tambahKeranjang, tanggalPanjang, totalHarga,
   type BarisKeranjang, type ProdukSeragam, type TokoSeragam,
 } from "../../utils/seragam";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 const WARNA_STATUS = {
   menunggu: { box: "bg-amber-100 dark:bg-amber-900/30", txt: "text-amber-700 dark:text-amber-300" },
@@ -204,23 +206,19 @@ export function SeragamScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}>
-        <ChildSwitcher children={data.anak.map((a) => ({ id: a.id, nama: a.nama, kelas_nama: a.kelas }))} activeId={data.aktifId} onChange={() => { setBuka(null); setPeriksa(false); }} />
+      <GayaRata.Provider value>
+      <ChildSwitcher children={data.anak.map((a) => ({ id: a.id, nama: a.nama, kelas_nama: a.kelas }))} activeId={data.aktifId} onChange={() => { setBuka(null); setPeriksa(false); }} />
+      <View className="px-4">
         {error ? <Text className="text-xs text-red-600 dark:text-red-400">{error}</Text> : null}
         {data.demo ? <Text className="text-xs text-muted-foreground">Mode Demo: contoh tampilan, pesanan tidak disimpan.</Text> : null}
-
-        <View className="flex-row rounded-xl bg-muted p-1" style={{ gap: 4 }}>
-          {([["toko", "Daftar Seragam"], ["pesanan", menunggu > 0 ? `Pesanan Saya (${menunggu})` : "Pesanan Saya"]] as const).map(([id, teks]) => (
-            <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)} className={`flex-1 items-center rounded-lg py-2 ${tab === id ? "bg-card" : ""}`}>
-              <Text className={`text-sm font-semibold ${tab === id ? "text-foreground" : "text-muted-foreground"}`}>{teks}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {tab === "toko" && (!data.tersedia || data.produk.length === 0) && (
+      </View>
+      <TabRata tab={[{ label: "Daftar Seragam" }, { label: menunggu > 0 ? `Pesanan Saya (${menunggu})` : "Pesanan Saya" }]} aktif={tab === "toko" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "toko" : "pesanan")} />
+      <PanelGeser aktif={tab === "toko" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "toko" : "pesanan")} panel={[
+        <Halaman>
+        {(!data.tersedia || data.produk.length === 0) && (
           <Card><Text className="text-sm text-muted-foreground">{data.anak.length === 0 ? "Akun ini belum tertaut ke data anak." : "Belum ada seragam yang ditawarkan. Silakan tanyakan ke bagian Keuangan."}</Text></Card>
         )}
-        {tab === "toko" && data.tersedia && data.produk.length > 0 && (
+        {data.tersedia && data.produk.length > 0 && (
           <>
             <View style={{ gap: 8 }}>
               <BarisChip semua="Semua jenis" pilihan={daftarKategori(data.produk)} nilai={kategori} onPilih={setKategori} />
@@ -253,11 +251,12 @@ export function SeragamScreen() {
             </View>
           </>
         )}
-
-        {tab === "pesanan" && data.pesanan.length === 0 && (
+        </Halaman>,
+        <Halaman>
+        {data.pesanan.length === 0 && (
           <Card><Text className="text-sm text-muted-foreground">Belum ada pesanan{anakAktif ? ` untuk ${anakAktif.nama}` : ""}.</Text></Card>
         )}
-        {tab === "pesanan" && data.pesanan.map((p) => (
+        {data.pesanan.map((p) => (
           <Card key={p.kode}>
             <View className="flex-row items-start justify-between" style={{ gap: 12 }}>
               <Text selectable className="text-base font-bold text-foreground" style={{ letterSpacing: 1 }}>{p.kode}</Text>
@@ -278,7 +277,9 @@ export function SeragamScreen() {
             {p.status === "selesai" && <Text className="text-xs text-muted-foreground mt-1">{CATATAN_BAYAR}</Text>}
           </Card>
         ))}
-      </ScrollView>
+        </Halaman>,
+      ]} />
+      </GayaRata.Provider>
 
       {tab === "toko" && baris.length > 0 && (
         <Pressable accessibilityRole="button" onPress={() => setPeriksa(true)} className="mx-4 mb-4 flex-row items-center justify-between rounded-2xl bg-primary px-4 py-3">

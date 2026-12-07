@@ -13,6 +13,7 @@ import { SiswaTugasScreen } from "./SiswaTugasScreen";
 import { SiswaMateriScreen } from "./SiswaMateriScreen";
 import { TEMA_KELAS, type KelasItem, type KunciKelas } from "./kelasTypes";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, KunciGeser, useKunciGeser } from "../ui/PanelGeser";
 
 interface Props {
   mode: "guru" | "ortu";
@@ -204,10 +205,14 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
   const [fokusKomentar, setFokusKomentar] = useState(false);
   const [halaman, setHalaman] = useState(false); // halaman satu tugas/materi terbuka: banner + tab kelas disembunyikan (seperti Classroom)
   const kunci = kunciDari(k);
+  useKunciGeser(); // an open class keeps the Jadwal / Kelas pager where it is
   const tabs: { id: TabKelas; label: string }[] = [
     { id: "aliran", label: "Forum" }, { id: "tugas", label: "Tugas kelas" }, { id: "orang", label: "Orang" },
     ...(mode === "guru" ? [{ id: "nilai" as TabKelas, label: "Nilai" }] : []),
   ];
+  const pindah = (id: TabKelas) => { setTab(id); setBukaAwal(null); setFokusKomentar(false); };
+  const aktif = tabs.findIndex((t) => t.id === tab);
+  const pilih = (i: number) => pindah(tabs[i].id);
   const kepala = (
     <View className="overflow-hidden">
       <LatarTema k={k} />
@@ -217,7 +222,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
         <Text className="text-white/90 text-sm">{k.subjudul}{k.jadwal ? ` · ${k.jadwal}` : ""}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
           {tabs.map((t) => (
-            <Pressable key={t.id} onPress={() => { setTab(t.id); setBukaAwal(null); setFokusKomentar(false); }} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className="px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === t.id ? "#fff" : "transparent" }}>
+            <Pressable key={t.id} onPress={() => pindah(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className="px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === t.id ? "#fff" : "transparent" }}>
               <Text className={`text-sm font-medium ${tab === t.id ? "text-white" : "text-white/75"}`}>{t.label}</Text>
             </Pressable>
           ))}
@@ -235,30 +240,33 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
       ))}
     </View>
   );
-  const isiTab = () => {
-    if (tab === "aliran") return <Aliran k={k} mode={mode} studentCacheId={studentCacheId} onBuka={(t, komentar) => { if (t) { setJenisKerja(t.jenis); setBukaAwal(t.id); setFokusKomentar(Boolean(komentar)); } else setBukaAwal(null); setTab("tugas"); }} />;
-    if (tab === "orang") return <Orang k={k} mode={mode} studentCacheId={studentCacheId} />;
-    if (tab === "nilai") return <Nilai k={k} onBukaTugas={() => { setJenisKerja("tugas"); setTab("tugas"); }} />;
+  const isiTab = (id: TabKelas) => {
+    if (id === "aliran") return <Aliran k={k} mode={mode} studentCacheId={studentCacheId} onBuka={(t, komentar) => { if (t) { setJenisKerja(t.jenis); setBukaAwal(t.id); setFokusKomentar(Boolean(komentar)); } else setBukaAwal(null); setTab("tugas"); }} />;
+    if (id === "orang") return <Orang k={k} mode={mode} studentCacheId={studentCacheId} />;
+    if (id === "nilai") return <Nilai k={k} onBukaTugas={() => { setJenisKerja("tugas"); setTab("tugas"); }} />;
     return null;
   };
-  const tabTugas = tab === "tugas";
   if (mode === "guru") {
     return (
       <View className="flex-1 bg-background">
         {halaman ? null : kepala}
-        {tabTugas ? (
-          <View className="flex-1"><GuruKelasKerja key={`g${bukaAwal}`} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} onHalaman={setHalaman} /></View>
+        <PanelGeser aktif={aktif} onPilih={pilih} panel={tabs.map((t) => (t.id === "tugas" ? (
+          <View className="flex-1">
+            <KunciGeser aktif={halaman} />
+            <GuruKelasKerja key={`g${bukaAwal}`} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} onHalaman={setHalaman} />
+          </View>
         ) : (
-          <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>{isiTab()}</ScrollView>
-        )}
+          <ScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>{isiTab(t.id)}</ScrollView>
+        )))} />
       </View>
     );
   }
   return (
     <View className="bg-background" style={{ marginHorizontal: -16 }}>
       {halaman ? null : kepala}
-      {tabTugas ? (
+      <PanelGeser ikutIsi aktif={aktif} onPilih={pilih} panel={tabs.map((t) => (t.id === "tugas" ? (
         <View>
+          <KunciGeser aktif={halaman} />
           {halaman ? null : pilihJenis}
           <View className={halaman ? "px-4" : "p-4"}>
             {studentCacheId !== undefined ? (jenisKerja === "tugas"
@@ -266,7 +274,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
               : <SiswaMateriScreen key={`m${bukaAwal}`} studentCacheId={studentCacheId} studentNama={studentNama ?? ""} kelasNama={kelasNama ?? null} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} fokusKomentar={fokusKomentar} onHalaman={setHalaman} />) : null}
           </View>
         </View>
-      ) : <View className="p-4">{isiTab()}</View>}
+      ) : <View className="p-4">{isiTab(t.id)}</View>))} />
     </View>
   );
 }

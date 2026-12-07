@@ -12,6 +12,8 @@ import { TabPendaftar } from "./MPendaftar";
 import { TabFormulir } from "./MFormulir";
 import { TabJadwal } from "./MJadwal";
 import { TabPengumuman } from "./MPengumuman";
+import { PanelGeser, TabRata, Halaman } from "../../ui/PanelGeser";
+import { GayaRata } from "../../ui/GayaRata";
 
 // Detail satu gelombang di HP: tab Pendaftar, Formulir, Jadwal, Pengumuman, Pengaturan.
 type Tab = "pendaftar" | "formulir" | "jadwal" | "pengumuman" | "pengaturan";
@@ -179,26 +181,28 @@ export function PsbGelombang({ id, izin, onKembali }: { id: number; izin?: Izin;
   if (!g) return <View className="flex-1 bg-background items-center justify-center"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      <View className="px-4 pt-3 pb-2 gap-2">
       <Pressable onPress={onKembali} accessibilityRole="button" className="flex-row items-center gap-1.5 self-start"><ArrowLeft size={14} color={colors.primary} /><Text className="text-sm font-medium text-primary">Semua gelombang</Text></Pressable>
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1"><Text className="text-lg font-semibold text-foreground">{g.nama}</Text><Text className="text-xs text-muted-foreground">{g.katalog?.nama} · Tahun ajaran {g.tahunAjaran}</Text></View>
         <Lencana jenis={g.status} teks={LABEL_GELOMBANG[g.status]} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} accessibilityRole="tablist">
-        {TABS.map((t) => (
-          <Pressable key={t.id} onPress={() => setTab(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className={`px-3 py-2 rounded-full border ${tab === t.id ? "bg-primary border-primary" : "border-border"}`}>
-            <Text className={`text-sm font-medium ${tab === t.id ? "text-primary-foreground" : "text-foreground"}`}>{t.teks}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Card padding="lg">
-        {tab === "pendaftar" ? <TabPendaftar g={g} onChanged={() => void muat()} /> : null}
-        {tab === "formulir" ? <TabFormulir g={g} onChanged={() => void muat()} /> : null}
-        {tab === "jadwal" ? <TabJadwal g={g} /> : null}
-        {tab === "pengumuman" ? <TabPengumuman g={g} /> : null}
-        {tab === "pengaturan" ? <TabPengaturan g={g} bisaGoPublik={izin?.semua ?? false} onChanged={() => void muat()} onHapus={onKembali} /> : null}
-      </Card>
-    </ScrollView>
+      </View>
+      <TabRata tab={TABS.map((t) => ({ label: t.teks }))} aktif={TABS.findIndex((t) => t.id === tab)} onPilih={(i) => setTab(TABS[i].id)} />
+      <PanelGeser aktif={TABS.findIndex((t) => t.id === tab)} onPilih={(i) => setTab(TABS[i].id)} panel={TABS.map(({ id: bagian }) => (
+        <Halaman>
+          <Card padding="lg">
+            {bagian === "pendaftar" ? <TabPendaftar g={g} onChanged={() => void muat()} /> : null}
+            {bagian === "formulir" ? <TabFormulir g={g} onChanged={() => void muat()} /> : null}
+            {bagian === "jadwal" ? <TabJadwal g={g} /> : null}
+            {bagian === "pengumuman" ? <TabPengumuman g={g} /> : null}
+            {bagian === "pengaturan" ? <TabPengaturan g={g} bisaGoPublik={izin?.semua ?? false} onChanged={() => void muat()} onHapus={onKembali} /> : null}
+          </Card>
+        </Halaman>
+      ))} />
+    </View>
+    </GayaRata.Provider>
   );
 }

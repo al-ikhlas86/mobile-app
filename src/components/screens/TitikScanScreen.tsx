@@ -15,6 +15,8 @@ import { Badge } from "../ui/Badge";
 import { SimplePicker } from "../ui/SimplePicker";
 import { useThemeColors } from "../../context/ThemeContext";
 import { api } from "../../services/api";
+import { PanelGeser, TabRata, useIsiHalaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 interface Titik { id: number; tipe: "KLS" | "CHK"; nama: string; catalog_id: number; catalog_nama: string; kelas_nama: string | null; lat: number | null; lng: number | null; radius_meter: number; versi: number; is_active: 0 | 1 }
 interface Katalog { id: number; kode: string; nama: string }
@@ -27,6 +29,7 @@ const input = "bg-input-background border border-border rounded-xl px-3 py-2.5 t
 export function TitikScanScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const isiHalaman = useIsiHalaman();
   const [tab, setTab] = useState<"titik" | "rekap">("titik");
   const [titik, setTitik] = useState<Titik[]>([]);
   const [katalog, setKatalog] = useState<Katalog[]>([]);
@@ -127,23 +130,16 @@ export function TitikScanScreen() {
 
   return (
     <>
-      <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} bottomOffset={20}>
+      <GayaRata.Provider value>
+      <View className="flex-1 bg-background">
+      <TabRata tab={[{ label: "Titik" }, { label: "Rekap" }]} aktif={tab === "titik" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "titik" : "rekap")} />
+      <View className="px-4 pt-2">{galat ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{galat}</Text></View> : null}</View>
+      <PanelGeser aktif={tab === "titik" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "titik" : "rekap")} panel={[
+        <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
         <Text className="text-xs text-muted-foreground">
           QR kelas (KLS) ditempel di pintu kelas untuk presensi mengajar guru. QR checkpoint (CHK) untuk shift malam atau rombongan dan hanya sah di dalam radiusnya.
           Setiap QR bertanda tangan; &quot;QR baru&quot; mematikan kode lama.
         </Text>
-
-        <View className="flex-row rounded-xl bg-muted self-start" style={{ padding: 4 }}>
-          {(["titik", "rekap"] as const).map((t) => (
-            <Pressable key={t} onPress={() => setTab(t)} className={`px-4 py-1.5 rounded-lg ${tab === t ? "bg-card" : ""}`}>
-              <Text className={`text-sm font-medium ${tab === t ? "text-foreground" : "text-muted-foreground"}`}>{t === "titik" ? "Titik" : "Rekap"}</Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {galat ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{galat}</Text></View> : null}
-
-        {tab === "titik" && (
           <>
             {!form ? (
               <Button variant="outline" onPress={() => setForm(true)}><Plus size={16} color={colors.primary} />{"  "}Tambah Titik</Button>
@@ -205,9 +201,8 @@ export function TitikScanScreen() {
               </Card>
             ))}
           </>
-        )}
-
-        {tab === "rekap" && (
+        </KeyboardAwareScrollView>,
+        <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
           <>
             <View className="flex-row items-center" style={{ gap: 8 }}>
               <TextInput value={tanggal} onChangeText={setTanggal} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" className={`flex-1 ${input}`} placeholderTextColor={colors.mutedForeground} />
@@ -226,8 +221,10 @@ export function TitikScanScreen() {
               </Card>
             )}
           </>
-        )}
-      </KeyboardAwareScrollView>
+        </KeyboardAwareScrollView>,
+      ]} />
+      </View>
+      </GayaRata.Provider>
 
       <Modal visible={qr !== null} transparent animationType="fade" onRequestClose={() => setQr(null)}>
         <Pressable onPress={() => setQr(null)} className="flex-1 items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.6)", padding: 16 }}>

@@ -7,6 +7,8 @@ import { ChildSwitcher, type ChildOption } from "../ChildSwitcher";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { formatRupiah, formatTanggal, formatWaktuPerbarui } from "../../utils/keuanganFormat";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 interface Tagihan {
   id: string; kode: string; jenis: string; periode: string; jumlah: number; terbayar: number; sisa: number;
@@ -92,10 +94,10 @@ export function DetailPembayaran() {
   const tagihanTampil = semua ? [...belumLunas, ...lunas] : belumLunas;
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}>
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
       <ChildSwitcher children={pilihan} activeId={activeId} onChange={setActiveId} />
-
-      <>
+      <View className="px-4 py-2">
           <Card>
             <Text className="text-xs text-muted-foreground">Total belum dibayar · {aktif.anak.nama}</Text>
             <Text className={`text-2xl font-bold mt-1 ${totalSisa > 0 ? "text-red-600 dark:text-red-400" : aktif.tagihan.length === 0 ? "text-foreground" : "text-green-600 dark:text-green-400"}`}>{formatRupiah(totalSisa)}</Text>
@@ -104,16 +106,10 @@ export function DetailPembayaran() {
             )}
             {terbaru && <Text className="text-[11px] text-muted-foreground mt-2">Data dari bagian keuangan sekolah · diperbarui {formatWaktuPerbarui(terbaru)}</Text>}
           </Card>
-
-          <View className="flex-row rounded-xl bg-muted p-1" style={{ gap: 4 }}>
-            {([["tagihan", belumLunas.length > 0 ? `Tagihan (${belumLunas.length})` : "Tagihan"], ["riwayat", "Riwayat Pembayaran"]] as const).map(([id, teks]) => (
-              <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)} className={`flex-1 items-center rounded-lg py-2 ${tab === id ? "bg-card" : ""}`}>
-                <Text className={`text-sm font-semibold ${tab === id ? "text-foreground" : "text-muted-foreground"}`}>{teks}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          {tab === "tagihan" ? (
+      </View>
+      <TabRata tab={[{ label: belumLunas.length > 0 ? `Tagihan (${belumLunas.length})` : "Tagihan" }, { label: "Riwayat Pembayaran" }]} aktif={tab === "tagihan" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "tagihan" : "riwayat")} />
+      <PanelGeser aktif={tab === "tagihan" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "tagihan" : "riwayat")} panel={[
+        <Halaman>
           <View>
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-sm font-semibold text-foreground">{semua ? "Semua Tagihan" : "Tagihan Belum Lunas"}</Text>
@@ -150,9 +146,8 @@ export function DetailPembayaran() {
               </View>
             )}
           </View>
-          ) : null}
-
-          {tab === "riwayat" ? (
+        </Halaman>,
+        <Halaman>
           <View>
             {aktif.pembayaran.length === 0 ? (
               <Card><Text className="text-sm text-muted-foreground">Belum ada pembayaran tercatat.</Text></Card>
@@ -173,8 +168,9 @@ export function DetailPembayaran() {
               </View>
             )}
           </View>
-          ) : null}
-      </>
-    </ScrollView>
+        </Halaman>,
+      ]} />
+    </View>
+    </GayaRata.Provider>
   );
 }

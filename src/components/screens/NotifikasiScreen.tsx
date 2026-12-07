@@ -8,6 +8,7 @@ import { api } from "../../services/api";
 import { getLinkedParentAccount, getActiveSession } from "../../services/authService";
 import { resolveNavScreen, tujuanNotifikasi } from "../../utils/navAlias";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, TabRata } from "../ui/PanelGeser";
 
 export interface NotifItem {
   id: number; type: string; title: string; message: string; is_read: 0 | 1;
@@ -122,22 +123,13 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
     );
   };
 
-  if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
-
-  return (
-    <View className="flex-1 bg-background">
-      <View className="flex-row p-1 bg-muted rounded-xl mx-4 mt-4">
-        <Pressable onPress={() => setTab("pemberitahuan")} className={`flex-1 py-2 rounded-lg items-center ${tab === "pemberitahuan" ? "bg-card" : ""}`}>
-          <Text className={`text-sm font-medium ${tab === "pemberitahuan" ? "text-foreground" : "text-muted-foreground"}`}>Pemberitahuan{unreadPemberitahuan > 0 ? ` (${unreadPemberitahuan})` : ""}</Text>
-        </Pressable>
-        <Pressable onPress={() => setTab("pengumuman")} className={`flex-1 py-2 rounded-lg items-center ${tab === "pengumuman" ? "bg-card" : ""}`}>
-          <Text className={`text-sm font-medium ${tab === "pengumuman" ? "text-foreground" : "text-muted-foreground"}`}>Pengumuman{unreadPengumuman > 0 ? ` (${unreadPengumuman})` : ""}</Text>
-        </Pressable>
-      </View>
-
-      {current.length > 0 && (
-        <View className="flex-row justify-end gap-4 mr-4 mt-3">
-          {current.some((n) => !n.is_read) && (
+  const daftar = (bagian: "pemberitahuan" | "pengumuman") => {
+    const grup = items.filter((n) => (n.type === "pengumuman") === (bagian === "pengumuman"));
+    return (
+      <View className="flex-1">
+      {grup.length > 0 && (
+        <View className="flex-row justify-end gap-4 mr-4 py-2">
+          {grup.some((n) => !n.is_read) && (
             <Pressable onPress={handleMarkAllRead}>
               <Text className="text-sm text-primary font-medium">Tandai semua dibaca</Text>
             </Pressable>
@@ -147,22 +139,22 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
           </Pressable>
         </View>
       )}
-
       <FlatList
-        className="flex-1 px-4 mt-3"
+        className="flex-1"
+        nestedScrollEnabled
         contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
         ItemSeparatorComponent={Sela8}
-        data={current}
+        data={grup}
         keyExtractor={(item) => String(item.id)}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
         ListEmptyComponent={
           <View className="items-center py-16 gap-3">
             <View className="w-16 h-16 rounded-full bg-muted items-center justify-center"><Bell size={24} color={colors.mutedForeground} /></View>
-            <Text className="text-sm text-muted-foreground">{tab === "pemberitahuan" ? "Belum ada pemberitahuan" : "Belum ada pengumuman dari admin"}</Text>
+            <Text className="text-sm text-muted-foreground">{bagian === "pemberitahuan" ? "Belum ada pemberitahuan" : "Belum ada pengumuman dari admin"}</Text>
           </View>
         }
         renderItem={({ item }) => (
-          <Pressable onPress={() => handleOpen(item)} className={`rounded-2xl border border-border bg-card p-4 ${!item.is_read ? "border-l-4 border-l-primary" : ""}`}>
+          <Pressable onPress={() => handleOpen(item)} className={`border-y border-border bg-card p-4 ${!item.is_read ? "border-l-4 border-l-primary" : ""}`}>
             <View className="flex-row items-start gap-3">
               <View className={`w-10 h-10 rounded-xl items-center justify-center ${TYPE_BG[item.type] ?? "bg-muted"}`}>
                 {TYPE_ICON[item.type] ?? <Bell size={20} color={colors.mutedForeground} />}
@@ -188,6 +180,20 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
           </Pressable>
         )}
       />
+      </View>
+    );
+  };
+
+  if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
+
+  return (
+    <View className="flex-1 bg-background">
+      <TabRata
+        tab={[{ label: `Pemberitahuan${unreadPemberitahuan > 0 ? ` (${unreadPemberitahuan})` : ""}` }, { label: `Pengumuman${unreadPengumuman > 0 ? ` (${unreadPengumuman})` : ""}` }]}
+        aktif={tab === "pemberitahuan" ? 0 : 1}
+        onPilih={(i) => setTab(i === 0 ? "pemberitahuan" : "pengumuman")}
+      />
+      <PanelGeser aktif={tab === "pemberitahuan" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "pemberitahuan" : "pengumuman")} panel={[daftar("pemberitahuan"), daftar("pengumuman")]} />
 
       {/* SENGAJA overlay biasa, BUKAN <Modal> - lihat catatan panjang di
           AccountSwitcher.tsx (window Modal Android bikin nav bar HP tidak

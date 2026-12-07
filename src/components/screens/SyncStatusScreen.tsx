@@ -10,6 +10,8 @@ import { useThemeColors } from "../../context/ThemeContext";
 import { KeuanganInstallationsSection, type KeuanganInstallation } from "./KeuanganInstallationsSection";
 import { MasalahDataSection } from "./MasalahDataSection";
 import { KioskPerangkatSection, type KioskDevice, type KioskMeta } from "./KioskPerangkatSection";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 const POLL_MS = 10000;
 interface SourceStatus { lastSuccessAt: string | null; lastAttemptAt: string | null; failStreak: number; lastError: string | null; healthy: boolean; }
@@ -382,43 +384,23 @@ export function SyncStatusScreen() {
   const pendingKeuangan = (keuangan ?? []).filter((i) => !i.is_approved && !i.approved_at && !i.is_blocked).length;
   const pendingAbsensi = (kiosk ?? []).filter((d) => !d.is_approved && !d.is_blocked).length;
 
-  const tabBtn = (key: "datamaster" | "keuangan" | "absensi", label: string, icon: React.ReactNode, badge = 0) => (
-    <Pressable
-      onPress={() => setActiveTab(key)}
-      className={`flex-1 min-w-0 px-1.5 py-2.5 rounded-lg flex-row items-center justify-center gap-1 ${activeTab === key ? "bg-card" : ""}`}
-    >
-      {icon}
-      <Text numberOfLines={1} className={`text-xs font-medium ${activeTab === key ? "text-foreground" : "text-muted-foreground"}`}>{label}</Text>
-      {badge > 0 ? (
-        <View className="bg-amber-500 rounded-full min-w-[18px] h-[18px] px-1 items-center justify-center">
-          <Text className="text-white text-[10px] font-semibold">{badge}</Text>
-        </View>
+  const URUTAN = ["datamaster", "keuangan", "absensi"] as const;
+  const terakhir = (
+    <>
+      {lastCheck ? (
+        <View className="flex-row items-center justify-center gap-1"><RefreshCw size={12} color={colors.mutedForeground} /><Text className="text-xs text-muted-foreground">Terakhir dicek: {lastCheck}</Text></View>
       ) : null}
-    </Pressable>
+    </>
   );
+  const aktif = URUTAN.indexOf(activeTab);
+  const pilih = (i: number) => setActiveTab(URUTAN[i]);
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}>
-      <View className="flex-row gap-2 p-1 bg-muted rounded-xl">
-        {tabBtn("datamaster", "Data Master", <Database size={15} color={activeTab === "datamaster" ? colors.primary : colors.mutedForeground} />)}
-        {tabBtn("keuangan", "Keuangan", <Wallet size={15} color={activeTab === "keuangan" ? colors.primary : colors.mutedForeground} />, pendingKeuangan)}
-        {tabBtn("absensi", "Absensi", <MonitorSmartphone size={15} color={activeTab === "absensi" ? colors.primary : colors.mutedForeground} />, pendingAbsensi)}
-      </View>
-
-      {activeTab === "absensi" ? (
-        kiosk ? (
-          <KioskPerangkatSection devices={kiosk} meta={kioskMeta} onChanged={muatKiosk} />
-        ) : (
-          <Card padding="lg"><View className="items-center py-4"><ActivityIndicator color={colors.primary} /><Text className="text-sm text-muted-foreground mt-2">Memuat...</Text></View></Card>
-        )
-      ) : activeTab === "keuangan" ? (
-        keuangan ? (
-          <KeuanganInstallationsSection installations={keuangan} onChanged={muatKeuangan} />
-        ) : (
-          <Card padding="lg"><View className="items-center py-4"><ActivityIndicator color={colors.primary} /><Text className="text-sm text-muted-foreground mt-2">Memuat...</Text></View></Card>
-        )
-      ) : (
-      <>
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      <TabRata tab={[{ label: "Data Master", Icon: Database }, { label: "Keuangan", Icon: Wallet, angka: pendingKeuangan }, { label: "Absensi", Icon: MonitorSmartphone, angka: pendingAbsensi }]} aktif={aktif} onPilih={pilih} />
+      <PanelGeser aktif={aktif} onPilih={pilih} panel={[
+        <Halaman>
       <Text className="text-xs text-muted-foreground">Kondisi sinkronisasi data terkini. "Sehat" berarti siklus terakhir berhasil. Setelah 3x gagal berturut-turut, alarm WA otomatis terkirim.</Text>
       {error ? (
         <Card padding="lg"><View className="items-center py-4"><AlertTriangle size={40} color="#ef4444" /><Text className="text-sm text-muted-foreground mt-2">{error}</Text></View></Card>
@@ -429,11 +411,26 @@ export function SyncStatusScreen() {
       )}
       {units && <HubUnitsSection units={units} onChanged={muatUnits} />}
       <MasalahDataSection />
-      </>
-      )}
-      {lastCheck ? (
-        <View className="flex-row items-center justify-center gap-1"><RefreshCw size={12} color={colors.mutedForeground} /><Text className="text-xs text-muted-foreground">Terakhir dicek: {lastCheck}</Text></View>
-      ) : null}
-    </ScrollView>
+          {terakhir}
+        </Halaman>,
+        <Halaman>
+          {keuangan ? (
+          <KeuanganInstallationsSection installations={keuangan} onChanged={muatKeuangan} />
+        ) : (
+          <Card padding="lg"><View className="items-center py-4"><ActivityIndicator color={colors.primary} /><Text className="text-sm text-muted-foreground mt-2">Memuat...</Text></View></Card>
+        )}
+          {terakhir}
+        </Halaman>,
+        <Halaman>
+          {kiosk ? (
+          <KioskPerangkatSection devices={kiosk} meta={kioskMeta} onChanged={muatKiosk} />
+        ) : (
+          <Card padding="lg"><View className="items-center py-4"><ActivityIndicator color={colors.primary} /><Text className="text-sm text-muted-foreground mt-2">Memuat...</Text></View></Card>
+        )}
+          {terakhir}
+        </Halaman>,
+      ]} />
+    </View>
+    </GayaRata.Provider>
   );
 }

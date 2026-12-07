@@ -13,6 +13,7 @@ import { KomentarPribadi } from "./KomentarPribadi";
 import type { KunciKelas } from "./kelasTypes";
 import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser } from "../ui/PanelGeser";
 
 interface Baris {
   id: number; jenis: "tugas" | "materi"; judul: string; deskripsi: string | null; tanggal: string; deadline: string | null; deadline_jam: string | null;
@@ -136,7 +137,7 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
         </View>
       ) : null}
 
-      {tab === "petunjuk" || item.jenis === "materi" ? (
+      <PanelGeser ikutIsi aktif={item.jenis === "tugas" && tab === "pekerjaan" ? 1 : 0} onPilih={(n) => setTab(n === 1 ? "pekerjaan" : "petunjuk")} panel={[
         <View>
           <View className="px-4 pt-4 pb-3">
             <Text className="text-[22px] leading-7 text-foreground">{item.judul}</Text>
@@ -167,10 +168,9 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
           ) : null}
           <View className="h-px bg-border" />
           <KomentarKelas tugasId={item.id} />
-        </View>
-      ) : (
-        <PekerjaanSiswa item={item} />
-      )}
+        </View>,
+        ...(item.jenis === "tugas" ? [<PekerjaanSiswa item={item} />] : []),
+      ]} />
     </ScrollView>
   );
 }

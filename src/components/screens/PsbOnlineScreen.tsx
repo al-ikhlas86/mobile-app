@@ -11,6 +11,8 @@ import { FormGelombang } from "./psb/MFormGelombang";
 import {
   Lencana, Isian, Kolom, LABEL_GELOMBANG, LABEL_JENIS, LABEL_STATUS, rupiah, tanggalPendek, type GelombangRingkas, type Izin, type Res, type StatusPendaftar,
 } from "./psb/mShared";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 // PSB Online (staf) di HP: padanan layar web PsbOnlineScreen. Hak akses dijaga server per katalog.
 
@@ -53,9 +55,22 @@ export function PsbOnlineScreen() {
   const bisaBuat = izin.katalog.some((k) => k.kelola);
   const aktif = daftar.filter((g) => g.status !== "ditutup");
   const arsip = daftar.filter((g) => g.status === "ditutup");
-  const tampil = lihatArsip ? arsip : aktif;
+  // The new-wave form stands alone: inside the pager there would be one copy per tab.
+  if (membuat) {
+    return (
+      <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <Card padding="lg"><FormGelombang izin={izin} daftarGelombang={daftar} onBatal={() => setMembuat(false)} onSelesai={(id) => { setMembuat(false); setBuka(id); }} /></Card>
+      </ScrollView>
+    );
+  }
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      <TabRata tab={[{ label: `Aktif (${aktif.length})` }, { label: `Arsip (${arsip.length})` }]} aktif={lihatArsip ? 1 : 0} onPilih={(i) => setLihatArsip(i === 1)} />
+      <PanelGeser aktif={lihatArsip ? 1 : 0} onPilih={(i) => setLihatArsip(i === 1)} panel={[false, true].map((diArsip) => {
+        const tampil = diArsip ? arsip : aktif;
+        return (
+          <Halaman>
       {izin.semua ? (
         <Card padding="lg">
           <Isian label="Nomor admin umum (WhatsApp)" bantuan="Ditampilkan di halaman publik bila katalog belum punya kontak sendiri. GO PUBLIK dan daftar online diatur per gelombang, di tab Pengaturan tiap gelombang.">
@@ -66,17 +81,11 @@ export function PsbOnlineScreen() {
         </Card>
       ) : null}
 
-      {membuat ? (
-        <Card padding="lg"><FormGelombang izin={izin} daftarGelombang={daftar} onBatal={() => setMembuat(false)} onSelesai={(id) => { setMembuat(false); setBuka(id); }} /></Card>
-      ) : (
-        <View className="flex-row flex-wrap items-center gap-2">
-          {bisaBuat ? <Button size="sm" variant="primary" onPress={() => setMembuat(true)}><Plus size={14} color="#fff" /> Gelombang baru</Button> : null}
-          <Pressable onPress={() => setLihatArsip(false)} accessibilityRole="tab" accessibilityState={{ selected: !lihatArsip }} className={`px-3 py-1.5 rounded-full border ${!lihatArsip ? "bg-primary border-primary" : "border-border"}`}><Text className={`text-sm font-medium ${!lihatArsip ? "text-primary-foreground" : "text-foreground"}`}>Aktif ({aktif.length})</Text></Pressable>
-          <Pressable onPress={() => setLihatArsip(true)} accessibilityRole="tab" accessibilityState={{ selected: lihatArsip }} className={`px-3 py-1.5 rounded-full border ${lihatArsip ? "bg-primary border-primary" : "border-border"}`}><Text className={`text-sm font-medium ${lihatArsip ? "text-primary-foreground" : "text-foreground"}`}>Arsip ({arsip.length})</Text></Pressable>
-        </View>
-      )}
+      <View className="flex-row flex-wrap items-center gap-2">
+        {bisaBuat ? <Button size="sm" variant="primary" onPress={() => setMembuat(true)}><Plus size={14} color="#fff" /> Gelombang baru</Button> : null}
+      </View>
 
-      {tampil.length === 0 && !membuat ? <Card padding="lg"><Text className="text-sm text-muted-foreground">{lihatArsip ? "Belum ada gelombang di arsip. Gelombang yang masa pendaftarannya lewat atau ditutup otomatis masuk ke sini." : `Belum ada gelombang pendaftaran aktif${bisaBuat ? ". Buat gelombang baru untuk memulai." : "."}`}</Text></Card> : null}
+      {tampil.length === 0 ? <Card padding="lg"><Text className="text-sm text-muted-foreground">{diArsip ? "Belum ada gelombang di arsip. Gelombang yang masa pendaftarannya lewat atau ditutup otomatis masuk ke sini." : `Belum ada gelombang pendaftaran aktif${bisaBuat ? ". Buat gelombang baru untuk memulai." : "."}`}</Text></Card> : null}
 
       {tampil.map((g) => (
         <Pressable key={g.id} onPress={() => setBuka(g.id)} accessibilityRole="button" accessibilityLabel={`Buka ${g.nama}`}>
@@ -95,6 +104,10 @@ export function PsbOnlineScreen() {
           </Card>
         </Pressable>
       ))}
-    </ScrollView>
+          </Halaman>
+        );
+      })} />
+    </View>
+    </GayaRata.Provider>
   );
 }

@@ -7,6 +7,8 @@ import { Search, GraduationCap, UserCog, Phone, AlertCircle } from "lucide-react
 import { Card } from "../ui/Card";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, TabRata } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 interface StudentRow { id: number; nama: string; nis: string; kelas_nama: string | null; tingkat: string | null; }
 interface EmployeeRow { id: number; nama: string; jabatan: string; no_handphone: string | null; }
@@ -52,8 +54,9 @@ export function CariSiswaGuruScreen() {
   if (error) return <View className="flex-1 items-center justify-center bg-background gap-3 px-8"><AlertCircle size={32} color={colors.mutedForeground} /><Text className="text-sm text-muted-foreground text-center">{error}</Text></View>;
 
   return (
-    <View className="flex-1 bg-background px-4 pt-4">
-      <View className="flex-row items-center bg-input-background border border-border rounded-xl px-3 mb-3">
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      <View className="flex-row items-center bg-input-background border-y border-border px-4 mb-2">
         <Search size={18} color={colors.mutedForeground} />
         <TextInput
           value={query}
@@ -64,19 +67,12 @@ export function CariSiswaGuruScreen() {
         />
       </View>
 
-      <View className="flex-row p-1 bg-muted rounded-xl mb-3">
-        <Pressable onPress={() => setTab("siswa")} className={`flex-1 py-2 rounded-lg items-center ${tab === "siswa" ? "bg-card" : ""}`}>
-          <Text className={`text-sm font-medium ${tab === "siswa" ? "text-foreground" : "text-muted-foreground"}`}>Siswa ({filteredStudents.length})</Text>
-        </Pressable>
-        <Pressable onPress={() => setTab("pegawai")} className={`flex-1 py-2 rounded-lg items-center ${tab === "pegawai" ? "bg-card" : ""}`}>
-          <Text className={`text-sm font-medium ${tab === "pegawai" ? "text-foreground" : "text-muted-foreground"}`}>Guru & Pegawai ({filteredEmployees.length})</Text>
-        </Pressable>
-      </View>
-
-      {tab === "siswa" ? (
+      <TabRata tab={[{ label: `Siswa (${filteredStudents.length})` }, { label: `Guru & Pegawai (${filteredEmployees.length})` }]} aktif={tab === "siswa" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "siswa" : "pegawai")} />
+      <PanelGeser aktif={tab === "siswa" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "siswa" : "pegawai")} panel={[
         <FlatList
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+          nestedScrollEnabled
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom }}
           ItemSeparatorComponent={Sela8}
           data={filteredStudents}
           keyExtractor={(s) => String(s.id)}
@@ -92,11 +88,11 @@ export function CariSiswaGuruScreen() {
               </View>
             </Card>
           )}
-        />
-      ) : (
+        />,
         <FlatList
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+          nestedScrollEnabled
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom }}
           ItemSeparatorComponent={Sela8}
           data={filteredEmployees}
           keyExtractor={(e) => String(e.id)}
@@ -117,8 +113,9 @@ export function CariSiswaGuruScreen() {
               </View>
             </Card>
           )}
-        />
-      )}
+        />,
+      ]} />
     </View>
+    </GayaRata.Provider>
   );
 }

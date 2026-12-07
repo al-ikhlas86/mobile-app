@@ -10,6 +10,8 @@ import { SimplePicker } from "../ui/SimplePicker";
 import { api, ROLE_MAP } from "../../services/api";
 import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, TabRata, useIsiHalaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; }
 interface AdminUser { id: number; username: string; phone: string | null; full_name: string; role: string; is_active: 0 | 1; employee_cache_id: number | null; }
@@ -51,6 +53,7 @@ function initials(name: string) { return name.split(" ").filter(Boolean).slice(0
 export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const isiHalaman = useIsiHalaman();
   const [tab, setTab] = useState<Tab>("Akun Admin");
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -314,18 +317,12 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} bottomOffset={20}>
-      <View className="flex-row gap-2 p-1 bg-muted rounded-xl">
-        {TABS.map((t) => (
-          <Pressable key={t} onPress={() => setTab(t)} className={`flex-1 py-2 rounded-lg items-center ${tab === t ? "bg-card" : ""}`}>
-            <Text className={`text-sm font-medium ${tab === t ? "text-foreground" : "text-muted-foreground"}`}>{t}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
-
-      {tab === "Akun Admin" && (
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      <TabRata tab={TABS.map((t) => ({ label: t }))} aktif={TABS.indexOf(tab)} onPilih={(i) => setTab(TABS[i])} />
+      <View className="px-4">{error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}</View>
+      <PanelGeser aktif={TABS.indexOf(tab)} onPilih={(i) => setTab(TABS[i])} panel={[
+        <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
         <>
           <Text className="text-xs text-muted-foreground">
             Halaman ini khusus akun administratif MANDIRI. Akun Guru/Pegawai/Orang Tua tidak tampil di
@@ -426,9 +423,8 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             </Card>
           ))}
         </>
-      )}
-
-      {tab === "Kelola Katalog" && (
+        </KeyboardAwareScrollView>,
+        <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
         <Card padding="md">
           <View className="flex-row items-center gap-2 mb-1">
             <BookOpen size={16} color={colors.primary} />
@@ -511,9 +507,8 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             </View>
           )}
         </Card>
-      )}
-
-      {tab === "Tambah Role" && (
+        </KeyboardAwareScrollView>,
+        <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
         <Card padding="md">
           <View className="flex-row items-center gap-2 mb-1">
             <Shield size={16} color={colors.primary} />
@@ -623,7 +618,9 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             </Button>
           </View>
         </Card>
-      )}
-    </KeyboardAwareScrollView>
+        </KeyboardAwareScrollView>,
+      ]} />
+    </View>
+    </GayaRata.Provider>
   );
 }

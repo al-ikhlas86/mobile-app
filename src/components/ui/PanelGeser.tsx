@@ -1,0 +1,151 @@
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { View, Text, Pressable, ScrollView, type NativeSyntheticEvent, type NativeScrollEvent, type ScrollViewProps } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useThemeColors } from "../../context/ThemeContext";
+
+const KunciPanel = createContext<((ubah: number) => void) | null>(null);
+
+/** A detail view opened inside a panel stops the surrounding pager from swiping away from it. */
+export function useKunciGeser(aktif = true) {
+  const ubah = useContext(KunciPanel);
+  useEffect(() => {
+    if (!ubah || !aktif) return;
+    ubah(1);
+    return () => ubah(-1);
+  }, [ubah, aktif]);
+}
+
+export function KunciGeser({ aktif }: { aktif: boolean }) {
+  useKunciGeser(aktif);
+  return null;
+}
+
+function Panel({ indeks, ubah, children }: { indeks: number; ubah: (i: number, n: number) => void; children: React.ReactNode }) {
+  const kunci = useCallback((n: number) => ubah(indeks, n), [indeks, ubah]);
+  return <KunciPanel.Provider value={kunci}>{children}</KunciPanel.Provider>;
+}
+
+interface Props {
+  aktif: number;
+  onPilih: (indeks: number) => void;
+  panel: React.ReactNode[];
+  /** For a pager that sits inside a vertical ScrollView: as tall as the visible page. */
+  ikutIsi?: boolean;
+}
+
+// Swipeable tab pages that follow the finger. Only the open page and its neighbours are mounted.
+export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
+  const penggeser = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [lebar, setLebar] = useState(0);
+  const [tinggi, setTinggi] = useState<Record<number, number>>({});
+  const [hitung, setHitung] = useState<Record<number, number>>({});
+  const ubah = useCallback((i: number, n: number) => setHitung((h) => ({ ...h, [i]: (h[i] ?? 0) + n })), []);
+  const posisi = useRef(aktif);
+  const tujuan = useRef<number | null>(null); // set while gliding to a tapped tab
+
+  useEffect(() => {
+    if (!lebar || posisi.current === aktif) return;
+    posisi.current = aktif;
+    tujuan.current = aktif;
+    penggeser.current?.scrollTo({ x: aktif * lebar, animated: true });
+  }, [aktif, lebar]);
+  useEffect(() => {
+    if (lebar) penggeser.current?.scrollTo({ x: posisi.current * lebar, animated: false });
+  }, [lebar]);
+
+  function saatGeser(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (!lebar) return;
+    const x = e.nativeEvent.contentOffset.x;
+    if (tujuan.current !== null) {
+      if (Math.abs(x - tujuan.current * lebar) < 2) tujuan.current = null;
+      return;
+    }
+    const i = Math.round(x / lebar);
+    if (i === posisi.current || i < 0 || i >= panel.length) return;
+    posisi.current = i;
+    onPilih(i);
+  }
+
+  return (
+    <View className={ikutIsi ? "" : "flex-1"} onLayout={(e) => setLebar(e.nativeEvent.layout.width)}>
+      {lebar > 0 ? (
+        <ScrollView
+          ref={penggeser}
+          horizontal
+          pagingEnabled
+          nestedScrollEnabled
+          scrollEnabled={!((hitung[aktif] ?? 0) > 0)}
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentOffset={{ x: aktif * lebar, y: 0 }}
+          scrollEventThrottle={16}
+          onScroll={saatGeser}
+          onScrollBeginDrag={() => { tujuan.current = null; }}
+          style={ikutIsi ? { height: tinggi[aktif], flexGrow: 0 } : { flex: 1 }}
+          contentContainerStyle={ikutIsi ? { alignItems: "flex-start" } : undefined}
+        >
+          {panel.map((isi, i) => (
+            <View key={i} style={{ width: lebar }}>
+              <View
+                style={ikutIsi ? { minHeight: 320 } : { flex: 1 }}
+                onLayout={ikutIsi ? (e) => { const h = e.nativeEvent.layout.height; setTinggi((t) => (t[i] === h ? t : { ...t, [i]: h })); } : undefined}
+              >
+                {Math.abs(i - aktif) <= 1 ? <Panel indeks={i} ubah={ubah}>{isi}</Panel> : null}
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}
+
+export interface TabItem {
+  label: string;
+  Icon?: React.ComponentType<{ size?: number; color?: string }>;
+  angka?: number;
+}
+
+// Tab row in the Berita style: edge to edge, square, the active one filled.
+export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number; onPilih: (indeks: number) => void }) {
+  const colors = useThemeColors();
+  const baris = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const letak = useRef<number[]>([]);
+  useEffect(() => {
+    baris.current?.scrollTo({ x: Math.max(0, (letak.current[aktif] ?? 0) - 40), animated: true });
+  }, [aktif]);
+  return (
+    <ScrollView ref={baris} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">
+      {tab.map(({ label, Icon, angka }, i) => {
+        const nyala = i === aktif;
+        return (
+          <Pressable key={i} onPress={() => onPilih(i)} onLayout={(e) => { letak.current[i] = e.nativeEvent.layout.x; }} accessibilityRole="tab" accessibilityState={{ selected: nyala }} style={{ flexGrow: 1 }}
+            className={`flex-row items-center justify-center gap-1.5 px-3 py-3 border-b ${nyala ? "bg-primary border-primary" : "bg-card border-border"}`}>
+            {Icon ? <Icon size={15} color={nyala ? colors.primaryForeground : colors.mutedForeground} /> : null}
+            <Text className={`text-sm font-semibold ${nyala ? "text-primary-foreground" : "text-foreground"}`}>{label}</Text>
+            {angka ? (
+              <View className="bg-amber-500 rounded-full min-w-[18px] h-[18px] px-1 items-center justify-center">
+                <Text className="text-white text-[10px] font-semibold">{angka}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** Content padding shared by the scrolling pages of a pager. */
+export function useIsiHalaman() {
+  const insets = useSafeAreaInsets();
+  return { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 8 } as const;
+}
+
+export function Halaman({ children, ...props }: ScrollViewProps) {
+  const isi = useIsiHalaman();
+  return (
+    <ScrollView className="flex-1" nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={isi} {...props}>
+      {children}
+    </ScrollView>
+  );
+}

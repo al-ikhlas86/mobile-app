@@ -1,7 +1,6 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, ActivityIndicator } from "react-native";
 import { CalendarDays, GraduationCap, AlertCircle } from "lucide-react-native";
 import { ChildSwitcher } from "../ChildSwitcher";
 import { JadwalPelajaranScreen } from "./JadwalPelajaranScreen";
@@ -9,6 +8,8 @@ import { KelasScreen } from "./KelasScreen";
 import { api } from "../../services/api";
 import { pilihAnak, useAnakTerpilih } from "../../services/anakTerpilihService";
 import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 interface ChildData {
   id: number;
@@ -18,37 +19,9 @@ interface ChildData {
 
 type Tab = "jadwal" | "kelas";
 
-// Tab bar - gaya SAMA dgn TabBar internal JadwalPelajaranScreen.tsx (file
-// itu tidak mengekspor TabBar-nya, jadi disalin di sini), tapi 3 tombol
-// bukan 2.
-function TabBar({ activeTab, onChange, colors }: { activeTab: Tab; onChange: (t: Tab) => void; colors: ReturnType<typeof useThemeColors> }) {
-  return (
-    <View className="px-4 pt-5">
-      <View className="flex-row gap-2 p-1 bg-muted rounded-xl">
-        <Pressable onPress={() => onChange("jadwal")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "jadwal" ? "bg-card" : ""}`}>
-          <CalendarDays size={15} color={activeTab === "jadwal" ? colors.primary : colors.mutedForeground} />
-          <Text className={`text-sm font-medium ${activeTab === "jadwal" ? "text-foreground" : "text-muted-foreground"}`}>Jadwal & Kalender</Text>
-        </Pressable>
-        <Pressable onPress={() => onChange("kelas")} className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === "kelas" ? "bg-card" : ""}`}>
-          <GraduationCap size={15} color={activeTab === "kelas" ? colors.primary : colors.mutedForeground} />
-          <Text className={`text-sm font-medium ${activeTab === "kelas" ? "text-foreground" : "text-muted-foreground"}`}>Kelas</Text>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-// Shell 3 tab Akademik Siswa (2026-09-24) - pemisahan Tugas & Materi yang
-// sebelumnya tercampur di 1 layar (TugasAnakScreen lama, sekarang khusus
-// dipertahankan biar tidak mematahkan APK lama yg belum di-build ulang).
-// Port native dari webview AkademikSiswaScreen.tsx. ChildSwitcher DITARUH
-// SATU KALI di sini (bukan diulang di tiap tab) krn tab Materi & Tugas
-// sama-sama perlu tahu anak aktif; tab Jadwal PUNYA ChildSwitcher sendiri
-// di dalam JadwalPelajaranScreen (dipakai apa adanya, tidak diubah) makanya
-// ChildSwitcher shell ini disembunyikan saat tab itu aktif supaya tidak
-// dobel.
+// Akademik orang tua: pemilih anak sekali di atas (hanya diketuk), lalu menu
+// Jadwal & Kalender / Kelas yang bisa digeser. Port dari versi web.
 export function AkademikSiswaScreen() {
-  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [activeTab, setActiveTab] = useState<Tab>("jadwal");
   const [children, setChildren] = useState<ChildData[]>([]);
@@ -100,26 +73,18 @@ export function AkademikSiswaScreen() {
     );
   }
 
-  // Tab "Jadwal" punya ChildSwitcher & layout scroll sendiri (flex-1) di
-  // dalam JadwalPelajaranScreen - dirender langsung tanpa ScrollView
-  // tambahan di sini supaya tidak nested-scroll.
-  if (activeTab === "jadwal") {
-    return (
-      <View className="flex-1 bg-background">
-        <TabBar activeTab={activeTab} onChange={setActiveTab} colors={colors} />
-        <JadwalPelajaranScreen mode="anak" />
-      </View>
-    );
-  }
-
+  const aktif = activeTab === "kelas" ? 1 : 0;
+  const pilih = (i: number) => setActiveTab(i === 1 ? "kelas" : "jadwal");
   return (
+    <GayaRata.Provider value>
     <View className="flex-1 bg-background">
-      <TabBar activeTab={activeTab} onChange={setActiveTab} colors={colors} />
-      <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
-        <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />
-
-        {activeTab === "kelas" && <KelasScreen mode="ortu" studentCacheId={child.id} studentNama={child.nama} kelasNama={child.kelas_nama} />}
-      </ScrollView>
+      <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />
+      <TabRata tab={[{ label: "Jadwal & Kalender", Icon: CalendarDays }, { label: "Kelas", Icon: GraduationCap }]} aktif={aktif} onPilih={pilih} />
+      <PanelGeser aktif={aktif} onPilih={pilih} panel={[
+        <JadwalPelajaranScreen mode="anak" tanpaPemilihAnak />,
+        <Halaman><KelasScreen mode="ortu" studentCacheId={child.id} studentNama={child.nama} kelasNama={child.kelas_nama} /></Halaman>,
+      ]} />
     </View>
+    </GayaRata.Provider>
   );
 }

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View } from "react-native";
 import { CalendarDays, GraduationCap } from "lucide-react-native";
 import { JadwalPelajaranScreen } from "./JadwalPelajaranScreen";
 import { KelasScreen } from "./KelasScreen";
-import { useThemeColors } from "../../context/ThemeContext";
+import { PanelGeser, TabRata } from "../ui/PanelGeser";
+import { GayaRata } from "../ui/GayaRata";
 
 type AkademikTab = "jadwal" | "kelas";
 
@@ -12,48 +13,18 @@ const TABS: { key: AkademikTab; label: string; Icon: React.ComponentType<{ size?
   { key: "kelas", label: "Kelas", Icon: GraduationCap },
 ];
 
-// Tab bar gaya SAMA dgn TabBar internal JadwalPelajaranScreen.tsx (3 tombol,
-// bukan 2 - itu TabBar internal punya JadwalPelajaranScreen sendiri, KHUSUS
-// "Kalender Kegiatan"/"Jadwal Pelajaran", tetap dipertahankan apa adanya di
-// dalam tab "Jadwal & Kalender" di bawah ini). Port native dari webview
-// AkademikGuruScreen.tsx (poin 3 Fase 2, 2026-09-24).
-function TabBar({ activeTab, onChange, colors }: { activeTab: AkademikTab; onChange: (t: AkademikTab) => void; colors: ReturnType<typeof useThemeColors> }) {
-  return (
-    <View className="flex-row gap-2 p-1 bg-muted rounded-xl">
-      {TABS.map(({ key, label, Icon }) => (
-        <Pressable
-          key={key}
-          onPress={() => onChange(key)}
-          className={`flex-1 py-2.5 rounded-lg flex-row items-center justify-center gap-1.5 ${activeTab === key ? "bg-card" : ""}`}
-        >
-          <Icon size={15} color={activeTab === key ? colors.primary : colors.mutedForeground} />
-          <Text className={`text-sm font-medium ${activeTab === key ? "text-foreground" : "text-muted-foreground"}`}>{label}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
-// Shell menu "Mengajar" guru - pecahan dari BuatTugasScreen.tsx lama (poin 3
-// Fase 2, 2026-09-24): Tugas & Materi dipisah tab masing2, Jadwal Pelajaran
-// dipindah ke sini juga (dipakai APA ADANYA dari file lama, TIDAK diubah).
-// Tiap tab me-render layar penuh sendiri (padding sendiri2) - TabBar shell
-// ini sengaja di luar itu supaya tidak dobel padding dgn TabBar internal
-// JadwalPelajaranScreen mode guru. Port native dari webview
-// AkademikGuruScreen.tsx.
+// Akademik guru: Jadwal & Kalender / Kelas, bisa digeser. Port dari versi web.
 export function AkademikGuruScreen() {
   const [activeTab, setActiveTab] = useState<AkademikTab>("jadwal");
-  const colors = useThemeColors();
 
+  const aktif = activeTab === "kelas" ? 1 : 0;
+  const pilih = (i: number) => setActiveTab(TABS[i].key);
   return (
+    <GayaRata.Provider value>
     <View className="flex-1 bg-background">
-      <View className="px-4 pt-5">
-        <TabBar activeTab={activeTab} onChange={setActiveTab} colors={colors} />
-      </View>
-      <View className="flex-1">
-        {activeTab === "jadwal" && <JadwalPelajaranScreen mode="guru" />}
-        {activeTab === "kelas" && <KelasScreen mode="guru" />}
-      </View>
+      <TabRata tab={TABS} aktif={aktif} onPilih={pilih} />
+      <PanelGeser aktif={aktif} onPilih={pilih} panel={[<JadwalPelajaranScreen mode="guru" />, <KelasScreen mode="guru" />]} />
     </View>
+    </GayaRata.Provider>
   );
 }

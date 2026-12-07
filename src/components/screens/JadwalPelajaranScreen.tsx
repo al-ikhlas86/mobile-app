@@ -155,7 +155,8 @@ export function AcademicMonthCalendar({ hasSchedule, agendaByDate, selected, onS
 // MURNI jadwal pribadi (mengajar utk guru, kelas utk siswa) - TIDAK LAGI
 // menampilkan agenda umum sama sekali (cuma status libur, krn itu langsung
 // menentukan ada KBM atau tidak). Port 1:1 dari webview JadwalPelajaranScreen.tsx.
-export function JadwalPelajaranScreen({ mode }: { mode: "guru" | "anak" }) {
+// tanpaPemilihAnak: the surrounding screen already shows the child picker.
+export function JadwalPelajaranScreen({ mode, tanpaPemilihAnak }: { mode: "guru" | "anak"; tanpaPemilihAnak?: boolean }) {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -244,7 +245,7 @@ export function JadwalPelajaranScreen({ mode }: { mode: "guru" | "anak" }) {
   return (
     <View className="flex-1 bg-background">
       <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
-        {mode === "anak" && <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />}
+        {mode === "anak" && !tanpaPemilihAnak && <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />}
 
         {mode === "anak" && child && children.length <= 1 && (
           <Card padding="sm" className="bg-primary border-0">
