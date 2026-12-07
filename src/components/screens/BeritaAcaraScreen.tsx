@@ -1,6 +1,6 @@
 import { segar } from "../../services/simpananData";
-import React, { useEffect, useState, useCallback, useLayoutEffect, useMemo } from "react";
-import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share, PanResponder } from "react-native";
+import React, { useEffect, useState, useCallback, useLayoutEffect, useRef } from "react";
+import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share, ScrollView, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
 import { Search, FileText, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { Input } from "../ui/Input";
 import { api, resolveAvatarUrl } from "../../services/api";
@@ -93,96 +93,126 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
   }
 
   const hitung = (k: "acara" | "keuangan") => items.filter((item) => (item.kategori ?? "acara") === k).length;
-  const filtered = items.filter((item) => (item.kategori ?? "acara") === kategori && item.title.toLowerCase().includes(search.toLowerCase()));
+  const saring = (k: "acara" | "keuangan") => items.filter((item) => (item.kategori ?? "acara") === k && item.title.toLowerCase().includes(search.toLowerCase()));
 
-  // Geser kiri/kanan = pindah Berita Acara <-> Berita Keuangan. "Capture" saat gerakan jelas mendatar supaya kartu yang tersentuh tidak ikut terbuka.
-  const geser = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > 2 * Math.abs(g.dy),
-    onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 60) setKategori(g.dx < 0 ? "keuangan" : "acara"); },
-  }), []);
+  // Kedua bagian berdampingan dalam satu penggeser bawaan Android (paging), jadi halaman mengikuti jari.
+  const penggeser = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const tujuanGeser = useRef<number | null>(null); // diisi saat tab diketuk, agar sorotan tab tidak bolak-balik selama meluncur
+  const [lebar, setLebar] = useState(0);
+  function pilih(indeks: number) {
+    setKategori(BAGIAN[indeks].id);
+    tujuanGeser.current = indeks;
+    penggeser.current?.scrollTo({ x: indeks * lebar, animated: true });
+  }
+  function saatGeser(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (!lebar) return;
+    const x = e.nativeEvent.contentOffset.x;
+    if (tujuanGeser.current !== null) {
+      if (Math.abs(x - tujuanGeser.current * lebar) < 2) tujuanGeser.current = null;
+      return;
+    }
+    const bagian = BAGIAN[Math.round(x / lebar)];
+    if (bagian) setKategori(bagian.id);
+  }
 
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
-    <View className="flex-1" {...geser.panHandlers}>
-    <FlatList
-      className="flex-1 bg-background"
-      contentContainerStyle={{ paddingBottom: 12, gap: 8, flexGrow: 1 }}
-      data={filtered}
-      keyExtractor={(item) => String(item.id)}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
-      ListHeaderComponent={
-        <View className="gap-2">
-          <View className="flex-row" accessibilityRole="tablist">
-            {BAGIAN.map((b) => (
-              <Pressable key={b.id} onPress={() => setKategori(b.id)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
-                className={`flex-1 items-center py-3 border-b ${kategori === b.id ? "bg-primary border-primary" : "bg-card border-border"}`}>
-                <Text className={`text-sm font-semibold ${kategori === b.id ? "text-primary-foreground" : "text-foreground"}`}>{b.teks}{hitung(b.id) > 0 ? ` (${hitung(b.id)})` : ""}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Input kotak placeholder={kategori === "keuangan" ? "Cari berita keuangan..." : "Cari berita acara..."} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
-        </View>
-      }
-      ListEmptyComponent={
-        <View className="items-center py-16 gap-3">
-          <View className="w-16 h-16 rounded-full bg-muted items-center justify-center"><FileText size={24} color={colors.mutedForeground} /></View>
-          <Text className="text-sm text-muted-foreground">{kategori === "keuangan" ? "Belum ada berita keuangan." : "Belum ada berita acara yang diterbitkan."}</Text>
-        </View>
-      }
-      // Kartu feed gaya Facebook (poin #13) - SEBELUMNYA kartu link sederhana
-      // (judul+tanggal+"Baca Selengkapnya" doang, tanpa caption/Like/
-      // Komentar/Bagikan terlihat di daftar sama sekali).
-      renderItem={({ item }) => {
-        const thumb = item.media.find((m) => m.media_type === "thumbnail");
-        return (
-          <View className="overflow-hidden bg-card border-y border-border">
-            <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="px-4 pt-2.5">
-              <Text numberOfLines={2} className="text-base font-bold text-foreground">{item.title}</Text>
-              <Text numberOfLines={1} className="text-xs text-muted-foreground mt-1">
-                {item.kategori === "keuangan" && item.katalog && item.katalog.length > 0 ? `${item.katalog.map((k) => k.kode).join(", ")} · ` : ""}{item.activity_date ? `${formatDate(item.activity_date)} · ` : ""}Oleh {item.author_name || item.created_by_name}
-              </Text>
+    <View className="flex-1 bg-background" onLayout={(e) => setLebar(e.nativeEvent.layout.width)}>
+      <View className="gap-2 pb-2">
+        <View className="flex-row" accessibilityRole="tablist">
+          {BAGIAN.map((b, i) => (
+            <Pressable key={b.id} onPress={() => pilih(i)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
+              className={`flex-1 items-center py-3 border-b ${kategori === b.id ? "bg-primary border-primary" : "bg-card border-border"}`}>
+              <Text className={`text-sm font-semibold ${kategori === b.id ? "text-primary-foreground" : "text-foreground"}`}>{b.teks}{hitung(b.id) > 0 ? ` (${hitung(b.id)})` : ""}</Text>
             </Pressable>
+          ))}
+        </View>
+        <Input kotak placeholder={kategori === "keuangan" ? "Cari berita keuangan..." : "Cari berita acara..."} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
+      </View>
+      <ScrollView
+        ref={penggeser}
+        className="flex-1"
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={saatGeser}
+        onScrollBeginDrag={() => { tujuanGeser.current = null; }}
+      >
+        {BAGIAN.map(({ id: bagian }) => (
+          <View key={bagian} style={{ width: lebar }}>
+            <FlatList
+              className="flex-1"
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingBottom: 12, gap: 8, flexGrow: 1 }}
+              data={saring(bagian)}
+              keyExtractor={(item) => String(item.id)}
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
+              ListEmptyComponent={
+                <View className="items-center py-16 gap-3">
+                  <View className="w-16 h-16 rounded-full bg-muted items-center justify-center"><FileText size={24} color={colors.mutedForeground} /></View>
+                  <Text className="text-sm text-muted-foreground">{bagian === "keuangan" ? "Belum ada berita keuangan." : "Belum ada berita acara yang diterbitkan."}</Text>
+                </View>
+              }
+              // Kartu feed gaya Facebook (poin #13) - SEBELUMNYA kartu link sederhana
+              // (judul+tanggal+"Baca Selengkapnya" doang, tanpa caption/Like/
+              // Komentar/Bagikan terlihat di daftar sama sekali).
+              renderItem={({ item }) => {
+                const thumb = item.media.find((m) => m.media_type === "thumbnail");
+                return (
+                  <View className="overflow-hidden bg-card border-y border-border">
+                    <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="px-4 pt-2.5">
+                      <Text numberOfLines={2} className="text-base font-bold text-foreground">{item.title}</Text>
+                      <Text numberOfLines={1} className="text-xs text-muted-foreground mt-1">
+                        {item.kategori === "keuangan" && item.katalog && item.katalog.length > 0 ? `${item.katalog.map((k) => k.kode).join(", ")} · ` : ""}{item.activity_date ? `${formatDate(item.activity_date)} · ` : ""}Oleh {item.author_name || item.created_by_name}
+                      </Text>
+                    </Pressable>
 
-            {item.description ? (
-              <View className="px-4 pt-1.5">
-                <CaptionText text={item.description} colors={colors} />
-              </View>
-            ) : null}
+                    {item.description ? (
+                      <View className="px-4 pt-1.5">
+                        <CaptionText text={item.description} colors={colors} />
+                      </View>
+                    ) : null}
 
-            <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="h-56 bg-muted items-center justify-center mt-2">
-              {thumb ? (
-                <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumb.url) ?? undefined }} className="w-full h-full" resizeMode="cover" />
-              ) : (
-                <FileText size={24} color={colors.mutedForeground} />
-              )}
-            </Pressable>
+                    <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="h-56 bg-muted items-center justify-center mt-2">
+                      {thumb ? (
+                        <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumb.url) ?? undefined }} className="w-full h-full" resizeMode="cover" />
+                      ) : (
+                        <FileText size={24} color={colors.mutedForeground} />
+                      )}
+                    </Pressable>
 
-            {(item.likes_count > 0 || item.comments_count > 0) && (
-              <View className="flex-row items-center justify-between px-4 pt-1.5">
-                <Text className="text-xs text-muted-foreground">{item.likes_count > 0 ? `${item.likes_count} suka` : ""}</Text>
-                <Text className="text-xs text-muted-foreground">{item.comments_count > 0 ? `${item.comments_count} komentar` : ""}</Text>
-              </View>
-            )}
+                    {(item.likes_count > 0 || item.comments_count > 0) && (
+                      <View className="flex-row items-center justify-between px-4 pt-1.5">
+                        <Text className="text-xs text-muted-foreground">{item.likes_count > 0 ? `${item.likes_count} suka` : ""}</Text>
+                        <Text className="text-xs text-muted-foreground">{item.comments_count > 0 ? `${item.comments_count} komentar` : ""}</Text>
+                      </View>
+                    )}
 
-            <View className="flex-row items-center border-t border-border mt-1.5 mx-2 py-0.5">
-              <Pressable onPress={() => handleToggleLike(item.id)} disabled={likeBusyId === item.id} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
-                <Heart size={17} color={item.liked_by_me ? "#ef4444" : colors.mutedForeground} fill={item.liked_by_me ? "#ef4444" : "none"} />
-                <Text className={`text-sm font-medium ${item.liked_by_me ? "text-red-500" : "text-muted-foreground"}`}>Suka</Text>
-              </Pressable>
-              <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
-                <MessageCircle size={17} color={colors.mutedForeground} />
-                <Text className="text-sm font-medium text-muted-foreground">Komentar</Text>
-              </Pressable>
-              <Pressable onPress={() => handleShare(item)} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
-                <Share2 size={17} color={colors.mutedForeground} />
-                <Text className="text-sm font-medium text-muted-foreground">Bagikan</Text>
-              </Pressable>
-            </View>
+                    <View className="flex-row items-center border-t border-border mt-1.5 mx-2 py-0.5">
+                      <Pressable onPress={() => handleToggleLike(item.id)} disabled={likeBusyId === item.id} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
+                        <Heart size={17} color={item.liked_by_me ? "#ef4444" : colors.mutedForeground} fill={item.liked_by_me ? "#ef4444" : "none"} />
+                        <Text className={`text-sm font-medium ${item.liked_by_me ? "text-red-500" : "text-muted-foreground"}`}>Suka</Text>
+                      </Pressable>
+                      <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
+                        <MessageCircle size={17} color={colors.mutedForeground} />
+                        <Text className="text-sm font-medium text-muted-foreground">Komentar</Text>
+                      </Pressable>
+                      <Pressable onPress={() => handleShare(item)} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
+                        <Share2 size={17} color={colors.mutedForeground} />
+                        <Text className="text-sm font-medium text-muted-foreground">Bagikan</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                );
+              }}
+            />
           </View>
-        );
-      }}
-    />
+        ))}
+      </ScrollView>
     </View>
   );
 }
