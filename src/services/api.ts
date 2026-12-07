@@ -507,6 +507,9 @@ export const api = {
 
   // Statistik Ringkasan (fitur baru, lihat routes/ringkasan.js Node)
   ringkasanUnits: () => authedFetch("/api/ringkasan/units"),
+  ringkasanAkses: () => authedFetch("/api/ringkasan/akses"),
+  ringkasanKelas: (year: number, month: number) => authedFetch(`/api/ringkasan/kelas?year=${year}&month=${month}`),
+  ringkasanPribadi: (year: number, month: number, studentCacheId?: number) => authedFetch(`/api/ringkasan/pribadi?year=${year}&month=${month}${studentCacheId ? `&studentCacheId=${studentCacheId}` : ""}`),
   ringkasan: (params: { unitId?: number; year: number; month: number }) => {
     const qs = new URLSearchParams();
     if (params.unitId) qs.set("unitId", String(params.unitId));

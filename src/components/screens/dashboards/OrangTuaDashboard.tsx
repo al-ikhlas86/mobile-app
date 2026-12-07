@@ -2,7 +2,7 @@ import { segar, gabung } from "../../../services/simpananData";
 import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { Clock, User, FileText, CheckCircle, AlertCircle, Info, ScanFace, BookOpen, ClipboardList, MessageSquareWarning, CreditCard, Shirt, Award } from "lucide-react-native";
+import { Clock, User, FileText, CheckCircle, AlertCircle, Info, ScanFace, BookOpen, ClipboardList, MessageSquareWarning, CreditCard, Shirt, Award, PieChart } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
 import { QuickMenuGrid, useBerandaPreferensi, type MenuCategory } from "../../QuickMenuGrid";
 import { SemuaMenuView } from "../../SemuaMenuView";
@@ -144,6 +144,7 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
       // Akademik (2026-09-24, Poin 3 Fase 2) - GANTI "Kalender Akademik" +
       // "Tugas & Materi" lama, lihat catatan lengkap di webview
       // OrangTuaDashboard.tsx.
+      { label: "Ringkasan Presensi", icon: <PieChart size={20} color="#b45309" />, colorScheme: "orange", onPress: () => onNavigate("ringkasan") },
       { label: "Akademik", icon: <ClipboardList size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("akademik"), badgeCount: akademikBadge },
       ...(tampilNilai ? [{ label: "Nilai Anak", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-anak"), badgeCount: nilaiBadge }] : []),
       ...(isAlumni ? [] : [

@@ -116,6 +116,10 @@ export function PegawaiDashboard({ onNavigate }: Props) {
     { title: "Presensi & Wajah", items: [
       { label: "Presensi Pegawai", icon: <Clock size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("presensi") },
       { label: "Pengenalan Wajah", icon: <User size={20} color="#7c3aed" />, colorScheme: "purple", onPress: () => onNavigate("pengenalan-wajah") },
+      // Ringkasan milik sendiri. Yang memegang rekap sudah mendapat menu ini di kategori rekap (tab "Saya" ada di dalamnya).
+      ...(isTuLike || isKepalaSekolah || isKetua ? [] : [
+        { label: "Ringkasan Presensi", icon: <PieChart size={20} color="#b45309" />, colorScheme: "orange" as const, onPress: () => onNavigate("ringkasan") },
+      ]),
     ] },
     { title: "Kehadiran & Rekap", items: [
       ...(isTuLike || isKepalaSekolah || isKetua ? [
