@@ -9,11 +9,14 @@ import { useTheme } from "../context/ThemeContext";
 // Bar bawah lima tombol (2026-11-27), port dari BottomNav.tsx webview: dua kiri, SCAN di tengah (lebih besar, menonjol dari lekuk bar), dua kanan.
 // Tombol Scan berada DI DALAM area tinggi bar (ada ruang transparan di atas bar) karena di Android sentuhan di luar batas induk tidak sampai ke anak.
 const TINGGI_BAR = 64;
-const TONJOL = 30;        // bagian tombol Scan yang menonjol di atas bar
-const UKURAN_SCAN = 68;
+// Sama dengan web: lingkaran hijau 68 menonjol 28 di atas bar, plus cincin 5 di LUAR-nya (di RN border digambar ke dalam, jadi ukurannya 68 + 2x5).
+const CINCIN = 5;
+const UKURAN_SCAN = 68 + 2 * CINCIN;
+const TONJOL = 28 + CINCIN;
 const LEKUK_LEBAR = 92;
 const LEKUK_DALAM = 41;
 const SUDUT = 24;
+const BAYANG = 8;
 
 const ITEM: Record<string, { label: string; Icon: React.ComponentType<{ size: number; color: string }> }> = {
   dashboard: { label: "Beranda", Icon: Home },
@@ -30,6 +33,7 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
   const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const [lebar, setLebar] = useState(0);
+  const [ditekan, setDitekan] = useState(false);
   const aktifWarna = isDark ? "#D0AF68" : "#356447";
   const pasifWarna = isDark ? "#A3A3AA" : "#6E776F";
   const bg = isDark ? "#212127" : "#FFFFFF";
@@ -78,11 +82,14 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
   const kanan = [3, 4];
 
   return (
-    <View pointerEvents="box-none" style={{ height: total + TONJOL }} onLayout={(e) => setLebar(e.nativeEvent.layout.width)}>
+    // marginTop negatif: bagian transparan di atas bar menumpang di atas isi layar (seperti web), bukan menyisakan pita kosong.
+    <View pointerEvents="box-none" style={{ height: total + TONJOL, marginTop: -TONJOL }} onLayout={(e) => setLebar(e.nativeEvent.layout.width)}>
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: total }}>
         {lebar > 0 && (
-          <Svg width={lebar} height={total} style={{ position: "absolute", left: 0, top: 0 }}>
-            <Path d={d} fill={bg} stroke={garis} strokeWidth={1} />
+          <Svg width={lebar} height={total + BAYANG} style={{ position: "absolute", left: 0, top: -BAYANG }}>
+            {/* Bayangan lembut mengikuti lekuk (elevation Android hanya bisa kotak): garis tebal tipis-transparan bertumpuk. */}
+            {[12, 8, 4].map((tebal) => <Path key={tebal} d={d} y={BAYANG - 2} fill="none" stroke="#122518" strokeOpacity={0.035} strokeWidth={tebal} />)}
+            <Path d={d} y={BAYANG} fill={bg} stroke={garis} strokeWidth={1} />
           </Svg>
         )}
         <View style={{ flexDirection: "row", height: TINGGI_BAR }}>
@@ -96,11 +103,14 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
         onPress={() => idxScan >= 0 && tekan(state.routes[idxScan], scanFokus)}
         accessibilityRole="button"
         accessibilityLabel="Scan"
-        style={({ pressed }) => ({
+        // style HARUS objek biasa: NativeWind membuang style berbentuk fungsi ({ pressed }) => ..., tombolnya jadi tanpa bentuk di APK.
+        onPressIn={() => setDitekan(true)}
+        onPressOut={() => setDitekan(false)}
+        style={{
           position: "absolute", top: 0, alignSelf: "center", width: UKURAN_SCAN, height: UKURAN_SCAN, borderRadius: UKURAN_SCAN / 2,
-          backgroundColor: aktifWarna, alignItems: "center", justifyContent: "center", borderWidth: 5, borderColor: latar,
-          transform: [{ scale: pressed ? 0.95 : 1 }], shadowColor: aktifWarna, shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 8,
-        })}
+          backgroundColor: aktifWarna, alignItems: "center", justifyContent: "center", borderWidth: CINCIN, borderColor: latar,
+          transform: [{ scale: ditekan ? 0.95 : 1 }], shadowColor: aktifWarna, shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+        }}
       >
         <ScanLine size={32} color={isDark ? "#1A1710" : "#FFFFFF"} strokeWidth={2.2} />
       </Pressable>

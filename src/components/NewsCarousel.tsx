@@ -83,7 +83,7 @@ function NewsSlide({ news, onPress }: { news: NewsItem; onPress: () => void }) {
     <Pressable onPress={onPress} className="rounded-3xl overflow-hidden bg-card border border-border mr-3" style={{ width: 260 }}>
       <View className="h-32 items-center justify-center overflow-hidden" style={{ backgroundColor: thumbnail ? undefined : bgColor + "22" }}>
         {thumbnail ? (
-          <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumbnail.url) ?? undefined }} className="w-full h-full" resizeMode="cover" />
+          <Image key={reloadGen} source={{ uri: resolveAvatarUrl(`${thumbnail.url}?w=800`) ?? undefined }} className="w-full h-full" resizeMode="cover" resizeMethod="resize" />
         ) : (
           <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: bgColor }}>
             <Text className="text-white font-bold text-xl">{initial}</Text>

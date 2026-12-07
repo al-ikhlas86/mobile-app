@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { View, Text, Image, ScrollView, Pressable, RefreshControl } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { CalendarDays, CalendarClock, Bell, Sun, Moon } from "lucide-react-native";
@@ -8,6 +8,9 @@ import { getActiveSession } from "../services/authService";
 import { resolveAvatarUrl } from "../services/api";
 import { getViewingYear, useViewingYearTick } from "../services/viewingYearService";
 import { useUnreadNotificationCount } from "../hooks/useUnreadNotificationCount";
+
+// Posisi gulir Beranda per pengguna. "Semua Menu" menggantikan komponen ini, jadi posisinya disimpan di luar komponen.
+const posisiBeranda = new Map<string, number>();
 
 interface DashboardLayoutProps {
   name: string;
@@ -45,6 +48,10 @@ export function DashboardLayout({ name, roleLabel, date, unitLabel, children, on
   // supaya tidak hilang begitu saja dari pandangan, cuma pindah tempat.
   const { total: unreadCount } = useUnreadNotificationCount();
   const [refreshing, setRefreshing] = useState(false);
+  const kunciPosisi = `${roleLabel ?? ""}|${name}`;
+  const gulir = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const tinggiTampil = useRef(0);
+  const pulihkan = useRef<number | null>(posisiBeranda.get(kunciPosisi) || null);
   async function handleRefresh() {
     if (!onRefresh) return;
     setRefreshing(true);
@@ -54,6 +61,18 @@ export function DashboardLayout({ name, roleLabel, date, unitLabel, children, on
 
   return (
     <ScrollView
+      ref={gulir}
+      scrollEventThrottle={32}
+      onScroll={(e) => { if (pulihkan.current === null) posisiBeranda.set(kunciPosisi, e.nativeEvent.contentOffset.y); }}
+      onLayout={(e) => { tinggiTampil.current = e.nativeEvent.layout.height; }}
+      onScrollBeginDrag={() => { pulihkan.current = null; }}
+      // Isi bisa belum setinggi sebelumnya pada gambar pertama; ulangi sampai posisinya terjangkau (atau pengguna menggulir sendiri).
+      onContentSizeChange={(_, tinggi) => {
+        const y = pulihkan.current;
+        if (y === null) return;
+        gulir.current?.scrollTo({ y, animated: false });
+        if (tinggi >= y + tinggiTampil.current) pulihkan.current = null;
+      }}
       className="flex-1 bg-background"
       contentContainerStyle={{ paddingBottom: 32 }}
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} /> : undefined}
@@ -64,7 +83,7 @@ export function DashboardLayout({ name, roleLabel, date, unitLabel, children, on
 
         <View className="pt-12 px-4 pb-2 flex-row items-center gap-2">
           <View className="h-9 w-9 rounded-full border border-white/40 bg-white/92 p-1 items-center justify-center overflow-hidden">
-            <Image source={require("../../assets/favicon.png")} className="w-full h-full" resizeMode="contain" />
+            <Image source={require("../../assets/favicon.png")} className="w-full h-full" resizeMode="contain" resizeMethod="resize" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-white text-xs font-bold" numberOfLines={1}>Al-Ikhlas 86</Text>

@@ -179,7 +179,7 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
 
                     <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="h-56 bg-muted items-center justify-center mt-2">
                       {thumb ? (
-                        <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumb.url) ?? undefined }} className="w-full h-full" resizeMode="cover" />
+                        <Image key={reloadGen} source={{ uri: resolveAvatarUrl(`${thumb.url}?w=800`) ?? undefined }} className="w-full h-full" resizeMode="cover" resizeMethod="resize" />
                       ) : (
                         <FileText size={24} color={colors.mutedForeground} />
                       )}
