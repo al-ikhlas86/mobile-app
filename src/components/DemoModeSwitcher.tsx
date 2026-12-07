@@ -5,6 +5,7 @@
 // ============================================================
 import React from "react";
 import { View, Text, Pressable, FlatList, ActivityIndicator } from "react-native";
+import { Sela4 } from "./ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X, PlayCircle, LogOut } from "lucide-react-native";
 import type { DemoRoleOption } from "../services/demoService";
@@ -57,7 +58,8 @@ export function DemoModeSwitcher({ visible, roles, activeDemoLabel, loading, err
           <FlatList
             data={roles}
             keyExtractor={(r) => r.role}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 4 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}
+            ItemSeparatorComponent={Sela4}
             renderItem={({ item }) => {
               const active = item.label === activeDemoLabel;
               return (
@@ -72,6 +74,7 @@ export function DemoModeSwitcher({ visible, roles, activeDemoLabel, loading, err
                 </Pressable>
               );
             }}
+            ListFooterComponentStyle={{ marginTop: 4 }}
             ListFooterComponent={loading ? <ActivityIndicator className="mt-2" /> : undefined}
           />
         </Pressable>

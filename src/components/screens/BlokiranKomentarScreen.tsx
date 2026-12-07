@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
+import { Sela10 } from "../ui/Sela";
 import { Ban, UserX } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { api } from "../../services/api";
@@ -36,7 +37,9 @@ export function BlokiranKomentarScreen() {
   return (
     <FlatList
       className="flex-1 bg-background"
-      contentContainerStyle={{ padding: 16, gap: 10 }}
+      contentContainerStyle={{ padding: 16 }}
+      ItemSeparatorComponent={Sela10}
+      ListHeaderComponentStyle={{ marginBottom: 10 }}
       ListHeaderComponent={
         <View className="mb-4 gap-3">
           <Text className="text-xs text-muted-foreground">Akun di bawah ini diblokir dari memberi komentar baru di Berita Acara manapun (blokir global, bukan per-berita). Komentar lama mereka TIDAK ikut terhapus.</Text>

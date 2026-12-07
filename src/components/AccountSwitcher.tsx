@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, Image, Pressable, FlatList } from "react-native";
+import { Sela4 } from "./ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Plus, Check, X, Trash2 } from "lucide-react-native";
 import { resolveAvatarUrl } from "../services/api";
@@ -48,7 +49,8 @@ export function AccountSwitcher({ visible, currentAccountId, savedAccounts, onSw
             // Semua akun tampil, dikelompokkan per orang: Office dulu lalu Orang Tua (lihat daftarAkunGantiAkun).
             data={daftarAkunGantiAkun(savedAccounts)}
             keyExtractor={(a) => a.id}
-            contentContainerStyle={{ padding: 12, gap: 4 }}
+            contentContainerStyle={{ padding: 12 }}
+            ItemSeparatorComponent={Sela4}
             renderItem={({ item }) => {
               const isCurrent = item.id === currentAccountId;
               const avatar = resolveAvatarUrl(item.avatarUrl);
@@ -76,6 +78,7 @@ export function AccountSwitcher({ visible, currentAccountId, savedAccounts, onSw
                 </View>
               );
             }}
+            ListFooterComponentStyle={{ marginTop: 4 }}
             ListFooterComponent={
               <Pressable onPress={onAddAccount} className="flex-row items-center gap-3 px-2 py-3 mt-1">
                 <View className="w-11 h-11 rounded-full bg-muted items-center justify-center"><Plus size={20} color={colors.primary} /></View>

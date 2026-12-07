@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
+import { Sela8 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, BarChart3 } from "lucide-react-native";
 import { Badge } from "../ui/Badge";
@@ -124,51 +125,55 @@ export function PresensiAdminTU({ onNavigate }: Props = {}) {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="px-4 pt-5">
-        <View className="bg-primary rounded-xl p-4">
-          <Text className="text-primary-foreground text-xs">Rekap Kehadiran{subJudul ? ` · ${subJudul}` : ""}</Text>
-          <Text className="text-primary-foreground font-bold text-base mt-0.5">{new Date(date + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
-          <View className="mt-2">
-            <Text className="text-primary-foreground text-xs">Total Tercatat Hadir</Text>
-            <Text className="text-primary-foreground font-bold text-lg">{hadirCount}</Text>
-          </View>
-        </View>
-
-        {akses.scopeBulanan.length > 0 && onNavigate && (
-          <Card padding="sm" onPress={() => onNavigate("rekapitulasi-kehadiran")} className="mt-3">
-            <View className="flex-row items-center gap-3">
-              <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center"><BarChart3 size={16} color={colors.primary} /></View>
-              <View className="flex-1">
-                <Text className="text-sm font-semibold text-foreground">Rekapitulasi Kehadiran Bulanan</Text>
-                <Text className="text-xs text-muted-foreground">Lihat & unduh rekap 1 bulan penuh</Text>
+      <FlatList
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 + insets.bottom }}
+        keyboardShouldPersistTaps="handled"
+        // Bagian atas ikut tergulir: sebagai tampilan tetap ia menyisakan ruang daftar yang sangat sempit.
+        ListHeaderComponent={
+          <View className="pt-5 pb-4">
+            <View className="bg-primary rounded-xl p-4">
+              <Text className="text-primary-foreground text-xs">Rekap Kehadiran{subJudul ? ` · ${subJudul}` : ""}</Text>
+              <Text className="text-primary-foreground font-bold text-base mt-0.5">{new Date(date + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
+              <View className="mt-2">
+                <Text className="text-primary-foreground text-xs">Total Tercatat Hadir</Text>
+                <Text className="text-primary-foreground font-bold text-lg">{hadirCount}</Text>
               </View>
             </View>
-          </Card>
-        )}
 
-        <View className="mt-4 gap-2">
-          <SimpleCalendarPicker value={date} onChange={setDate} />
-          {bolehPilihKelas && tab === "siswa" && classOptions.length > 0 && (
-            <SimplePicker value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} placeholder="Semua Kelas" />
-          )}
-        </View>
+            {akses.scopeBulanan.length > 0 && onNavigate && (
+              <Card padding="sm" onPress={() => onNavigate("rekapitulasi-kehadiran")} className="mt-3">
+                <View className="flex-row items-center gap-3">
+                  <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center"><BarChart3 size={16} color={colors.primary} /></View>
+                  <View className="flex-1">
+                    <Text className="text-sm font-semibold text-foreground">Rekapitulasi Kehadiran Bulanan</Text>
+                    <Text className="text-xs text-muted-foreground">Lihat & unduh rekap 1 bulan penuh</Text>
+                  </View>
+                </View>
+              </Card>
+            )}
 
-        <View className="mt-3"><Input placeholder={`Cari ${LABEL_TAB[tab].toLowerCase()}...`} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} /></View>
+            <View className="mt-4 gap-2">
+              <SimpleCalendarPicker value={date} onChange={setDate} />
+              {bolehPilihKelas && tab === "siswa" && classOptions.length > 0 && (
+                <SimplePicker value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} placeholder="Semua Kelas" />
+              )}
+            </View>
 
-        {akses.tabHarian.length > 1 && (
-          <View className="flex-row gap-2 p-1 bg-muted rounded-xl mt-4">
-            {akses.tabHarian.map((t) => (
-              <Pressable key={t} onPress={() => { setTab(t); setSelectedClass(""); }} className={`flex-1 py-2 rounded-lg items-center ${tab === t ? "bg-card" : ""}`}>
-                <Text className={`text-sm font-medium ${tab === t ? "text-foreground" : "text-muted-foreground"}`}>{LABEL_TAB[t]}</Text>
-              </Pressable>
-            ))}
+            <View className="mt-3"><Input placeholder={`Cari ${LABEL_TAB[tab].toLowerCase()}...`} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} /></View>
+
+            {akses.tabHarian.length > 1 && (
+              <View className="flex-row gap-2 p-1 bg-muted rounded-xl mt-4">
+                {akses.tabHarian.map((t) => (
+                  <Pressable key={t} onPress={() => { setTab(t); setSelectedClass(""); }} className={`flex-1 py-2 rounded-lg items-center ${tab === t ? "bg-card" : ""}`}>
+                    <Text className={`text-sm font-medium ${tab === t ? "text-foreground" : "text-muted-foreground"}`}>{LABEL_TAB[t]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
           </View>
-        )}
-      </View>
-
-      <FlatList
-        className="flex-1 px-4 mt-4"
-        contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 8 }}
+        }
+        ItemSeparatorComponent={Sela8}
         data={loading ? [] : filtered}
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={<Text className="text-sm text-muted-foreground text-center py-6">{loading ? "Memuat..." : "Belum ada presensi tercatat tanggal ini."}</Text>}

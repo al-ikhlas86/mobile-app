@@ -1,6 +1,7 @@
 import { segar, gabung } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, Linking } from "react-native";
+import { Sela12 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image as ImageIcon, CheckCircle, Inbox } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -93,7 +94,8 @@ export function AduanMasukScreen() {
 
       <FlatList
         className="flex-1 px-4"
-        contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}
+        contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+        ItemSeparatorComponent={Sela12}
         data={rows}
         keyExtractor={(item) => `${item.sumber}-${item.id}`}
         ListEmptyComponent={<Text className="text-sm text-muted-foreground text-center py-6">{loading ? "Memuat..." : "Belum ada aduan masuk."}</Text>}

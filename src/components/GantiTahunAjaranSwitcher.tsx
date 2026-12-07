@@ -7,6 +7,7 @@
 // ============================================================
 import React from "react";
 import { View, Text, Pressable, FlatList } from "react-native";
+import { Sela4 } from "./ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X, CalendarClock, Check, RotateCcw } from "lucide-react-native";
 import type { TahunAjaranOption } from "../services/viewingYearService";
@@ -66,7 +67,8 @@ export function GantiTahunAjaranSwitcher({ visible, options, viewingYear, loadin
           <FlatList
             data={options}
             keyExtractor={(o) => String(o.id)}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 4 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}
+            ItemSeparatorComponent={Sela4}
             renderItem={({ item }) => {
               const active = viewingYear ? viewingYear.id === item.id : item.isActive;
               return (

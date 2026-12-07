@@ -8,6 +8,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, FlatList, ActivityIndicator, RefreshControl, TextInput, Pressable } from "react-native";
+import { Sela8 } from "../ui/Sela";
 import { useFocusEffect } from "@react-navigation/native";
 import { CheckCircle2, Circle, CircleDashed, Search } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -170,11 +171,13 @@ export function SiswaTerdaftarScreen() {
   return (
     <FlatList
       className="flex-1 bg-background"
-      contentContainerStyle={{ padding: 16, gap: 8 }}
+      contentContainerStyle={{ padding: 16 }}
+      ItemSeparatorComponent={Sela8}
       data={tampil}
       keyExtractor={(s) => String(s.id)}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
+      ListHeaderComponentStyle={{ marginBottom: 8 }}
       ListHeaderComponent={header}
       ListEmptyComponent={
         <View className="items-center py-12">

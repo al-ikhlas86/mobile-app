@@ -1,6 +1,7 @@
 import { segar, gabung } from "../../services/simpananData";
 import React, { useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, FlatList, Pressable, Linking, ActivityIndicator } from "react-native";
+import { Sela8 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Search, GraduationCap, UserCog, Phone, AlertCircle } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -75,7 +76,8 @@ export function CariSiswaGuruScreen() {
       {tab === "siswa" ? (
         <FlatList
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 8 }}
+          contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+          ItemSeparatorComponent={Sela8}
           data={filteredStudents}
           keyExtractor={(s) => String(s.id)}
           ListEmptyComponent={<Text className="text-sm text-muted-foreground text-center py-8">Tidak ada siswa ditemukan.</Text>}
@@ -94,7 +96,8 @@ export function CariSiswaGuruScreen() {
       ) : (
         <FlatList
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 8 }}
+          contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+          ItemSeparatorComponent={Sela8}
           data={filteredEmployees}
           keyExtractor={(e) => String(e.id)}
           ListEmptyComponent={<Text className="text-sm text-muted-foreground text-center py-8">Tidak ada guru/pegawai ditemukan.</Text>}
