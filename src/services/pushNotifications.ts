@@ -39,11 +39,16 @@ Notifications.setNotificationHandler({
   // Notifikasi ringkasan angka ikon (services/lencanaIkon.ts) senyap: tidak boleh memunculkan banner/bunyi.
   handleNotification: async (n) => {
     const ringkasan = n.request.content.data?.ringkasan === "1";
-    return { shouldShowBanner: !ringkasan, shouldShowList: true, shouldPlaySound: !ringkasan, shouldSetBadge: ringkasan };
+    // Banner tidak dipakai: handler ini hanya berlaku saat aplikasi sedang dibuka, dan di situ tidak boleh ada yang melayang.
+    return { shouldShowBanner: false, shouldShowList: true, shouldPlaySound: !ringkasan, shouldSetBadge: ringkasan };
   },
 });
 
 export type NavigateFn = (screen: string, params?: Record<string, unknown>) => void;
+
+// Kanal untuk push yang datang SAAT APLIKASI DIBUKA: masuk daftar notifikasi HP tanpa melayang di layar.
+// Android 8+ menentukan "melayang" dari importance kanal (HIGH), dan importance kanal lama tidak bisa diubah - maka kanalnya terpisah.
+const KANAL_SAAT_DIBUKA = "saat-dibuka";
 
 async function ensureAndroidChannel() {
   if (Platform.OS !== "android") return;
@@ -51,6 +56,11 @@ async function ensureAndroidChannel() {
     name: "Pemberitahuan Al-Ikhlas 86",
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#356447",
+  });
+  await Notifications.setNotificationChannelAsync(KANAL_SAAT_DIBUKA, {
+    name: "Pemberitahuan saat aplikasi dibuka",
+    importance: Notifications.AndroidImportance.DEFAULT,
     lightColor: "#356447",
   });
 }
@@ -143,7 +153,7 @@ export async function initPushNotifications(navigate: NavigateFn): Promise<() =>
             body: remoteMessage.notification?.body ?? "",
             data: remoteMessage.data,
           },
-          trigger: null,
+          trigger: Platform.OS === "android" ? { channelId: KANAL_SAAT_DIBUKA } : null,
         });
       })
     );
