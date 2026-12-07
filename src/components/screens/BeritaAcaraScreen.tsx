@@ -100,12 +100,12 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
   return (
     <FlatList
       className="flex-1 bg-background"
-      contentContainerStyle={{ padding: 16, gap: 14 }}
+      contentContainerStyle={{ paddingVertical: 12, gap: 8 }}
       data={filtered}
       keyExtractor={(item) => String(item.id)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
       ListHeaderComponent={
-        <View className="mb-1 gap-3">
+        <View className="px-4 mb-1 gap-3">
           <View className="flex-row gap-2" accessibilityRole="tablist">
             {BAGIAN.map((b) => (
               <Pressable key={b.id} onPress={() => setKategori(b.id)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
@@ -129,8 +129,8 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
       renderItem={({ item }) => {
         const thumb = item.media.find((m) => m.media_type === "thumbnail");
         return (
-          <View className="rounded-2xl overflow-hidden bg-card border border-border">
-            <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="p-4 pb-1">
+          <View className="overflow-hidden bg-card border-y border-border">
+            <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="px-4 pt-2.5">
               <Text numberOfLines={2} className="text-base font-bold text-foreground">{item.title}</Text>
               <Text numberOfLines={1} className="text-xs text-muted-foreground mt-1">
                 {item.kategori === "keuangan" && item.katalog && item.katalog.length > 0 ? `${item.katalog.map((k) => k.kode).join(", ")} · ` : ""}{item.activity_date ? `${formatDate(item.activity_date)} · ` : ""}Oleh {item.author_name || item.created_by_name}
@@ -138,12 +138,12 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
             </Pressable>
 
             {item.description ? (
-              <View className="px-4 pt-2">
+              <View className="px-4 pt-1.5">
                 <CaptionText text={item.description} colors={colors} />
               </View>
             ) : null}
 
-            <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="h-52 bg-muted items-center justify-center mt-3">
+            <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="h-56 bg-muted items-center justify-center mt-2">
               {thumb ? (
                 <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumb.url) ?? undefined }} className="w-full h-full" resizeMode="cover" />
               ) : (
@@ -152,13 +152,13 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
             </Pressable>
 
             {(item.likes_count > 0 || item.comments_count > 0) && (
-              <View className="flex-row items-center justify-between px-4 pt-2">
+              <View className="flex-row items-center justify-between px-4 pt-1.5">
                 <Text className="text-xs text-muted-foreground">{item.likes_count > 0 ? `${item.likes_count} suka` : ""}</Text>
                 <Text className="text-xs text-muted-foreground">{item.comments_count > 0 ? `${item.comments_count} komentar` : ""}</Text>
               </View>
             )}
 
-            <View className="flex-row items-center border-t border-border mt-2 mx-2 py-1">
+            <View className="flex-row items-center border-t border-border mt-1.5 mx-2 py-0.5">
               <Pressable onPress={() => handleToggleLike(item.id)} disabled={likeBusyId === item.id} className="flex-1 flex-row items-center justify-center gap-1.5 py-2">
                 <Heart size={17} color={item.liked_by_me ? "#ef4444" : colors.mutedForeground} fill={item.liked_by_me ? "#ef4444" : "none"} />
                 <Text className={`text-sm font-medium ${item.liked_by_me ? "text-red-500" : "text-muted-foreground"}`}>Suka</Text>
