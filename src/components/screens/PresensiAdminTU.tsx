@@ -100,6 +100,8 @@ function DaftarKehadiran({ jenis, aktif, akses, date, setDate, selectedClass, se
       contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 + insets.bottom }}
       keyboardShouldPersistTaps="handled"
       // Bagian atas ikut tergulir: sebagai tampilan tetap ia menyisakan ruang daftar yang sangat sempit.
+      // Daftar pilihan kelas membuka ke bawah: harus tergambar di atas baris nama.
+      ListHeaderComponentStyle={{ zIndex: 10 }}
       ListHeaderComponent={
         <View className="pb-2" style={{ gap: 8 }}>
           <View className="-mx-4 bg-primary p-4">
@@ -124,10 +126,17 @@ function DaftarKehadiran({ jenis, aktif, akses, date, setDate, selectedClass, se
           ) : null}
 
           <SimpleCalendarPicker value={date} onChange={setDate} />
-          {bolehPilihKelas && jenis === "siswa" && classOptions.length > 0 ? (
-            <SimplePicker value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} placeholder="Semua Kelas" />
-          ) : null}
-          <Input placeholder={`Cari ${LABEL_TAB[jenis].toLowerCase()}...`} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
+          {/* Kelas di samping pencarian: tinggi bagian atas sama di semua tab, jadi halaman yang digeser tetap sejajar. */}
+          <View className="flex-row items-center" style={{ gap: 8 }}>
+            <View className="flex-1">
+              <Input placeholder={`Cari ${LABEL_TAB[jenis].toLowerCase()}...`} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
+            </View>
+            {bolehPilihKelas && jenis === "siswa" && classOptions.length > 0 ? (
+              <View style={{ width: 144 }}>
+                <SimplePicker value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} placeholder="Semua Kelas" />
+              </View>
+            ) : null}
+          </View>
         </View>
       }
       ItemSeparatorComponent={Sela8}
