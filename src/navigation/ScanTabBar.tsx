@@ -93,9 +93,9 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
           </Svg>
         )}
         <View style={{ flexDirection: "row", height: TINGGI_BAR }}>
-          <View style={{ flex: 1, flexDirection: "row" }}>{kiri.map(tombol)}</View>
+          <View style={{ flex: 1, flexDirection: "row", paddingLeft: 16 }}>{kiri.map(tombol)}</View>
           <View style={{ width: LEKUK_LEBAR }} />
-          <View style={{ flex: 1, flexDirection: "row" }}>{kanan.map(tombol)}</View>
+          <View style={{ flex: 1, flexDirection: "row", paddingRight: 16 }}>{kanan.map(tombol)}</View>
         </View>
         <Text pointerEvents="none" style={{ position: "absolute", bottom: insets.bottom + 7, alignSelf: "center", fontSize: 10, color: scanFokus ? aktifWarna : pasifWarna, fontWeight: scanFokus ? "700" : "500" }}>Scan</Text>
       </View>
