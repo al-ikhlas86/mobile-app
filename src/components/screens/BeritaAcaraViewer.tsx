@@ -99,6 +99,7 @@ function CommentRow({ comment, canModerate, isMine, onReply, onLike, onDelete, o
   );
 }
 
+// The whole page (article and comments) sits on the card colour, easier to read than the page colour.
 // sebagaiOrtu: dibuka dari notifikasi sisi anak (akun Orang Tua tertaut) - seluruh permintaan & identitas komentar memakai akun itu.
 export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: { newsId?: string; onNavigate: (screen: string, params?: Record<string, unknown>) => void; sebagaiOrtu?: boolean }) {
   const insets = useSafeAreaInsets();
@@ -184,10 +185,10 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
     setTimeout(() => setModerationMessage(""), 4000);
   }
 
-  if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
+  if (loading) return <View className="flex-1 items-center justify-center bg-card"><ActivityIndicator color={colors.primary} /></View>;
   if (!post) {
     return (
-      <View className="flex-1 items-center justify-center bg-background gap-3 px-8">
+      <View className="flex-1 items-center justify-center bg-card gap-3 px-8">
         <Text className="text-muted-foreground text-center">{error || "Berita tidak ditemukan."}</Text>
         <Pressable onPress={() => onNavigate("berita-acara")}><Text className="text-primary text-sm font-medium">← Kembali</Text></Pressable>
       </View>
@@ -199,7 +200,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
 
   return (
     <>
-    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-card" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} bottomOffset={20}>
       {thumbnail ? (
         <Pressable onPress={() => setLightbox(resolveAvatarUrl(thumbnail.url))}>
           <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumbnail.url) ?? undefined }} className="w-full h-52" resizeMode="cover" />
@@ -281,7 +282,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
                 value={newComment}
                 onChangeText={setNewComment}
                 placeholder={replyingTo ? `Balas ${replyingTo.full_name}...` : "Tulis komentar..."}
-                className="flex-1 bg-input-background border border-border rounded-xl px-4 py-2.5 text-sm text-foreground"
+                className="flex-1 bg-muted border border-border rounded-xl px-4 py-2.5 text-sm text-foreground"
               />
               <Pressable onPress={handleAddComment} disabled={commentSaving || !newComment.trim()} className="w-10 h-10 rounded-xl bg-primary items-center justify-center">
                 <Send size={16} color={colors.primaryForeground} />
