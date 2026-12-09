@@ -1,8 +1,9 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
+import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { AlertCircle, ChevronDown, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
+import { TabRata } from "../ui/PanelGeser";
 import { Badge } from "../ui/Badge";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -91,20 +92,15 @@ export function SiswaNilaiScreen({ studentCacheId, studentNama }: { studentCache
 
   const periodeAktif = hasil.periode;
   return (
-    <View className="gap-3">
+    <View className="gap-1">
       {hasil.periodeTersedia.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
-          {hasil.periodeTersedia.map((p) => {
-            const aktif = p.tahunSourceId === periodeAktif.tahunSourceId && p.semester === periodeAktif.semester;
-            return (
-              <Pressable key={`${p.tahunSourceId}-${p.semester}`} onPress={() => setPilih(p)}
-                className={`px-3.5 py-2 rounded-xl border ${aktif ? "bg-primary border-primary" : "bg-card border-border"}`}>
-                <Text className={`text-sm font-medium ${aktif ? "text-primary-foreground" : "text-foreground"}`}>{p.tahunNama}</Text>
-                <Text className={`text-[10px] ${aktif ? "text-primary-foreground/80" : "text-muted-foreground"}`}>Semester {LABEL_SEMESTER[p.semester]}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <View className="-mx-4">
+          <TabRata
+            tab={hasil.periodeTersedia.map((p) => ({ label: p.tahunNama, sub: `Semester ${LABEL_SEMESTER[p.semester]}` }))}
+            aktif={hasil.periodeTersedia.findIndex((p) => p.tahunSourceId === periodeAktif.tahunSourceId && p.semester === periodeAktif.semester)}
+            onPilih={(i) => setPilih(hasil.periodeTersedia[i])}
+          />
+        </View>
       )}
       {hasil.periodeTersedia.length === 1 && (
         <Text className="text-xs text-muted-foreground">Tahun ajaran {periodeAktif.tahunNama} · Semester {LABEL_SEMESTER[periodeAktif.semester]}</Text>

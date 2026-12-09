@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, ScrollView, type NativeSyntheticEvent, type NativeScrollEvent, type ScrollViewProps } from "react-native";
+import { View, Text, Pressable, ScrollView, type NativeSyntheticEvent, type NativeScrollEvent, type ScrollViewProps, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../context/ThemeContext";
 
@@ -102,6 +102,7 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
 
 export interface TabItem {
   label: string;
+  sub?: string;
   Icon?: React.ComponentType<{ size?: number; color?: string }>;
   angka?: number;
 }
@@ -109,6 +110,7 @@ export interface TabItem {
 // Tab row in the Berita style: edge to edge, square, the active one filled.
 export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number; onPilih: (indeks: number) => void }) {
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const baris = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const letak = useRef<number[]>([]);
   useEffect(() => {
@@ -116,13 +118,16 @@ export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number
   }, [aktif]);
   return (
     <ScrollView ref={baris} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">
-      {tab.map(({ label, Icon, angka }, i) => {
+      {tab.map(({ label, sub, Icon, angka }, i) => {
         const nyala = i === aktif;
         return (
-          <Pressable key={i} onPress={() => onPilih(i)} onLayout={(e) => { letak.current[i] = e.nativeEvent.layout.x; }} accessibilityRole="tab" accessibilityState={{ selected: nyala }} style={{ flexGrow: 1 }}
+          <Pressable key={i} onPress={() => onPilih(i)} onLayout={(e) => { letak.current[i] = e.nativeEvent.layout.x; }} accessibilityRole="tab" accessibilityState={{ selected: nyala }} style={{ flexGrow: 1, minWidth: width / tab.length }}
             className={`flex-row items-center justify-center gap-1.5 px-3 py-3 border-b ${nyala ? "bg-primary border-primary" : "bg-card border-border"}`}>
             {Icon ? <Icon size={15} color={nyala ? colors.primaryForeground : colors.mutedForeground} /> : null}
-            <Text className={`text-sm font-semibold ${nyala ? "text-primary-foreground" : "text-foreground"}`}>{label}</Text>
+            <View className="items-center">
+              <Text className={`text-sm font-semibold ${nyala ? "text-primary-foreground" : "text-foreground"}`}>{label}</Text>
+              {sub ? <Text className={`text-[10px] ${nyala ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{sub}</Text> : null}
+            </View>
             {angka ? (
               <View className="bg-amber-500 rounded-full min-w-[18px] h-[18px] px-1 items-center justify-center">
                 <Text className="text-white text-[10px] font-semibold">{angka}</Text>

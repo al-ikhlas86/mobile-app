@@ -8,6 +8,7 @@ import { SiswaNilaiScreen } from "./SiswaNilaiScreen";
 import { api } from "../../services/api";
 import { pilihAnak, useAnakTerpilih } from "../../services/anakTerpilihService";
 import { useThemeColors } from "../../context/ThemeContext";
+import { GayaRata } from "../ui/GayaRata";
 
 interface ChildData { id: number; nama: string; kelas_nama: string | null }
 
@@ -53,11 +54,13 @@ export function NilaiAnakScreen() {
     );
   }
   return (
+    <GayaRata.Provider value>
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
-        <ChildSwitcher children={children} activeId={activeChildId} onChange={setActiveChildId} />
+      <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 4 }}>
+        <View className="-mx-4"><ChildSwitcher children={children} activeId={activeChildId} onChange={setActiveChildId} /></View>
         <SiswaNilaiScreen studentCacheId={child.id} studentNama={child.nama} />
       </ScrollView>
     </View>
+    </GayaRata.Provider>
   );
 }

@@ -13,6 +13,7 @@ import { api } from "../../services/api";
 import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { konfirmasi } from "../../utils/konfirmasi";
+import { GayaRata } from "../ui/GayaRata";
 import {
   type KomponenNilai, LABEL_GRADE, LABEL_SEMESTER, parseNilaiInput, hitungNilaiAkhir, predikatDari, formatNilai,
   formatWaktuDb, defaultJadwalTerbit, warnaPredikat,
@@ -138,9 +139,10 @@ export function NilaiGuruScreen() {
 
   const adaPilihan = Boolean(kelasAktif && mapel);
   return (
+    <GayaRata.Provider value>
     <KeyboardAwareScrollView
-      className="flex-1 bg-background px-4 pt-5"
-      contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}
+      className="flex-1 bg-background px-4 pt-1"
+      contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 4 }}
       bottomOffset={20}
       keyboardShouldPersistTaps="handled"
     >
@@ -148,9 +150,9 @@ export function NilaiGuruScreen() {
           saudara berikutnya di atas dropdown bila zIndex-nya sama). */}
       <View style={{ zIndex: 30 }}>
         <Card padding="md" className="gap-3">
-          <View className="flex-row gap-2 p-1 bg-muted rounded-xl">
+          <View className="flex-row gap-2 p-1 bg-muted rounded-md">
             {(["ganjil", "genap"] as Semester[]).map((s) => (
-              <Pressable key={s} onPress={() => setSemester(s)} className={`flex-1 py-2 rounded-lg items-center ${semester === s ? "bg-card" : ""}`}>
+              <Pressable key={s} onPress={() => setSemester(s)} className={`flex-1 py-2 rounded-md items-center ${semester === s ? "bg-card" : ""}`}>
                 <Text className={`text-sm font-medium ${semester === s ? "text-foreground" : "text-muted-foreground"}`}>Semester {LABEL_SEMESTER[s]}</Text>
               </Pressable>
             ))}
@@ -172,6 +174,7 @@ export function NilaiGuruScreen() {
         ? <LembarSikap key={`s-${kelasAktif.kelasId}-${semester}`} kelasId={kelasAktif.kelasId} semester={semester} />
         : <LembarNilai key={`n-${kelasAktif.kelasId}-${mapel}-${semester}`} kelasId={kelasAktif.kelasId} mapelSourceId={Number(mapel)} semester={semester} />)}
     </KeyboardAwareScrollView>
+    </GayaRata.Provider>
   );
 }
 
@@ -353,7 +356,7 @@ const BarisNilai = React.memo(function BarisNilai({ r, siswaId, komponen, teksBa
               onSubmitEditing={() => onSubmit(r, c)}
               onFocus={() => onFokus(r, c)}
               style={{ width: 52, height: 40, paddingVertical: 0, paddingHorizontal: 2 }}
-              className={`text-center text-sm text-foreground bg-input-background rounded-lg border ${salah ? "border-red-500" : "border-border"} ${bisaIsi ? "" : "opacity-60"}`}
+              className={`text-center text-sm text-foreground bg-input-background rounded-md border ${salah ? "border-red-500" : "border-border"} ${bisaIsi ? "" : "opacity-60"}`}
             />
           </View>
         );
@@ -526,7 +529,7 @@ function LembarNilai({ kelasId, mapelSourceId, semester }: { kelasId: number; ma
   const pesanGalat = Object.values(galat)[0];
 
   return (
-    <View className="gap-4">
+    <View className="gap-1">
       {/* zIndex: kalender jadwal di PanelStatus tidak boleh tertutup kartu tabel di bawahnya */}
       <View style={{ zIndex: 20 }}>
         <PanelStatus
@@ -793,7 +796,7 @@ function LembarSikap({ kelasId, semester }: { kelasId: number; semester: Semeste
   const lengkap = siswa.filter((s) => grade[s.id]).length;
 
   return (
-    <View className="gap-4">
+    <View className="gap-1">
       <View style={{ zIndex: 20 }}>
         <PanelStatus
           status={status} akses={akses} belumLengkap={siswa.length - lengkap}
@@ -834,7 +837,7 @@ function LembarSikap({ kelasId, semester }: { kelasId: number; semester: Semeste
                   return (
                     <Pressable key={p.nilai} disabled={!akses.isi} onPress={() => pilih(s.id, p.nilai)}
                       style={{ width: "48.8%" }}
-                      className={`rounded-lg border px-2 py-2.5 items-center ${aktif ? WARNA_GRADE[p.nilai] : "bg-card border-border"} ${akses.isi ? "" : "opacity-60"}`}>
+                      className={`rounded-md border px-2 py-2.5 items-center ${aktif ? WARNA_GRADE[p.nilai] : "bg-card border-border"} ${akses.isi ? "" : "opacity-60"}`}>
                       <Text className={`text-xs font-medium ${aktif ? "text-white" : "text-foreground"}`}>{LABEL_GRADE[p.nilai] ?? p.label}</Text>
                     </Pressable>
                   );

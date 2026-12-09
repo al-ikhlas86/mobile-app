@@ -10,6 +10,7 @@ import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { GayaRata } from "../ui/GayaRata";
 
 interface PendingRow {
   id: number;
@@ -65,8 +66,9 @@ export function PersetujuanIzinScreen() {
   }
 
   return (
+    <GayaRata.Provider value>
     <View className="flex-1 bg-background">
-      <View className="px-4 pt-5 pb-2">
+      <View className="px-4 py-3 bg-card border-b border-border">
         <View className="flex-row items-center gap-2">
           <ClipboardCheck size={18} color={colors.primary} />
           <Text className="text-sm font-semibold text-foreground">Persetujuan Izin/Sakit Siswa</Text>
@@ -76,7 +78,7 @@ export function PersetujuanIzinScreen() {
 
       <FlatList
         className="flex-1 px-4"
-        contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: 32 + insets.bottom }}
         ItemSeparatorComponent={Sela12}
         data={rows}
         keyExtractor={(item) => String(item.id)}
@@ -120,5 +122,6 @@ export function PersetujuanIzinScreen() {
         )}
       />
     </View>
+    </GayaRata.Provider>
   );
 }

@@ -6,6 +6,8 @@ import { Card } from "../ui/Card";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { formatRupiah, formatTanggal, formatPeriodeBulan, formatWaktuPerbarui, tahunAjaranDariPeriode, tahunAjaranBerjalan } from "../../utils/keuanganFormat";
+import { GayaRata } from "../ui/GayaRata";
+import { TabRata } from "../ui/PanelGeser";
 
 interface Baris { nama: string; bagian: string; jumlah: number; qty: number | null }
 interface Slip {
@@ -75,24 +77,16 @@ export function SlipGajiScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }}>
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
       {daftarTahun.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
-          {daftarTahun.map(([ta, jumlah]) => {
-            const aktif = ta === tahunAjaran;
-            return (
-              <Pressable
-                key={ta}
-                onPress={() => { setTahunAjaran(ta); setTerbuka(slips.find((x) => tahunAjaranDariPeriode(x.periode) === ta)?.id ?? null); }}
-                className={`px-3.5 py-2 rounded-xl border ${aktif ? "bg-primary border-primary" : "bg-card border-border"}`}
-              >
-                <Text className={`text-sm font-medium ${aktif ? "text-primary-foreground" : "text-foreground"}`}>{ta}</Text>
-                <Text className={`text-[10px] ${aktif ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{jumlah} slip</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <TabRata
+          tab={daftarTahun.map(([ta, jumlah]) => ({ label: ta, sub: `${jumlah} slip` }))}
+          aktif={daftarTahun.findIndex(([ta]) => ta === tahunAjaran)}
+          onPilih={(i) => { const ta = daftarTahun[i][0]; setTahunAjaran(ta); setTerbuka(slips.find((x) => tahunAjaranDariPeriode(x.periode) === ta)?.id ?? null); }}
+        />
       )}
+    <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 48, gap: 4 }}>
       {slipTampil.map((s) => {
         const buka = terbuka === s.id;
         return (
@@ -112,7 +106,7 @@ export function SlipGajiScreen() {
                 {s.nomor_slip ? <Text className="text-[11px] text-muted-foreground">No. slip {s.nomor_slip}{s.hari_masuk != null ? ` · ${s.hari_masuk} hari masuk` : ""}</Text> : null}
                 <Bagian judul="Pendapatan" baris={s.pendapatan} total={s.total_pendapatan} />
                 {s.potongan.length > 0 && <Bagian judul="Potongan" baris={s.potongan} total={s.total_potongan} negatif />}
-                <View className="flex-row justify-between items-center rounded-xl bg-primary/10 px-3 py-2.5">
+                <View className="flex-row justify-between items-center rounded-md bg-primary/10 px-3 py-2.5">
                   <Text className="text-sm font-semibold text-foreground">Gaji bersih</Text>
                   <Text className="text-sm font-bold text-foreground">{formatRupiah(s.gaji_bersih)}</Text>
                 </View>
@@ -123,6 +117,8 @@ export function SlipGajiScreen() {
         );
       })}
     </ScrollView>
+    </View>
+    </GayaRata.Provider>
   );
 }
 

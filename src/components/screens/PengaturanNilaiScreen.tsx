@@ -12,6 +12,7 @@ import { api } from "../../services/api";
 import { useTheme, useThemeColors } from "../../context/ThemeContext";
 import { konfirmasi } from "../../utils/konfirmasi";
 import type { KomponenNilai } from "../../utils/nilaiRaport";
+import { GayaRata } from "../ui/GayaRata";
 
 // Pengaturan Nilai (2026-10-02) - port native dari webview PengaturanNilaiScreen.tsx.
 // Admin TU/Admin IT mengatur komponen nilai, bobot, dan KKM per mata pelajaran (atau bawaan
@@ -105,7 +106,7 @@ export function PengaturanNilaiScreen() {
   }
   if (error && !data) {
     return (
-      <View className="flex-1 bg-background px-4 pt-5">
+      <View className="flex-1 bg-background px-4 pt-1">
         <Card padding="md"><View className="flex-row items-start gap-2.5"><AlertCircle size={16} color="#dc2626" /><Text className="text-sm text-foreground flex-1">{error}</Text></View></Card>
       </View>
     );
@@ -115,9 +116,10 @@ export function PengaturanNilaiScreen() {
   const ringkasKomponen = (k: Konf) => k.komponen.map((x) => `${x.nama} ${x.bobot}%`).join(" · ");
 
   return (
+    <GayaRata.Provider value>
     <KeyboardAwareScrollView
-      className="flex-1 bg-background px-4 pt-5"
-      contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}
+      className="flex-1 bg-background px-4 pt-1"
+      contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 4 }}
       bottomOffset={20}
       keyboardShouldPersistTaps="handled"
     >
@@ -139,7 +141,7 @@ export function PengaturanNilaiScreen() {
       )}
 
       {data.units.length > 1 && (
-        <View style={{ zIndex: 30 }}>
+        <View style={{ zIndex: 30 }} className="-mx-4 px-4 py-2 bg-card border-y border-border">
           <Text className="text-xs text-muted-foreground mb-1">Unit</Text>
           <SimplePicker value={String(data.unitId)} options={data.units.map((u) => ({ value: String(u.unitId), label: u.label }))} onChange={(v) => { setSunting(null); muat(Number(v)); }} />
         </View>
@@ -220,5 +222,6 @@ export function PengaturanNilaiScreen() {
         </>
       )}
     </KeyboardAwareScrollView>
+    </GayaRata.Provider>
   );
 }
