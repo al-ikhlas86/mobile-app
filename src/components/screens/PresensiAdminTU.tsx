@@ -1,14 +1,11 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, ActivityIndicator } from "react-native";
-import { Sela8 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Search, BarChart3 } from "lucide-react-native";
+import { BarChart3 } from "lucide-react-native";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
-import { Input } from "../ui/Input";
-import { SimplePicker } from "../ui/SimplePicker";
-import { SimpleCalendarPicker } from "../ui/SimpleCalendarPicker";
+import { BilahPresensi } from "../BilahPresensi";
 import { api } from "../../services/api";
 import { getTodayLocal } from "../../utils/formatters";
 import type { RoleName } from "../../services/authService";
@@ -100,8 +97,6 @@ function DaftarKehadiran({ jenis, aktif, akses, date, setDate, selectedClass, se
       contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 + insets.bottom }}
       keyboardShouldPersistTaps="handled"
       // Bagian atas ikut tergulir: sebagai tampilan tetap ia menyisakan ruang daftar yang sangat sempit.
-      // Daftar pilihan kelas membuka ke bawah: harus tergambar di atas baris nama.
-      ListHeaderComponentStyle={{ zIndex: 10 }}
       ListHeaderComponent={
         <View className="pb-2" style={{ gap: 8 }}>
           <View className="-mx-4 bg-primary p-4">
@@ -125,26 +120,22 @@ function DaftarKehadiran({ jenis, aktif, akses, date, setDate, selectedClass, se
             </Card>
           ) : null}
 
-          <SimpleCalendarPicker value={date} onChange={setDate} />
-          {/* Kelas di samping pencarian: tinggi bagian atas sama di semua tab, jadi halaman yang digeser tetap sejajar. */}
-          <View className="flex-row items-center" style={{ gap: 8 }}>
-            <View className="flex-1">
-              <Input placeholder={`Cari ${LABEL_TAB[jenis].toLowerCase()}...`} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
-            </View>
-            {bolehPilihKelas && jenis === "siswa" && classOptions.length > 0 ? (
-              <View style={{ width: 144 }}>
-                <SimplePicker value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} placeholder="Semua Kelas" />
-              </View>
-            ) : null}
-          </View>
+          <BilahPresensi
+            tanggal={date}
+            onTanggal={setDate}
+            cari={search}
+            onCari={setSearch}
+            petunjukCari={`Cari ${LABEL_TAB[jenis].toLowerCase()}...`}
+            kelas={bolehPilihKelas && jenis === "siswa" && classOptions.length > 0 ? { nilai: selectedClass, pilihan: classPickerOptions, onPilih: setSelectedClass } : undefined}
+          />
         </View>
       }
-      ItemSeparatorComponent={Sela8}
       data={loading ? [] : filtered}
       keyExtractor={(item) => String(item.id)}
       ListEmptyComponent={<Text className="text-sm text-muted-foreground text-center py-6">{loading ? "Memuat..." : "Belum ada presensi tercatat tanggal ini."}</Text>}
-      renderItem={({ item }) => (
-        <Card padding="sm">
+      // Rows touch each other; only the first one draws its top line.
+      renderItem={({ item, index }) => (
+        <Card padding="sm" className={index > 0 ? "border-t-0" : ""}>
           <View className="flex-row items-center gap-3">
             <Avatar nama={item.entity_name} url={item.avatar_url} ukuran={40} />
             <View className="flex-1">

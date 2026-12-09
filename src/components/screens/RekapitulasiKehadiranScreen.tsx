@@ -1,8 +1,8 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, ScrollView, Pressable, Linking } from "react-native";
+import { View, Text, Pressable, Linking } from "react-native";
 import { Printer, ChevronLeft, ChevronRight } from "lucide-react-native";
-import { Card } from "../ui/Card";
+import { MatriksKehadiran, type MatrixRow } from "../MatriksKehadiran";
 import { Button } from "../ui/Button";
 import { SimplePicker } from "../ui/SimplePicker";
 import { api, API_URL } from "../../services/api";
@@ -10,19 +10,7 @@ import type { RoleName } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 
 interface ClassOption { tingkat: string; kelas: string; label: string; }
-interface MatrixRow { id: number; nama: string; harian: Record<string, string>; totals: { H: number; T: number; I: number; S: number; A: number }; }
-
 const MONTH_NAMES = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-const STATUS_BG: Record<string, string> = {
-  H: "#ecfdf5", T: "#fffbeb", I: "#eff6ff", S: "#eff6ff", A: "#fef2f2", L: "#f4f4f5", M: "#fffbeb",
-};
-const STATUS_TEXT: Record<string, string> = {
-  H: "#047857", T: "#b45309", I: "#1d4ed8", S: "#1d4ed8", A: "#b91c1c", L: "#71717a", M: "#b45309",
-};
-const CELL_W = 28;
-const NAME_W = 130;
-const NO_W = 28;
-
 // Hak lihat ditentukan SERVER (GET /api/attendance/akses, backend services/attendanceAkses.js) - port 1:1 dari webview
 // (2026-10-02), bukan lagi tebakan dari nama role/capability di klien. Sebelumnya wali kelas terjebak scope "pegawai" ->
 // selalu error, dan guru yang kebetulan punya kapasitas lain salah mendapat daftar seluruh pegawai.
@@ -116,30 +104,34 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="px-4 pt-5 pb-3 gap-3">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1 bg-muted rounded-xl p-1">
-            <Pressable onPress={() => changeMonth(-1)} className="p-1.5 rounded-lg"><ChevronLeft size={16} color={colors.primary} /></Pressable>
-            <Text className="text-sm font-medium text-foreground px-2" style={{ minWidth: 110, textAlign: "center" }}>{MONTH_NAMES[bulan - 1]} {tahun}</Text>
-            <Pressable onPress={() => changeMonth(1)} className="p-1.5 rounded-lg"><ChevronRight size={16} color={colors.primary} /></Pressable>
+      <View style={{ zIndex: 20 }}>
+        <View className="flex-row items-center justify-between bg-card border-b border-border px-3 py-1.5">
+          <View className="flex-row items-center gap-1">
+            <Pressable onPress={() => changeMonth(-1)} accessibilityLabel="Bulan sebelumnya" className="p-2"><ChevronLeft size={16} color={colors.primary} /></Pressable>
+            <Text className="text-sm font-medium text-foreground" style={{ minWidth: 110, textAlign: "center" }}>{MONTH_NAMES[bulan - 1]} {tahun}</Text>
+            <Pressable onPress={() => changeMonth(1)} accessibilityLabel="Bulan berikutnya" className="p-2"><ChevronRight size={16} color={colors.primary} /></Pressable>
           </View>
           <Button size="sm" variant="outline" onPress={handleDownloadPdf} disabled={downloading || rows.length === 0} loading={downloading}>
             <Printer size={14} color={colors.primary} />{"  "}Cetak/PDF
           </Button>
         </View>
 
-        {akses && akses.scopeBulanan.length > 0 && (
-          <View className="gap-2">
+        {akses && akses.scopeBulanan.length > 0 && (akses.scopeBulanan.length > 1 || (scope === "kelas" && bolehPilihKelas && classPickerOptions.length > 0)) && (
+          <View className="flex-row bg-card border-b border-border" style={{ zIndex: 20 }}>
             {akses.scopeBulanan.length > 1 && (
-              <SimplePicker value={scope} options={scopeOptions} onChange={(v) => { setScope(v as "kelas" | "pegawai"); setSelectedClass(""); }} />
+              <View className="flex-1">
+                <SimplePicker polos="kiri" value={scope} options={scopeOptions} onChange={(v) => { setScope(v as "kelas" | "pegawai"); setSelectedClass(""); }} />
+              </View>
             )}
             {scope === "kelas" && bolehPilihKelas && classPickerOptions.length > 0 && (
-              <SimplePicker value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} />
+              <View className="border-l border-border" style={{ flex: 1.3 }}>
+                <SimplePicker polos="kanan" value={selectedClass} options={classPickerOptions} onChange={setSelectedClass} />
+              </View>
             )}
           </View>
         )}
 
-        {!!judul && <Text className="text-sm font-semibold text-foreground">{judul}</Text>}
+        {!!judul && <Text className="text-sm font-semibold text-foreground px-4 py-2">{judul}</Text>}
       </View>
 
       {aksesError ? (
@@ -153,45 +145,9 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
       ) : rows.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-6">Tidak ada data.</Text>
       ) : (
-        <ScrollView horizontal className="px-4" contentContainerStyle={{ paddingBottom: 8 }}>
-          <View>
-            <Card padding="none" className="overflow-hidden">
-              {/* Header */}
-              <View className="flex-row bg-muted border-b border-border">
-                <View style={{ width: NO_W }} className="items-center py-2"><Text className="text-[10px] font-semibold text-foreground">No</Text></View>
-                <View style={{ width: NAME_W }} className="px-2 py-2 justify-center"><Text className="text-xs font-semibold text-foreground">Nama</Text></View>
-                {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
-                  <View key={d} style={{ width: CELL_W }} className="items-center py-2"><Text className="text-[10px] text-muted-foreground">{d}</Text></View>
-                ))}
-                {["H", "T", "I", "S", "A"].map((c) => (
-                  <View key={c} style={{ width: CELL_W }} className="items-center py-2"><Text className="text-[10px] font-semibold text-foreground">{c}</Text></View>
-                ))}
-              </View>
-              {/* Rows */}
-              <ScrollView style={{ maxHeight: 480 }}>
-                {rows.map((row, i) => (
-                  <View key={row.id} className="flex-row border-b border-border/50">
-                    <View style={{ width: NO_W }} className="items-center justify-center py-1.5"><Text className="text-xs text-muted-foreground">{i + 1}</Text></View>
-                    <View style={{ width: NAME_W }} className="px-2 py-1.5 justify-center"><Text className="text-xs text-foreground" numberOfLines={1}>{row.nama}</Text></View>
-                    {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => {
-                      const code = row.harian[String(d)] ?? "-";
-                      return (
-                        <View key={d} style={{ width: CELL_W, backgroundColor: STATUS_BG[code] }} className="items-center justify-center py-1.5">
-                          <Text style={{ color: STATUS_TEXT[code] ?? "#6E776F", fontSize: 10, fontWeight: code === "A" ? "700" : "400" }}>{code}</Text>
-                        </View>
-                      );
-                    })}
-                    <View style={{ width: CELL_W }} className="items-center justify-center py-1.5"><Text className="text-xs font-medium text-foreground">{row.totals.H}</Text></View>
-                    <View style={{ width: CELL_W }} className="items-center justify-center py-1.5"><Text className="text-xs text-foreground">{row.totals.T}</Text></View>
-                    <View style={{ width: CELL_W }} className="items-center justify-center py-1.5"><Text className="text-xs text-foreground">{row.totals.I}</Text></View>
-                    <View style={{ width: CELL_W }} className="items-center justify-center py-1.5"><Text className="text-xs text-foreground">{row.totals.S}</Text></View>
-                    <View style={{ width: CELL_W }} className="items-center justify-center py-1.5"><Text className="text-xs font-medium" style={{ color: colors.destructive }}>{row.totals.A}</Text></View>
-                  </View>
-                ))}
-              </ScrollView>
-            </Card>
-          </View>
-        </ScrollView>
+        <View className="flex-1 px-4">
+          <MatriksKehadiran rows={rows} daysInMonth={daysInMonth} />
+        </View>
       )}
 
       <View className="px-4 py-2 flex-row flex-wrap gap-x-3">
