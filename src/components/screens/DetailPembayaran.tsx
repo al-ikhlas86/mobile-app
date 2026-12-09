@@ -97,7 +97,7 @@ export function DetailPembayaran() {
     <GayaRata.Provider value>
     <View className="flex-1 bg-background">
       <ChildSwitcher children={pilihan} activeId={activeId} onChange={setActiveId} />
-      <View className="px-4 py-2">
+      <View className="px-4 py-1">
           <Card>
             <Text className="text-xs text-muted-foreground">Total belum dibayar · {aktif.anak.nama}</Text>
             <Text className={`text-2xl font-bold mt-1 ${totalSisa > 0 ? "text-red-600 dark:text-red-400" : aktif.tagihan.length === 0 ? "text-foreground" : "text-green-600 dark:text-green-400"}`}>{formatRupiah(totalSisa)}</Text>
@@ -122,7 +122,7 @@ export function DetailPembayaran() {
             {tagihanTampil.length === 0 ? (
               <Card><Text className="text-sm text-muted-foreground">{aktif.tagihan.length === 0 ? "Belum ada tagihan." : "Tidak ada tagihan yang belum dibayar. 🎉"}</Text></Card>
             ) : (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: 4 }}>
                 {tagihanTampil.map((t) => (
                   <Card key={t.id}>
                     <View className="flex-row items-start justify-between gap-3">
@@ -152,7 +152,7 @@ export function DetailPembayaran() {
             {aktif.pembayaran.length === 0 ? (
               <Card><Text className="text-sm text-muted-foreground">Belum ada pembayaran tercatat.</Text></Card>
             ) : (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: 4 }}>
                 {aktif.pembayaran.slice(0, 30).map((p) => (
                   <Card key={p.id}>
                     <View className="flex-row items-start justify-between gap-3">

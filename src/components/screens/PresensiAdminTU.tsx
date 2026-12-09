@@ -98,7 +98,7 @@ function DaftarKehadiran({ jenis, aktif, akses, date, setDate, selectedClass, se
       keyboardShouldPersistTaps="handled"
       // Bagian atas ikut tergulir: sebagai tampilan tetap ia menyisakan ruang daftar yang sangat sempit.
       ListHeaderComponent={
-        <View className="pb-2" style={{ gap: 8 }}>
+        <View className="pb-1" style={{ gap: 4 }}>
           <View className="-mx-4 bg-primary p-4">
             <Text className="text-primary-foreground text-xs">Rekap Kehadiran{subJudul ? ` · ${subJudul}` : ""}</Text>
             <Text className="text-primary-foreground font-bold text-base mt-0.5">{new Date(date + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>

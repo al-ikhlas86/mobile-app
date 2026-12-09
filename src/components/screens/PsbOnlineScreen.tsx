@@ -58,7 +58,7 @@ export function PsbOnlineScreen() {
   // The new-wave form stands alone: inside the pager there would be one copy per tab.
   if (membuat) {
     return (
-      <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="flex-1 bg-background px-4 pt-1" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 4 }} keyboardShouldPersistTaps="handled">
         <Card padding="lg"><FormGelombang izin={izin} daftarGelombang={daftar} onBatal={() => setMembuat(false)} onSelesai={(id) => { setMembuat(false); setBuka(id); }} /></Card>
       </ScrollView>
     );

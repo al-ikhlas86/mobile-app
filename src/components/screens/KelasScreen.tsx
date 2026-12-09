@@ -115,7 +115,7 @@ function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru
     );
   }
   return (
-    <View className="gap-2">
+    <View className="gap-1">
       {urut.map((t) => {
         const n = jumlah[String(t.id)] ?? 0;
         return (
@@ -182,7 +182,7 @@ function Nilai({ k, onBukaTugas }: { k: KelasItem; onBukaTugas: () => void }) {
   if (items === null) return <Text className="text-sm text-muted-foreground">Memuat...</Text>;
   if (tugas.length === 0) return <Text className="text-sm text-muted-foreground">Belum ada tugas untuk dinilai.</Text>;
   return (
-    <View className="gap-2">
+    <View className="gap-1">
       {tugas.map((t) => {
         const selesai = t.jumlah_selesai ?? 0;
         const persen = k.jumlahSiswa > 0 ? Math.min(100, Math.round((selesai / k.jumlahSiswa) * 100)) : 0;
@@ -256,7 +256,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
             <GuruKelasKerja key={`g${bukaAwal}`} kunci={kunci} bukaAwalId={bukaAwal ?? undefined} onHalaman={setHalaman} />
           </View>
         ) : (
-          <ScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>{isiTab(t.id)}</ScrollView>
+          <ScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 40 }}>{isiTab(t.id)}</ScrollView>
         )))} />
       </View>
     );
@@ -315,13 +315,13 @@ export function KelasScreen({ mode, studentCacheId, studentNama, kelasNama }: Pr
           </Text>
         </View>
       ) : (
-        <View className="gap-3">
+        <View className="gap-1">
           {daftar.map((k) => <KartuKelas key={`${k.kelasId}:${k.mataPelajaranSourceId ?? 0}`} k={k} mode={mode} onBuka={() => setTerpilih(k)} />)}
         </View>
       )}
     </View>
   );
   return mode === "guru"
-    ? <ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>{isi}</ScrollView>
+    ? <ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 40 }}>{isi}</ScrollView>
     : isi;
 }

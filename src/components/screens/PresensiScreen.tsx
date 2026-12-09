@@ -303,13 +303,13 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
           )}
 
           <View>
-            <Text className="text-sm font-semibold text-foreground mb-3">Riwayat Presensi</Text>
+            <Text className="text-sm font-semibold text-foreground mb-1">Riwayat Presensi</Text>
             {loading ? (
               <Text className="text-sm text-muted-foreground text-center py-4">Memuat...</Text>
             ) : records.length === 0 ? (
               <Text className="text-sm text-muted-foreground text-center py-4">Belum ada riwayat presensi.</Text>
             ) : (
-              <View className="gap-2">
+              <View className="gap-1">
                 {records.map((r, idx) => (
                   <Card key={idx} padding="sm">
                     <View className="flex-row items-center gap-3">

@@ -72,7 +72,7 @@ export function CariSiswaGuruScreen() {
         <FlatList
           className="flex-1"
           nestedScrollEnabled
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32 + insets.bottom }}
           ItemSeparatorComponent={Sela8}
           data={filteredStudents}
           keyExtractor={(s) => String(s.id)}
@@ -92,7 +92,7 @@ export function CariSiswaGuruScreen() {
         <FlatList
           className="flex-1"
           nestedScrollEnabled
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32 + insets.bottom }}
           ItemSeparatorComponent={Sela8}
           data={filteredEmployees}
           keyExtractor={(e) => String(e.id)}

@@ -66,7 +66,7 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 8 }}>
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 40, gap: 4 }}>
       {!alumni ? (
         <Pressable onPress={() => setMenuBuat(true)} accessibilityRole="button" className="flex-row items-center gap-2 self-start rounded-full bg-primary px-4 py-2.5">
           <Plus size={18} color={colors.primaryForeground} /><Text className="text-sm font-medium text-primary-foreground">Buat</Text>

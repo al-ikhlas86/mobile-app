@@ -1,7 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useCallback, useLayoutEffect, useRef } from "react";
 import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share, ScrollView, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
-import { Sela8 } from "../ui/Sela";
+import { Sela4 } from "../ui/Sela";
 import { Search, FileText, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { Input } from "../ui/Input";
 import { api, resolveAvatarUrl } from "../../services/api";
@@ -120,7 +120,7 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
 
   return (
     <View className="flex-1 bg-background" onLayout={(e) => setLebar(e.nativeEvent.layout.width)}>
-      <View className="gap-2 pb-2">
+      <View className="gap-1 pb-1">
         <View className="flex-row" accessibilityRole="tablist">
           {BAGIAN.map((b, i) => (
             <Pressable key={b.id} onPress={() => pilih(i)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
@@ -149,7 +149,7 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
               nestedScrollEnabled
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ paddingBottom: 12, flexGrow: 1 }}
-              ItemSeparatorComponent={Sela8}
+              ItemSeparatorComponent={Sela4}
               data={saring(bagian)}
               keyExtractor={(item) => String(item.id)}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}

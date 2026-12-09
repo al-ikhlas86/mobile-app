@@ -138,7 +138,7 @@ export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number
 /** Content padding shared by the scrolling pages of a pager. */
 export function useIsiHalaman() {
   const insets = useSafeAreaInsets();
-  return { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 8 } as const;
+  return { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32 + insets.bottom, gap: 4 } as const;
 }
 
 export function Halaman({ children, ...props }: ScrollViewProps) {

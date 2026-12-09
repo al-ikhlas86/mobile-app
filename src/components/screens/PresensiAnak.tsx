@@ -170,7 +170,7 @@ export function PresensiAnak() {
     <GayaRata.Provider value>
     <View className="flex-1 bg-background">
       <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />
-      <View className="px-4 py-2">
+      <View className="px-4 py-1">
         <Card padding="md" className="bg-primary border-0">
           <View className="flex-row items-center gap-4">
             <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center"><Text className="text-primary-foreground font-bold text-lg">{initials(child.nama)}</Text></View>
@@ -229,9 +229,9 @@ export function PresensiAnak() {
           )}
 
           <View>
-            <Text className="text-sm font-semibold text-foreground mb-3">Riwayat Presensi Anak</Text>
+            <Text className="text-sm font-semibold text-foreground mb-1">Riwayat Presensi Anak</Text>
             {childRecords.length === 0 && <Text className="text-sm text-muted-foreground text-center py-4">Belum ada riwayat presensi.</Text>}
-            <View className="gap-2">
+            <View className="gap-1">
               {childRecords.map((r, idx) => (
                 <Card key={idx} padding="sm">
                   <View className="flex-row items-center gap-3">
