@@ -333,6 +333,15 @@ export function getLinkedParentAccount(): SavedAccount | null {
   return cachedAccounts.find((a) => a.role === "Orang Tua" && a.username === sesi.username) ?? null;
 }
 
+/** Kebalikan getLinkedParentAccount: akun staf (Office) bernomor HP sama bagi sesi Orang Tua. null bila tidak ada / Mode Demo. */
+export function getLinkedStaffAccount(): SavedAccount | null {
+  if (getActiveDemoAccount()) return null;
+  const sesi = getRealActiveSession();
+  if (!sesi || sesi.role !== "Orang Tua") return null;
+  assertLoaded();
+  return cachedAccounts.find((a) => a.role !== "Orang Tua" && a.username === sesi.username) ?? null;
+}
+
 // Nama event (DeviceEventEmitter) tombol "Tampilan Orang Tua" di beranda guru/pegawai -> RootNavigator pindah akun.
 // detail = id akun tujuan. Padanan window.dispatchEvent "alikhlas:ganti-akun" di webview.
 export const GANTI_AKUN_EVENT = "alikhlas:ganti-akun";

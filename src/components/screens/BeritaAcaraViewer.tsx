@@ -8,12 +8,13 @@
 // ============================================================
 import { segar } from "../../services/simpananData";
 import React, { useState, useEffect, useLayoutEffect } from "react";
-import { View, Text, Image, Pressable, ScrollView, TextInput, ActivityIndicator, Linking } from "react-native";
+import { View, Text, Image, Pressable, ScrollView, TextInput, ActivityIndicator, Linking, Alert } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { Calendar, User, ImageIcon, Tag, Link2, X, Heart, MessageCircle, Send, Ban } from "lucide-react-native";
+import { Calendar, User, ImageIcon, Tag, Link2, X, Heart, MessageCircle, Send, Ban, Reply, Copy, Flag, EyeOff, Trash2, Pencil, ChevronDown, Check } from "lucide-react-native";
 import { api, resolveAvatarUrl } from "../../services/api";
-import { getActiveSession, getLinkedParentAccount } from "../../services/authService";
+import { getActiveSession, getLinkedParentAccount, getLinkedStaffAccount, getSavedAccounts, jenisAkun, type SavedAccount } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useImageReloadGeneration } from "../../services/networkService";
 
@@ -26,7 +27,7 @@ interface BeritaDetail {
 }
 interface CommentItem {
   id: number; comment: string; parent_comment_id: number | null; created_at: string; user_id: number; full_name: string; avatar_url: string | null;
-  likes_count: number; liked_by_me: boolean; is_edited: boolean;
+  likes_count: number; liked_by_me: boolean; is_edited: boolean; report_count?: number;
 }
 
 // admin_media_sd/tk DIGABUNG jadi generik (2026-09-14, Sistem Katalog) -
@@ -38,33 +39,33 @@ const CAN_MODERATE_CAPS = ["admin_media", "supervisor"];
 function formatDate(iso: string) { return new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
 function initials(name: string) { return name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join(""); }
 
-// Aksi "Ubah/Hapus" SEBELUMNYA berupa ikon tong sampah yang SELALU tampil di
-// samping tiap komentar - user minta jangan langsung siap-pakai spt itu,
-// harus tap komentarnya dulu baru opsi itu muncul (mencegah kehapus tanpa
-// sengaja). "Balas"/"Suka" tetap selalu tampil (bukan aksi merusak).
-function CommentRow({ comment, canModerate, isMine, onReply, onLike, onDelete, onBlock, onEdit }: {
-  comment: CommentItem; canModerate: boolean; isMine: boolean;
-  onReply: () => void; onLike: () => void; onDelete: () => void; onBlock: () => void; onEdit: (newText: string) => void;
+// Tahan sebuah komentar membuka menu opsi (seperti Facebook). "Balas"/"Suka" tetap selalu tampil.
+function CommentRow({ comment, canModerate, editing, onReply, onLike, onMenu, onEdit, onCancelEdit }: {
+  comment: CommentItem; canModerate: boolean; editing: boolean;
+  onReply: () => void; onLike: () => void; onMenu: () => void; onEdit: (newText: string) => void; onCancelEdit: () => void;
 }) {
   const colors = useThemeColors();
   const avatar = resolveAvatarUrl(comment.avatar_url);
   // Reload gambar otomatis begitu online kembali (2026-09-05, W4E).
   const reloadGen = useImageReloadGeneration();
-  const [expanded, setExpanded] = useState(false);
-  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.comment);
+  useEffect(() => { if (editing) setDraft(comment.comment); }, [editing, comment.comment]);
+
+  const avatarNode = (
+    <View className="w-7 h-7 rounded-full bg-secondary items-center justify-center overflow-hidden">
+      {avatar ? <Image key={reloadGen} source={{ uri: avatar }} className="w-full h-full" /> : <Text className="text-[10px] font-bold text-foreground">{initials(comment.full_name)}</Text>}
+    </View>
+  );
 
   if (editing) {
     return (
       <View className="flex-row items-start gap-2">
-        <View className="w-7 h-7 rounded-full bg-secondary items-center justify-center overflow-hidden">
-          {avatar ? <Image key={reloadGen} source={{ uri: avatar }} className="w-full h-full" /> : <Text className="text-[10px] font-bold text-foreground">{initials(comment.full_name)}</Text>}
-        </View>
+        {avatarNode}
         <View className="flex-1 gap-1.5">
           <TextInput value={draft} onChangeText={setDraft} multiline className="bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground" />
           <View className="flex-row gap-3">
-            <Pressable onPress={() => { setEditing(false); setDraft(comment.comment); }}><Text className="text-xs text-muted-foreground">Batal</Text></Pressable>
-            <Pressable onPress={() => { if (draft.trim()) { onEdit(draft.trim()); setEditing(false); } }}><Text className="text-xs text-primary font-semibold">Simpan</Text></Pressable>
+            <Pressable onPress={onCancelEdit}><Text className="text-xs text-muted-foreground">Batal</Text></Pressable>
+            <Pressable onPress={() => { if (draft.trim()) onEdit(draft.trim()); }}><Text className="text-xs text-primary font-semibold">Simpan</Text></Pressable>
           </View>
         </View>
       </View>
@@ -73,13 +74,12 @@ function CommentRow({ comment, canModerate, isMine, onReply, onLike, onDelete, o
 
   return (
     <View className="flex-row items-start gap-2">
-      <View className="w-7 h-7 rounded-full bg-secondary items-center justify-center overflow-hidden">
-        {avatar ? <Image key={reloadGen} source={{ uri: avatar }} className="w-full h-full" /> : <Text className="text-[10px] font-bold text-foreground">{initials(comment.full_name)}</Text>}
-      </View>
-      <Pressable onPress={() => setExpanded((v) => !v)} className="flex-1 bg-muted rounded-md px-3 py-2">
+      {avatarNode}
+      <Pressable onLongPress={onMenu} delayLongPress={350} className="flex-1 bg-muted rounded-md px-3 py-2">
         <Text className="text-xs font-semibold text-foreground">{comment.full_name}</Text>
         <Text className="text-sm text-foreground">{comment.comment}</Text>
         {comment.is_edited && <Text className="text-[10px] text-muted-foreground mt-0.5">(diubah)</Text>}
+        {canModerate && (comment.report_count ?? 0) > 0 && <Text className="text-[11px] font-medium text-red-500 mt-0.5">Dilaporkan {comment.report_count}x</Text>}
         <View className="flex-row items-center gap-3 mt-1.5">
           <Pressable onPress={onReply}><Text className="text-xs text-primary font-medium">Balas</Text></Pressable>
           <Pressable onPress={onLike} className="flex-row items-center gap-1">
@@ -87,14 +87,32 @@ function CommentRow({ comment, canModerate, isMine, onReply, onLike, onDelete, o
             {comment.likes_count > 0 && <Text className="text-xs text-muted-foreground">{comment.likes_count}</Text>}
           </Pressable>
         </View>
-        {expanded && (
-          <View className="flex-row items-center gap-3 mt-2 pt-2 border-t border-border/60">
-            {isMine && <Pressable onPress={() => setEditing(true)}><Text className="text-xs text-foreground font-medium">Ubah</Text></Pressable>}
-            {(isMine || canModerate) && <Pressable onPress={onDelete}><Text className="text-xs text-red-500 font-medium">Hapus</Text></Pressable>}
-            {canModerate && !isMine && <Pressable onPress={onBlock}><Text className="text-xs text-muted-foreground">Blokir</Text></Pressable>}
-          </View>
-        )}
       </Pressable>
+    </View>
+  );
+}
+
+interface AksiKomentar { kunci: string; label: string; Ikon: React.ComponentType<{ size?: number; color?: string }>; bahaya?: boolean; jalankan: () => void }
+
+// Lembar dari bawah layar. Overlay biasa (BUKAN <Modal>, lihat catatan di AccountSwitcher.tsx).
+function LembarBawah({ judul, onTutup, children }: { judul: string; onTutup: () => void; children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Pressable className="absolute inset-0 bg-black/50 justify-end" style={{ zIndex: 60, elevation: 60 }} onPress={onTutup}>
+      <Pressable onPress={() => {}} className="bg-card rounded-t-2xl" style={{ paddingBottom: 8 + insets.bottom }}>
+        <View className="self-center mt-2 h-1 w-10 rounded-full bg-border" />
+        <Text className="px-5 pt-3 pb-1 text-center text-xs text-muted-foreground">{judul}</Text>
+        {children}
+      </Pressable>
+    </Pressable>
+  );
+}
+
+function AvatarKecil({ akun, ukuran = 36 }: { akun: SavedAccount; ukuran?: number }) {
+  const url = resolveAvatarUrl(akun.avatarUrl);
+  return (
+    <View className="rounded-full bg-secondary items-center justify-center overflow-hidden" style={{ width: ukuran, height: ukuran }}>
+      {url ? <Image source={{ uri: url }} style={{ width: ukuran, height: ukuran }} /> : <Text className="text-[11px] font-bold text-foreground">{akun.avatarInitials}</Text>}
     </View>
   );
 }
@@ -121,6 +139,24 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
   const canModerate = ortu ? false : session
     ? CAN_MODERATE_ROLES.includes(session.role) || (session.capabilities ?? []).some((c) => CAN_MODERATE_CAPS.includes(c))
     : false;
+  // Akun yang bisa dipakai berkomentar di berita ini: akun dasar layar ini + akun pasangannya (Office <-> Orang Tua, nomor HP sama).
+  // Pilihan hanya berlaku untuk komentar baru; suka dan lain-lain tetap atas nama akun dasar.
+  const sesiAkun: SavedAccount | null = session ? getSavedAccounts().find((a) => a.id === session.accountId) ?? null : null;
+  const akunDasar: SavedAccount | null = akunOrtu ?? sesiAkun;
+  const akunLain: SavedAccount | null = !akunDasar ? null
+    : ortu ? sesiAkun
+    : session?.role === "Orang Tua" ? getLinkedStaffAccount() : getLinkedParentAccount();
+  const [komentarSebagai, setKomentarSebagai] = useState<string | null>(null);
+  const akunKomentar = akunLain && komentarSebagai === akunLain.id ? akunLain : akunDasar;
+  const idAkun = (a: SavedAccount | null) => Number((a?.id ?? "").replace("USR", ""));
+  // Jalur (token) untuk bertindak atas komentar milik akun tertentu.
+  const jalurAkun = (a: SavedAccount | null): boolean | string => (!a || a.id === akunDasar?.id ? ortu : a.token);
+  const milikSaya = (c: CommentItem) => c.user_id === myUserId || (akunLain !== null && c.user_id === idAkun(akunLain));
+  const jalurKomentar = (c: CommentItem) => (akunLain && c.user_id === idAkun(akunLain) ? akunLain.token : ortu);
+  const [menuKomentar, setMenuKomentar] = useState<CommentItem | null>(null);
+  const [pilihAkunTerbuka, setPilihAkunTerbuka] = useState(false);
+  const [sedangUbah, setSedangUbah] = useState<number | null>(null);
+  const [toast, setToast] = useState<{ teks: string; urungkan?: () => void } | null>(null);
   // Reload gambar otomatis begitu online kembali (2026-09-05, W4E) - lihat
   // catatan lengkap di services/networkService.ts.
   const reloadGen = useImageReloadGeneration();
@@ -155,21 +191,77 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
   async function handleAddComment() {
     if (!post || !newComment.trim()) return;
     setCommentSaving(true);
-    const res = await api.beritaAcaraAddComment(post.id, newComment.trim(), replyingTo?.id, ortu);
+    const res = await api.beritaAcaraAddComment(post.id, newComment.trim(), replyingTo?.id, jalurAkun(akunKomentar));
     setCommentSaving(false);
     if (res.success) { setComments((prev) => [...prev, res.data]); setNewComment(""); setReplyingTo(null); }
   }
-  async function handleDeleteComment(commentId: number) {
+  async function handleDeleteComment(c: CommentItem) {
     if (!post) return;
-    const res = await api.beritaAcaraDeleteComment(post.id, commentId, ortu);
+    const commentId = c.id;
+    const res = await api.beritaAcaraDeleteComment(post.id, commentId, jalurKomentar(c));
     if (res.success) setComments((prev) => prev.filter((c) => c.id !== commentId && c.parent_comment_id !== commentId));
   }
-  async function handleEditComment(commentId: number, newText: string) {
+  async function handleEditComment(c: CommentItem, newText: string) {
     if (!post) return;
-    const res = await api.beritaAcaraEditComment(post.id, commentId, newText, ortu);
+    const res = await api.beritaAcaraEditComment(post.id, c.id, newText, jalurKomentar(c));
     if (res.success) {
-      setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, comment: newText, is_edited: true } : c)));
+      setComments((prev) => prev.map((x) => (x.id === c.id ? { ...x, comment: newText, is_edited: true } : x)));
+      setSedangUbah(null);
     }
+  }
+
+  function tampilToast(teks: string, urungkan?: () => void) {
+    setToast({ teks, urungkan });
+    setTimeout(() => setToast((t) => (t?.teks === teks ? null : t)), urungkan ? 7000 : 4000);
+  }
+
+  async function muatUlangKomentar() {
+    if (!post) return;
+    const r = await api.beritaAcaraComments(post.id, ortu);
+    if (r.success) setComments(r.data);
+  }
+
+  async function handleReport(c: CommentItem) {
+    if (!post) return;
+    const res = await api.beritaAcaraReportComment(post.id, c.id, ortu);
+    tampilToast(res.message ?? (res.success ? "Laporan terkirim." : "Gagal melaporkan."));
+  }
+
+  async function handleHide(c: CommentItem) {
+    if (!post) return;
+    const res = await api.beritaAcaraHideComment(post.id, c.id, ortu);
+    if (!res.success) { tampilToast(res.message ?? "Gagal menyembunyikan."); return; }
+    setComments((prev) => prev.filter((x) => x.id !== c.id && x.parent_comment_id !== c.id));
+    tampilToast("Komentar disembunyikan.", async () => {
+      await api.beritaAcaraUnhideComment(post.id, c.id, ortu);
+      setToast(null);
+      await muatUlangKomentar();
+    });
+  }
+
+  async function handleSalin(c: CommentItem) {
+    try { await Clipboard.setStringAsync(c.comment); tampilToast("Komentar disalin."); }
+    catch { tampilToast("Tidak bisa menyalin di perangkat ini."); }
+  }
+
+  function konfirmasi(judul: string, pesan: string, labelYa: string, jalan: () => void) {
+    Alert.alert(judul, pesan, [{ text: "Batal", style: "cancel" }, { text: labelYa, style: "destructive", onPress: jalan }]);
+  }
+
+  function aksiUntuk(c: CommentItem, balasKe: { id: number; full_name: string }): AksiKomentar[] {
+    const saya = milikSaya(c);
+    const daftar: AksiKomentar[] = [
+      { kunci: "balas", label: "Balas", Ikon: Reply, jalankan: () => setReplyingTo(balasKe) },
+      { kunci: "salin", label: "Salin", Ikon: Copy, jalankan: () => { void handleSalin(c); } },
+    ];
+    if (saya) daftar.push({ kunci: "ubah", label: "Ubah", Ikon: Pencil, jalankan: () => setSedangUbah(c.id) });
+    else {
+      daftar.push({ kunci: "laporkan", label: "Laporkan", Ikon: Flag, jalankan: () => konfirmasi("Laporkan komentar", "Laporkan komentar ini ke pengelola?", "Laporkan", () => { void handleReport(c); }) });
+      daftar.push({ kunci: "sembunyikan", label: "Sembunyikan", Ikon: EyeOff, jalankan: () => { void handleHide(c); } });
+    }
+    if (saya || canModerate) daftar.push({ kunci: "hapus", label: "Hapus", Ikon: Trash2, bahaya: true, jalankan: () => konfirmasi("Hapus komentar", "Hapus komentar ini?", "Hapus", () => { void handleDeleteComment(c); }) });
+    if (canModerate && !saya) daftar.push({ kunci: "blokir", label: "Blokir pengomentar", Ikon: Ban, bahaya: true, jalankan: () => { void handleBlockCommenter(c.id); } });
+    return daftar;
   }
   async function handleLikeComment(commentId: number) {
     if (!post) return;
@@ -277,11 +369,17 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
               <Text className="text-xs text-red-600 dark:text-red-400 flex-1">Admin memblokir Anda untuk berkomentar.</Text>
             </View>
           ) : (
-            <View className="flex-row gap-2">
+            <View className="flex-row items-center gap-2">
+              {akunLain && akunKomentar && (
+                <Pressable onPress={() => setPilihAkunTerbuka(true)} accessibilityLabel={`Berkomentar sebagai ${akunKomentar.fullName}. Ganti akun`} className="h-10 pl-1 pr-1.5 rounded-full bg-muted flex-row items-center">
+                  <AvatarKecil akun={akunKomentar} ukuran={32} />
+                  <ChevronDown size={14} color={colors.mutedForeground} />
+                </Pressable>
+              )}
               <TextInput
                 value={newComment}
                 onChangeText={setNewComment}
-                placeholder={replyingTo ? `Balas ${replyingTo.full_name}...` : "Tulis komentar..."}
+                placeholder={replyingTo ? `Balas ${replyingTo.full_name}...` : akunLain && akunKomentar ? `Komentar sebagai ${akunKomentar.fullName}...` : "Tulis komentar..."}
                 className="flex-1 bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground"
               />
               <Pressable onPress={handleAddComment} disabled={commentSaving || !newComment.trim()} className="w-10 h-10 rounded-md bg-primary items-center justify-center">
@@ -296,22 +394,22 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
               {comments.filter((c) => !c.parent_comment_id).map((c) => (
                 <View key={c.id} className="gap-2">
                   <CommentRow
-                    comment={c} canModerate={canModerate} isMine={c.user_id === myUserId}
+                    comment={c} canModerate={canModerate} editing={sedangUbah === c.id}
                     onReply={() => setReplyingTo({ id: c.id, full_name: c.full_name })}
                     onLike={() => handleLikeComment(c.id)}
-                    onDelete={() => handleDeleteComment(c.id)}
-                    onBlock={() => handleBlockCommenter(c.id)}
-                    onEdit={(text) => handleEditComment(c.id, text)}
+                    onMenu={() => setMenuKomentar(c)}
+                    onEdit={(text) => handleEditComment(c, text)}
+                    onCancelEdit={() => setSedangUbah(null)}
                   />
                   {comments.filter((r) => r.parent_comment_id === c.id).map((r) => (
                     <View key={r.id} className="ml-6">
                       <CommentRow
-                        comment={r} canModerate={canModerate} isMine={r.user_id === myUserId}
+                        comment={r} canModerate={canModerate} editing={sedangUbah === r.id}
                         onReply={() => setReplyingTo({ id: c.id, full_name: c.full_name })}
                         onLike={() => handleLikeComment(r.id)}
-                        onDelete={() => handleDeleteComment(r.id)}
-                        onBlock={() => handleBlockCommenter(r.id)}
-                        onEdit={(text) => handleEditComment(r.id, text)}
+                        onMenu={() => setMenuKomentar(r)}
+                        onEdit={(text) => handleEditComment(r, text)}
+                        onCancelEdit={() => setSedangUbah(null)}
                       />
                     </View>
                   ))}
@@ -326,6 +424,36 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
     {/* SENGAJA overlay biasa di tree yang sama, BUKAN <Modal> - lihat
         catatan panjang di AccountSwitcher.tsx (window Modal Android
         bikin nav bar HP tidak konsisten). */}
+    {menuKomentar && (
+      <LembarBawah judul="Tanggapi komentar ini" onTutup={() => setMenuKomentar(null)}>
+        {aksiUntuk(menuKomentar, { id: menuKomentar.parent_comment_id ?? menuKomentar.id, full_name: comments.find((k) => k.id === (menuKomentar.parent_comment_id ?? menuKomentar.id))?.full_name ?? menuKomentar.full_name }).map(({ kunci, label, Ikon, bahaya, jalankan }) => (
+          <Pressable key={kunci} onPress={() => { setMenuKomentar(null); jalankan(); }} className="flex-row items-center gap-4 px-5 py-3.5 active:bg-muted">
+            <Ikon size={20} color={bahaya ? "#ef4444" : colors.foreground} />
+            <Text className={`text-sm ${bahaya ? "text-red-500" : "text-foreground"}`}>{label}</Text>
+          </Pressable>
+        ))}
+      </LembarBawah>
+    )}
+    {pilihAkunTerbuka && akunDasar && akunLain && (
+      <LembarBawah judul="Berkomentar sebagai" onTutup={() => setPilihAkunTerbuka(false)}>
+        {[akunDasar, akunLain].map((a) => (
+          <Pressable key={a.id} onPress={() => { setKomentarSebagai(a.id); setPilihAkunTerbuka(false); }} className="flex-row items-center gap-3 px-5 py-3 active:bg-muted">
+            <AvatarKecil akun={a} ukuran={36} />
+            <View className="flex-1">
+              <Text className="text-sm font-medium text-foreground" numberOfLines={1}>{a.fullName}</Text>
+              <Text className="text-[11px] text-muted-foreground">{jenisAkun(a.role)}</Text>
+            </View>
+            {a.id === akunKomentar?.id && <Check size={18} color={colors.primary} />}
+          </Pressable>
+        ))}
+      </LembarBawah>
+    )}
+    {toast && (
+      <View className="absolute left-4 right-4 flex-row items-center justify-between gap-3 rounded-md bg-foreground px-4 py-2.5" style={{ bottom: 96 + insets.bottom, zIndex: 70, elevation: 70 }}>
+        <Text className="text-sm text-background flex-1">{toast.teks}</Text>
+        {toast.urungkan && <Pressable onPress={toast.urungkan}><Text className="text-sm font-semibold text-background underline">Urungkan</Text></Pressable>}
+      </View>
+    )}
     {!!lightbox && (
       <Pressable className="absolute inset-0 bg-black/90 items-center justify-center p-4" style={{ zIndex: 50, elevation: 50 }} onPress={() => setLightbox(null)}>
         <Pressable className="absolute top-10 right-4" onPress={() => setLightbox(null)}><X size={28} color="#fff" /></Pressable>

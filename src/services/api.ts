@@ -226,7 +226,8 @@ const JALUR_ORANG_TUA: RegExp[] = [
   /^\/api\/keuangan-saya\/anak/,
   /^\/api\/seragam\//,
 ];
-function pilihToken(path: string, paksaOrangTua = false): string | null {
+function pilihToken(path: string, paksaOrangTua: boolean | string = false): string | null {
+  if (typeof paksaOrangTua === "string") return paksaOrangTua; // token akun tertentu (komentar atas nama akun lain)
   if (paksaOrangTua || JALUR_ORANG_TUA.some((r) => r.test(path))) {
     const ortu = getLinkedParentAccount();
     if (ortu) return ortu.token;
@@ -255,7 +256,7 @@ export async function perpanjangSesi(): Promise<void> {
   if (Object.keys(baru).length) await updateAccountTokens(baru);
 }
 
-async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: number = FETCH_TIMEOUT_MS, paksaOrangTua = false) {
+async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: number = FETCH_TIMEOUT_MS, paksaOrangTua: boolean | string = false) {
   const token = pilihToken(path, paksaOrangTua);
   // X-Viewing-Tahun-Ajaran (2026-09-04, Fase 4) - dipasang di SETIAP request
   // HANYA kalau popup "Ganti Tahun Ajaran" sedang aktif memilih tahun BUKAN
@@ -876,7 +877,7 @@ export const api = {
   backupStatus: () => authedFetch("/api/admin/backup/status"),
 
   beritaAcaraList: () => authedFetch("/api/berita-acara"),
-  beritaAcaraDetail: (id: number, ortu = false) => authedFetch(`/api/berita-acara/${id}`, {}, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraDetail: (id: number, ortu: boolean | string = false) => authedFetch(`/api/berita-acara/${id}`, {}, FETCH_TIMEOUT_MS, ortu),
   // catalog_id (2026-09-14, Sistem Katalog) - PENGGANTI unit_scope (string
   // SD/TK_PLAYGROUND/ALL lama) - null = ALL (semua katalog).
   beritaAcaraCreate: (data: { title: string; kategori?: "acara" | "keuangan"; category?: string; description?: string; author_name?: string; activity_date?: string; catalog_id?: number | null; catalog_ids?: number[]; semua_katalog?: boolean; tampil_di_website?: boolean }) =>
@@ -927,15 +928,21 @@ export const api = {
   beritaAcaraDeleteMedia: (id: number, mediaId: number) => authedFetch(`/api/berita-acara/${id}/media/${mediaId}`, { method: "DELETE" }),
   beritaAcaraAddLink: (id: number, url: string) => authedFetch(`/api/berita-acara/${id}/links`, { method: "POST", body: JSON.stringify({ url }) }),
   beritaAcaraDeleteLink: (id: number, linkId: number) => authedFetch(`/api/berita-acara/${id}/links/${linkId}`, { method: "DELETE" }),
-  beritaAcaraToggleLike: (id: number, ortu = false) => authedFetch(`/api/berita-acara/${id}/like`, { method: "POST" }, FETCH_TIMEOUT_MS, ortu),
-  beritaAcaraComments: (id: number, ortu = false) => authedFetch(`/api/berita-acara/${id}/comments`, {}, FETCH_TIMEOUT_MS, ortu),
-  beritaAcaraAddComment: (id: number, comment: string, parentCommentId?: number, ortu = false) =>
+  beritaAcaraToggleLike: (id: number, ortu: boolean | string = false) => authedFetch(`/api/berita-acara/${id}/like`, { method: "POST" }, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraComments: (id: number, ortu: boolean | string = false) => authedFetch(`/api/berita-acara/${id}/comments`, {}, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraAddComment: (id: number, comment: string, parentCommentId?: number, ortu: boolean | string = false) =>
     authedFetch(`/api/berita-acara/${id}/comments`, { method: "POST", body: JSON.stringify({ comment, parent_comment_id: parentCommentId }) }, FETCH_TIMEOUT_MS, ortu),
-  beritaAcaraDeleteComment: (id: number, commentId: number, ortu = false) => authedFetch(`/api/berita-acara/${id}/comments/${commentId}`, { method: "DELETE" }, FETCH_TIMEOUT_MS, ortu),
-  beritaAcaraEditComment: (id: number, commentId: number, comment: string, ortu = false) =>
+  beritaAcaraDeleteComment: (id: number, commentId: number, ortu: boolean | string = false) => authedFetch(`/api/berita-acara/${id}/comments/${commentId}`, { method: "DELETE" }, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraEditComment: (id: number, commentId: number, comment: string, ortu: boolean | string = false) =>
     authedFetch(`/api/berita-acara/${id}/comments/${commentId}`, { method: "PATCH", body: JSON.stringify({ comment }) }, FETCH_TIMEOUT_MS, ortu),
-  beritaAcaraToggleCommentLike: (id: number, commentId: number, ortu = false) =>
+  beritaAcaraToggleCommentLike: (id: number, commentId: number, ortu: boolean | string = false) =>
     authedFetch(`/api/berita-acara/${id}/comments/${commentId}/like`, { method: "POST" }, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraHideComment: (id: number, commentId: number, ortu: boolean | string = false) =>
+    authedFetch(`/api/berita-acara/${id}/comments/${commentId}/hide`, { method: "POST" }, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraUnhideComment: (id: number, commentId: number, ortu: boolean | string = false) =>
+    authedFetch(`/api/berita-acara/${id}/comments/${commentId}/hide`, { method: "DELETE" }, FETCH_TIMEOUT_MS, ortu),
+  beritaAcaraReportComment: (id: number, commentId: number, ortu: boolean | string = false) =>
+    authedFetch(`/api/berita-acara/${id}/comments/${commentId}/report`, { method: "POST" }, FETCH_TIMEOUT_MS, ortu),
   beritaAcaraBlockCommenter: (id: number, commentId: number) => authedFetch(`/api/berita-acara/${id}/comments/${commentId}/block`, { method: "POST" }),
   beritaAcaraBlockedCommenters: () => authedFetch("/api/berita-acara/blocked-commenters"),
   beritaAcaraUnblockCommenter: (userId: number) => authedFetch(`/api/berita-acara/blocked-commenters/${userId}`, { method: "DELETE" }),
