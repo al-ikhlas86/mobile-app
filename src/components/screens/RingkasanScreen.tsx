@@ -105,7 +105,7 @@ function RingkasanSekolah({ role, year, month }: { role: RoleName; year: number;
         />
       )}
 
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
 
       {data ? (
         <>
@@ -172,7 +172,7 @@ function DaftarTanggal({ judul, tanggal }: { judul: string; tanggal?: string[] }
     <Card padding="md">
       <Text className="text-sm font-semibold text-foreground mb-2">{judul}</Text>
       <View className="flex-row flex-wrap gap-1.5">
-        {tanggal.map((t) => <View key={t} className="rounded-lg bg-muted px-2 py-1"><Text className="text-xs text-foreground">{tanggalPendek(t)}</Text></View>)}
+        {tanggal.map((t) => <View key={t} className="rounded-md bg-muted px-2 py-1"><Text className="text-xs text-foreground">{tanggalPendek(t)}</Text></View>)}
       </View>
     </Card>
   );

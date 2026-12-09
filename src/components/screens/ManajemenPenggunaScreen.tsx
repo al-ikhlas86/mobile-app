@@ -320,7 +320,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
     <GayaRata.Provider value>
     <View className="flex-1 bg-background">
       <TabRata tab={TABS.map((t) => ({ label: t }))} aktif={TABS.indexOf(tab)} onPilih={(i) => setTab(TABS[i])} />
-      <View className="px-4">{error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}</View>
+      <View className="px-4">{error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}</View>
       <PanelGeser aktif={TABS.indexOf(tab)} onPilih={(i) => setTab(TABS[i])} panel={[
         <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
         <>
@@ -331,7 +331,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             dibuat sebagai akun baru di sini.
           </Text>
 
-          <Pressable onPress={() => onNavigate("kapasitas-tambahan")} className="flex-row items-center gap-3 bg-primary/10 border border-primary/30 rounded-xl px-4 py-3">
+          <Pressable onPress={() => onNavigate("kapasitas-tambahan")} className="flex-row items-center gap-3 bg-primary/10 border border-primary/30 rounded-md px-4 py-3">
             <Users2 size={18} color={colors.primary} />
             <View className="flex-1">
               <Text className="text-sm font-semibold text-foreground">Kapasitas Tambahan</Text>
@@ -346,7 +346,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
               <Text className="text-xs text-muted-foreground mb-3">Terdeteksi no HP yang sama dipakai pegawai lain dengan peran yang sama persis - pastikan dulu sebelum menautkan.</Text>
               <View className="gap-2.5">
                 {reviews.map((r) => (
-                  <View key={r.id} className="border border-border rounded-xl p-3">
+                  <View key={r.id} className="border border-border rounded-md p-3">
                     <Text className="text-sm text-foreground"><Text className="font-semibold">{r.nama}</Text> ({r.jabatan ?? ROLE_MAP[r.role] ?? r.role}) — no HP {r.phone}</Text>
                     <Text className="text-xs text-muted-foreground mt-0.5">Bentrok dengan akun yang sudah ada: <Text className="font-medium">{r.existing_full_name}</Text> ({r.existing_phone ?? "-"})</Text>
                     <View className="flex-row gap-3 mt-2">
@@ -368,9 +368,9 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                 <Pressable onPress={resetAddForm}><X size={16} color={colors.mutedForeground} /></Pressable>
               </View>
               <View className="gap-2.5">
-                <TextInput value={newFullName} onChangeText={setNewFullName} placeholder="Nama lengkap" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
-                <TextInput value={newUsername} onChangeText={setNewUsername} placeholder="Username (bebas, mis. yai86)" autoCapitalize="none" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
-                <TextInput value={newPassword} onChangeText={setNewPassword} placeholder="Password (minimal 6 karakter)" secureTextEntry autoCapitalize="none" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+                <TextInput value={newFullName} onChangeText={setNewFullName} placeholder="Nama lengkap" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
+                <TextInput value={newUsername} onChangeText={setNewUsername} placeholder="Username (bebas, mis. yai86)" autoCapitalize="none" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
+                <TextInput value={newPassword} onChangeText={setNewPassword} placeholder="Password (minimal 6 karakter)" secureTextEntry autoCapitalize="none" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
                 {CREATABLE_ROLE_OPTIONS.length > 1 ? (
                   <SimplePicker value={newRole} options={CREATABLE_ROLE_OPTIONS} onChange={setNewRole} />
                 ) : (
@@ -411,7 +411,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
               )}
               <View className="mt-3">
                 {savingId === u.id ? (
-                  <View className="px-3 py-2.5 rounded-xl bg-muted"><Text className="text-sm text-muted-foreground">Menyimpan...</Text></View>
+                  <View className="px-3 py-2.5 rounded-md bg-muted"><Text className="text-sm text-muted-foreground">Menyimpan...</Text></View>
                 ) : (
                   <SimplePicker
                     value={u.role}
@@ -441,7 +441,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                 <Pressable
                   key={c.id}
                   onPress={() => (editingCatalogId === c.id ? setEditingCatalogId(null) : openEditCatalog(c))}
-                  className={`px-2.5 py-1 rounded-full ${editingCatalogId === c.id ? "bg-primary" : "bg-muted"}`}
+                  className={`px-2.5 py-1 rounded-md ${editingCatalogId === c.id ? "bg-primary" : "bg-muted"}`}
                 >
                   <Text className={`text-xs font-medium ${editingCatalogId === c.id ? "text-white" : "text-foreground"}`}>{c.nama}</Text>
                 </Pressable>
@@ -449,21 +449,21 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             </View>
           )}
           {editingCatalogId !== null && (
-            <View className="gap-2 mb-3 bg-muted/50 rounded-xl p-3 border border-border">
+            <View className="gap-2 mb-3 bg-muted/50 rounded-md p-3 border border-border">
               <View className="flex-row gap-2">
                 <TextInput
                   value={editCatalogKode}
                   onChangeText={setEditCatalogKode}
                   placeholder="Kode"
                   maxLength={20}
-                  className="w-28 bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground"
+                  className="w-28 bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground"
                 />
                 <TextInput
                   value={editCatalogNama}
                   onChangeText={setEditCatalogNama}
                   placeholder="Nama tampilan"
                   maxLength={100}
-                  className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground"
+                  className="flex-1 bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground"
                 />
               </View>
               {editCatalogError ? <Text className="text-xs text-red-500">{editCatalogError}</Text> : null}
@@ -489,14 +489,14 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                   placeholder="Kode (mis. SMP)"
                   autoCapitalize="characters"
                   maxLength={20}
-                  className="w-28 bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground"
+                  className="w-28 bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground"
                 />
                 <TextInput
                   value={newCatalogNama}
                   onChangeText={setNewCatalogNama}
                   placeholder="Nama tampilan (mis. SMP Al-Ikhlas 86)"
                   maxLength={100}
-                  className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground"
+                  className="flex-1 bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground"
                 />
               </View>
               {catalogError ? <Text className="text-xs text-red-500">{catalogError}</Text> : null}
@@ -523,14 +523,14 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
           {roleDefinitions.length > 0 && (
             <View className="gap-2 mb-4">
               {roleDefinitions.map((def) => (
-                <View key={def.id} className="border border-border rounded-xl p-3">
+                <View key={def.id} className="border border-border rounded-md p-3">
                   <View className="flex-row items-center gap-3">
                     <View className="flex-1">
                       <Text className="text-sm font-semibold text-foreground">{def.label}</Text>
                       <View className="flex-row flex-wrap gap-1 mt-1">
-                        <View className="bg-primary/10 px-2 py-0.5 rounded-full"><Text className="text-[10px] font-medium text-primary">{ROLE_MAP[def.role_type] ?? def.role_type}</Text></View>
+                        <View className="bg-primary/10 px-2 py-0.5 rounded-md"><Text className="text-[10px] font-medium text-primary">{ROLE_MAP[def.role_type] ?? def.role_type}</Text></View>
                         {def.catalogs.map((c) => (
-                          <View key={c.id} className="bg-muted px-2 py-0.5 rounded-full"><Text className="text-[10px] font-medium text-foreground">{c.kode}</Text></View>
+                          <View key={c.id} className="bg-muted px-2 py-0.5 rounded-md"><Text className="text-[10px] font-medium text-foreground">{c.kode}</Text></View>
                         ))}
                       </View>
                     </View>
@@ -548,7 +548,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                         onChangeText={setEditRoleLabel}
                         placeholder="Label"
                         maxLength={150}
-                        className="bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground"
+                        className="bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground"
                       />
                       <Text className="text-xs font-medium text-muted-foreground">Katalog (ketuk untuk menambah atau melepas)</Text>
                       <View className="flex-row flex-wrap gap-1.5">
@@ -559,7 +559,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                               key={c.id}
                               accessibilityState={{ selected: checked }}
                               onPress={() => setEditRoleCatalogIds((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id]))}
-                              className={`px-2.5 py-1.5 rounded-full border ${checked ? "bg-primary border-primary" : "border-border"}`}
+                              className={`px-2.5 py-1.5 rounded-md border ${checked ? "bg-primary border-primary" : "border-border"}`}
                             >
                               <Text className={`text-xs font-medium ${checked ? "text-white" : "text-foreground"}`}>{checked ? "✓ " : ""}{c.nama}</Text>
                             </Pressable>
@@ -594,7 +594,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
                       <Pressable
                         key={c.id}
                         onPress={() => toggleNewRoleCatalog(c.id)}
-                        className={`flex-row items-center px-2.5 py-1.5 rounded-full border ${checked ? "bg-primary border-primary" : "bg-transparent border-border"}`}
+                        className={`flex-row items-center px-2.5 py-1.5 rounded-md border ${checked ? "bg-primary border-primary" : "bg-transparent border-border"}`}
                       >
                         {checked && <Check size={11} color="#fff" style={{ marginRight: 4 }} />}
                         <Text className={`text-xs font-medium ${checked ? "text-white" : "text-foreground"}`}>{c.nama}</Text>
@@ -610,7 +610,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
               onChangeText={setNewRoleLabel}
               placeholder="Label (opsional, mis. 'Media - SD' - kosongkan utk otomatis)"
               maxLength={150}
-              className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+              className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
             />
             {roleDefError ? <Text className="text-xs text-red-500">{roleDefError}</Text> : null}
             <Button onPress={handleCreateRoleDefinition} loading={roleDefSaving} disabled={catalogs.length === 0}>

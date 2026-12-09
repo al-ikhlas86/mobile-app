@@ -62,7 +62,7 @@ function LatarTema({ k }: { k: KelasItem }) {
 
 function KartuKelas({ k, mode, onBuka }: { k: KelasItem; mode: "guru" | "ortu"; onBuka: () => void }) {
   return (
-    <View className="rounded-2xl overflow-hidden" style={{ minHeight: 168 }}>
+    <View className="rounded-md overflow-hidden" style={{ minHeight: 168 }}>
       <LatarTema k={k} />
       <Pressable onPress={onBuka} accessibilityRole="button" accessibilityLabel={`Buka kelas ${k.judul}`} className="px-5 pt-5 pb-4" style={{ minHeight: 168 }}>
         <Text numberOfLines={2} className="text-white text-[22px] leading-7 pr-8">{k.judul}</Text>
@@ -70,9 +70,9 @@ function KartuKelas({ k, mode, onBuka }: { k: KelasItem; mode: "guru" | "ortu"; 
         {k.jadwal ? <Text numberOfLines={1} className="text-white/85 text-xs mt-0.5">{k.jadwal}</Text> : null}
         <View className="flex-row items-end justify-between gap-2 mt-auto pt-6">
           <Text numberOfLines={1} className="text-white text-[13px] flex-shrink">{mode === "ortu" ? k.guruNama ?? "" : `${k.jumlahSiswa} siswa`}</Text>
-          {mode === "guru" && k.jumlahTugasAktif > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-full px-2.5 py-0.5">{k.jumlahTugasAktif} tugas aktif</Text> : null}
-          {mode === "ortu" && (k.baru ?? 0) > 0 ? <Text className="text-primary text-[11px] font-semibold bg-white rounded-full px-2.5 py-0.5">{k.baru} baru</Text> : null}
-          {mode === "ortu" && (k.belumDikerjakan ?? 0) > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-full px-2.5 py-0.5">{k.belumDikerjakan} belum dikerjakan</Text> : null}
+          {mode === "guru" && k.jumlahTugasAktif > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-md px-2.5 py-0.5">{k.jumlahTugasAktif} tugas aktif</Text> : null}
+          {mode === "ortu" && (k.baru ?? 0) > 0 ? <Text className="text-primary text-[11px] font-semibold bg-white rounded-md px-2.5 py-0.5">{k.baru} baru</Text> : null}
+          {mode === "ortu" && (k.belumDikerjakan ?? 0) > 0 ? <Text className="text-white text-[11px] font-medium bg-white/25 rounded-md px-2.5 py-0.5">{k.belumDikerjakan} belum dikerjakan</Text> : null}
         </View>
       </Pressable>
     </View>
@@ -109,7 +109,7 @@ function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru
   if (items === null) return <View className="flex-row items-center gap-2"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat forum kelas...</Text></View>;
   if (urut.length === 0) {
     return (
-      <View className="rounded-2xl border border-dashed border-border p-8">
+      <View className="rounded-md border border-dashed border-border p-8">
         <Text className="text-center text-sm text-muted-foreground">Belum ada kegiatan di kelas ini.{mode === "guru" ? ' Buat tugas atau materi pertama di tab "Tugas kelas".' : ""}</Text>
       </View>
     );
@@ -119,7 +119,7 @@ function Aliran({ k, mode, studentCacheId, onBuka }: { k: KelasItem; mode: "guru
       {urut.map((t) => {
         const n = jumlah[String(t.id)] ?? 0;
         return (
-          <View key={t.id} className="rounded-2xl border border-border bg-card overflow-hidden">
+          <View key={t.id} className="-mx-4 border-y border-border bg-card">
             <Pressable onPress={() => onBuka(t)} className="flex-row items-center gap-3 px-4 py-3">
               <View className="w-10 h-10 rounded-full bg-primary items-center justify-center">
                 {t.jenis === "tugas" ? <ClipboardList size={18} color={colors.primaryForeground} /> : <BookOpen size={18} color={colors.primaryForeground} />}
@@ -187,7 +187,7 @@ function Nilai({ k, onBukaTugas }: { k: KelasItem; onBukaTugas: () => void }) {
         const selesai = t.jumlah_selesai ?? 0;
         const persen = k.jumlahSiswa > 0 ? Math.min(100, Math.round((selesai / k.jumlahSiswa) * 100)) : 0;
         return (
-          <Pressable key={t.id} onPress={onBukaTugas} className="rounded-xl border border-border bg-card p-3">
+          <Pressable key={t.id} onPress={onBukaTugas} className="rounded-md border border-border bg-card p-3">
             <Text numberOfLines={1} className="text-sm font-medium text-foreground">{t.judul}</Text>
             <Text className="text-xs text-muted-foreground mt-0.5">{selesai}/{k.jumlahSiswa} mengumpulkan · {t.jumlah_dinilai ?? 0} dinilai</Text>
             <View className="h-1.5 rounded-full bg-muted mt-2 overflow-hidden"><View className="h-full rounded-full bg-primary" style={{ width: `${persen}%` }} /></View>
@@ -233,7 +233,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
   const pilihJenis = (
     <View className="flex-row gap-2 px-4 pt-3">
       {(["tugas", "materi"] as const).map((j) => (
-        <Pressable key={j} onPress={() => { setJenisKerja(j); setBukaAwal(null); setFokusKomentar(false); }} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${jenisKerja === j ? "bg-primary border-primary" : "bg-card border-border"}`}>
+        <Pressable key={j} onPress={() => { setJenisKerja(j); setBukaAwal(null); setFokusKomentar(false); }} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-md border ${jenisKerja === j ? "bg-primary border-primary" : "bg-card border-border"}`}>
           {j === "tugas" ? <ClipboardList size={14} color={jenisKerja === j ? "#fff" : "#6b7280"} /> : <BookOpen size={14} color={jenisKerja === j ? "#fff" : "#6b7280"} />}
           <Text className={`text-sm font-medium ${jenisKerja === j ? "text-white" : "text-foreground"}`}>{j === "tugas" ? "Tugas" : "Materi"}</Text>
         </Pressable>
@@ -309,7 +309,7 @@ export function KelasScreen({ mode, studentCacheId, studentNama, kelasNama }: Pr
       {daftar === null ? (
         <View className="flex-row items-center gap-2"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">Memuat kelas...</Text></View>
       ) : daftar.length === 0 ? (
-        <View className="rounded-2xl border border-dashed border-border p-8">
+        <View className="rounded-md border border-dashed border-border p-8">
           <Text className="text-center text-sm text-muted-foreground">
             {mode === "guru" ? "Anda belum terdaftar mengajar kelas manapun pada tahun ajaran ini." : "Belum ada kelas untuk anak ini. Daftar kelas muncul setelah jadwal pelajaran diisi."}
           </Text>

@@ -156,13 +156,13 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
         renderItem={({ item }) => (
           <Pressable onPress={() => handleOpen(item)} className={`border-y border-border bg-card p-4 ${!item.is_read ? "border-l-4 border-l-primary" : ""}`}>
             <View className="flex-row items-start gap-3">
-              <View className={`w-10 h-10 rounded-xl items-center justify-center ${TYPE_BG[item.type] ?? "bg-muted"}`}>
+              <View className={`w-10 h-10 rounded-md items-center justify-center ${TYPE_BG[item.type] ?? "bg-muted"}`}>
                 {TYPE_ICON[item.type] ?? <Bell size={20} color={colors.mutedForeground} />}
               </View>
               <View className="flex-1">
                 {/* Chip kecil: notifikasi ini milik akun Orang Tua tertaut (bukan akun staf yang sedang aktif). */}
                 {item.sumber === "anak" && (
-                  <View className="self-start rounded-full bg-primary/10 px-1.5 py-0.5 mb-1">
+                  <View className="self-start rounded-md bg-primary/10 px-1.5 py-0.5 mb-1">
                     <Text className="text-[10px] font-semibold text-primary">Orang Tua</Text>
                   </View>
                 )}
@@ -200,10 +200,10 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
           konsisten). */}
       {!!openLetter && (
         <Pressable className="absolute inset-0 bg-black/50 items-center justify-center p-6" style={{ zIndex: 50, elevation: 50 }} onPress={() => setOpenLetter(null)}>
-          <Pressable className="bg-card rounded-2xl p-5 w-full" onPress={(e) => e.stopPropagation()}>
+          <Pressable className="bg-card rounded-md p-5 w-full" onPress={(e) => e.stopPropagation()}>
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center gap-2 flex-1">
-                <View className="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/10 items-center justify-center"><Megaphone size={18} color="#f97316" /></View>
+                <View className="w-9 h-9 rounded-md bg-orange-50 dark:bg-orange-900/10 items-center justify-center"><Megaphone size={18} color="#f97316" /></View>
                 <Text className="text-base font-bold text-foreground flex-1">{openLetter?.title}</Text>
               </View>
               <Pressable onPress={() => setOpenLetter(null)}><X size={18} color={colors.mutedForeground} /></Pressable>

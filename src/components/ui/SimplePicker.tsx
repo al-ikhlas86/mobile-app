@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { GayaRata, GayaKotak } from "./GayaRata";
 import { View, Text, Pressable } from "react-native";
 // ScrollView dari react-native-gesture-handler (BUKAN dari "react-native")
 // sengaja dipakai di sini - FlatList/ScrollView bawaan RN kalah rebutan
@@ -49,6 +50,9 @@ function closeOtherPickers(except: () => void) {
 // `polos`: no box of its own (it sits in a square strip); the value says which edge the list lines up with.
 export function SimplePicker({ value, options, onChange, placeholder = "Pilih...", polos }: { value: string; options: Option[]; onChange: (v: string) => void; placeholder?: string; polos?: "kiri" | "kanan" }) {
   const colors = useThemeColors();
+  const diRata = useContext(GayaRata);
+  const diKotak = useContext(GayaKotak);
+  const sudut = diRata || diKotak ? "rounded-md" : "rounded-xl";
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
   const maxHeight = Math.min(options.length, MAX_VISIBLE_ROWS) * ROW_HEIGHT;
@@ -69,13 +73,13 @@ export function SimplePicker({ value, options, onChange, placeholder = "Pilih...
 
   return (
     <View style={{ position: "relative", zIndex: open ? 50 : 1 }}>
-      <Pressable onPress={toggle} className={`flex-row items-center justify-between px-3 ${polos ? "py-3" : "py-2.5 rounded-xl bg-input-background border border-border"}`}>
+      <Pressable onPress={toggle} className={`flex-row items-center justify-between px-3 ${polos ? "py-3" : `py-2.5 ${sudut} bg-input-background border border-border`}`}>
         <Text numberOfLines={1} className="flex-1 text-sm font-medium text-foreground">{selected?.label ?? placeholder}</Text>
         {open ? <ChevronUp size={16} color={colors.mutedForeground} /> : <ChevronDown size={16} color={colors.mutedForeground} />}
       </Pressable>
       {open && (
         <View
-          className={`absolute bg-card border border-border rounded-xl overflow-hidden ${polos ? "" : "left-0 right-0"}`}
+          className={`absolute bg-card border border-border ${sudut} overflow-hidden ${polos ? "" : "left-0 right-0"}`}
           style={{ ...(polos ? { width: 260, [polos === "kiri" ? "left" : "right"]: 0 } : null), top: "100%", marginTop: 4, zIndex: 50, elevation: 8, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } }}
         >
           <ScrollView style={{ maxHeight }} nestedScrollEnabled showsVerticalScrollIndicator>

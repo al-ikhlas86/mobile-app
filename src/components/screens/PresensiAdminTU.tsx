@@ -111,7 +111,7 @@ function DaftarKehadiran({ jenis, aktif, akses, date, setDate, selectedClass, se
           {akses.scopeBulanan.length > 0 && onNavigate ? (
             <Card padding="sm" onPress={() => onNavigate("rekapitulasi-kehadiran")}>
               <View className="flex-row items-center gap-3">
-                <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center"><BarChart3 size={16} color={colors.primary} /></View>
+                <View className="w-9 h-9 rounded-md bg-primary/10 items-center justify-center"><BarChart3 size={16} color={colors.primary} /></View>
                 <View className="flex-1">
                   <Text className="text-sm font-semibold text-foreground">Rekapitulasi Kehadiran Bulanan</Text>
                   <Text className="text-xs text-muted-foreground">Lihat & unduh rekap 1 bulan penuh</Text>

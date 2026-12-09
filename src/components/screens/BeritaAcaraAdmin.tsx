@@ -65,7 +65,7 @@ const CATEGORY_OPTIONS = CATEGORIES.map((c) => ({ value: c, label: c }));
 // disembunyikan diam2 di client.
 function StatusBadge({ status }: { status: Status }) {
   const cfg = { disetujui: { label: "Terbit", bg: "bg-green-100 dark:bg-green-900/20", text: "text-green-700 dark:text-green-400" }, draft: { label: "Draft", bg: "bg-amber-100 dark:bg-amber-900/20", text: "text-amber-700 dark:text-amber-400" }, terkirim: { label: "Terkirim", bg: "bg-emerald-100 dark:bg-emerald-900/20", text: "text-emerald-800 dark:text-emerald-400" } }[status];
-  return <View className={`px-2 py-0.5 rounded-full ${cfg.bg}`}><Text className={`text-xs font-medium ${cfg.text}`}>{cfg.label}</Text></View>;
+  return <View className={`px-2 py-0.5 rounded-md ${cfg.bg}`}><Text className={`text-xs font-medium ${cfg.text}`}>{cfg.label}</Text></View>;
 }
 function formatDate(iso: string) { return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }); }
 function mediaUrl(m: Media) { return resolveAvatarUrl(m.url) ?? undefined; }
@@ -266,38 +266,38 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
         <Text className="text-lg font-bold text-foreground">{editingId ? "Edit" : "Buat"} {NAMA_KATEGORI[kategori]}{editingId ? "" : " Baru"}</Text>
 
         {formMessage ? (
-          <View className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-4 py-3 flex-row items-center gap-2">
+          <View className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-md px-4 py-3 flex-row items-center gap-2">
             <CheckCircle size={16} color="#059669" /><Text className="text-sm text-emerald-800 flex-1">{formMessage}</Text>
           </View>
         ) : null}
 
         <View className="gap-1.5">
           <Text className="text-sm font-medium text-foreground">Judul Berita *</Text>
-          <TextInput value={formTitle} onChangeText={setFormTitle} placeholder="Masukkan judul berita" className="bg-input-background border border-border rounded-xl px-4 py-3 text-foreground" />
+          <TextInput value={formTitle} onChangeText={setFormTitle} placeholder="Masukkan judul berita" className="bg-input-background border border-border rounded-md px-4 py-3 text-foreground" />
         </View>
         <View className="gap-1.5">
           <Text className="text-sm font-medium text-foreground">Isi / Narasi</Text>
-          <TextInput value={formDescription} onChangeText={setFormDescription} placeholder="Tulis isi berita secara lengkap..." multiline numberOfLines={6} textAlignVertical="top" className="bg-input-background border border-border rounded-xl px-4 py-3 text-foreground" style={{ minHeight: 120 }} />
+          <TextInput value={formDescription} onChangeText={setFormDescription} placeholder="Tulis isi berita secara lengkap..." multiline numberOfLines={6} textAlignVertical="top" className="bg-input-background border border-border rounded-md px-4 py-3 text-foreground" style={{ minHeight: 120 }} />
         </View>
         <View className="gap-1.5">
           <Text className="text-sm font-medium text-foreground">Link (opsional, boleh lebih dari 1)</Text>
           {editingLinks.map((l) => (
-            <View key={l.id} className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2">
+            <View key={l.id} className="flex-row items-center gap-2 bg-muted rounded-md px-3 py-2">
               <Link2 size={13} color={colors.mutedForeground} /><Text numberOfLines={1} className="text-xs text-foreground flex-1">{l.url}</Text>
               <Pressable onPress={() => handleRemoveLink(l.id)}><X size={13} color={colors.mutedForeground} /></Pressable>
             </View>
           ))}
           <View className="flex-row gap-2">
-            <TextInput value={newLinkUrl} onChangeText={setNewLinkUrl} placeholder="https://..." autoCapitalize="none" className="flex-1 bg-input-background border border-border rounded-xl px-4 py-3 text-foreground" />
-            <Pressable onPress={handleAddLink} disabled={linkSaving || !newLinkUrl.trim()} className="px-4 justify-center rounded-xl border border-border"><Text className="text-sm font-medium text-foreground">Tambah</Text></Pressable>
+            <TextInput value={newLinkUrl} onChangeText={setNewLinkUrl} placeholder="https://..." autoCapitalize="none" className="flex-1 bg-input-background border border-border rounded-md px-4 py-3 text-foreground" />
+            <Pressable onPress={handleAddLink} disabled={linkSaving || !newLinkUrl.trim()} className="px-4 justify-center rounded-md border border-border"><Text className="text-sm font-medium text-foreground">Tambah</Text></Pressable>
           </View>
         </View>
         <View className="gap-1.5">
           <Text className="text-sm font-medium text-foreground">Nama Penulis (opsional)</Text>
-          <TextInput value={formAuthorName} onChangeText={setFormAuthorName} placeholder="Kosongkan utk pakai nama akun ini" className="bg-input-background border border-border rounded-xl px-4 py-3 text-foreground" />
+          <TextInput value={formAuthorName} onChangeText={setFormAuthorName} placeholder="Kosongkan utk pakai nama akun ini" className="bg-input-background border border-border rounded-md px-4 py-3 text-foreground" />
         </View>
         {kategori === "keuangan" ? (
-          <View className="gap-2 border border-border rounded-xl p-4">
+          <View className="gap-2 border border-border rounded-md p-4">
             <Text className="text-sm font-medium text-foreground">Tujuan katalog</Text>
             <Pressable onPress={() => setFormSemuaKatalog((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: formSemuaKatalog }} className="flex-row items-center gap-2">
               <CheckCircle size={20} color={formSemuaKatalog ? "#16a34a" : "#9ca3af"} />
@@ -333,10 +333,10 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
         )}
         <View className="gap-1.5">
           <Text className="text-sm font-medium text-foreground">Tanggal Kegiatan (YYYY-MM-DD)</Text>
-          <TextInput value={formActivityDate} onChangeText={setFormActivityDate} placeholder="2026-08-21" className="bg-input-background border border-border rounded-xl px-4 py-3 text-foreground" />
+          <TextInput value={formActivityDate} onChangeText={setFormActivityDate} placeholder="2026-08-21" className="bg-input-background border border-border rounded-md px-4 py-3 text-foreground" />
         </View>
         {kategori === "acara" ? (
-        <Pressable onPress={() => setFormTampilWebsite((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: formTampilWebsite }} className="flex-row items-start gap-3 border border-border rounded-xl p-4">
+        <Pressable onPress={() => setFormTampilWebsite((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: formTampilWebsite }} className="flex-row items-start gap-3 border border-border rounded-md p-4">
           <CheckCircle size={22} color={formTampilWebsite ? "#16a34a" : "#9ca3af"} />
           <View className="flex-1 gap-0.5">
             <Text className="text-sm font-medium text-foreground">Tampilkan di website yayasan</Text>
@@ -345,13 +345,13 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
         </Pressable>
         ) : null}
 
-        <View className="border border-border rounded-xl p-4 gap-3">
+        <View className="border border-border rounded-md p-4 gap-3">
           <View className="flex-row items-center gap-1.5"><ImageIcon size={14} color={colors.foreground} /><Text className="text-sm font-semibold text-foreground">Media</Text></View>
           <View>
             <Text className="text-xs text-muted-foreground mb-2">Thumbnail (1 gambar sampul)</Text>
             {thumbnail ? (
               <View className="mb-2">
-                <Image source={{ uri: mediaUrl(thumbnail) }} className="w-full h-32 rounded-xl" resizeMode="cover" />
+                <Image source={{ uri: mediaUrl(thumbnail) }} className="w-full h-32 rounded-md" resizeMode="cover" />
                 <Pressable onPress={() => handleRemoveMedia(thumbnail.id)} className="absolute top-1.5 right-1.5 bg-black/60 rounded-full p-1"><X size={12} color="#fff" /></Pressable>
               </View>
             ) : null}
@@ -365,7 +365,7 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
             <View className="flex-row flex-wrap gap-2 mb-2">
               {activityImages.map((img) => (
                 <View key={img.id}>
-                  <Image source={{ uri: mediaUrl(img) }} className="w-20 h-20 rounded-lg" resizeMode="cover" />
+                  <Image source={{ uri: mediaUrl(img) }} className="w-20 h-20 rounded-md" resizeMode="cover" />
                   <Pressable onPress={() => handleRemoveMedia(img.id)} className="absolute -top-1.5 -right-1.5 bg-black/60 rounded-full p-1"><X size={10} color="#fff" /></Pressable>
                 </View>
               ))}
@@ -384,10 +384,10 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
             - hasilnya berita terbit dgn gambar blank/hilang total (laporan
             user, terbukti pas upload >1MB yg makan waktu lumayan). */}
         <View className="flex-row gap-3">
-          <Pressable onPress={handleSaveDraft} disabled={formSaving || uploadingThumb || uploadingActivity || !formTitle.trim()} className="flex-1 flex-row items-center justify-center gap-2 py-3 border border-border rounded-xl">
+          <Pressable onPress={handleSaveDraft} disabled={formSaving || uploadingThumb || uploadingActivity || !formTitle.trim()} className="flex-1 flex-row items-center justify-center gap-2 py-3 border border-border rounded-md">
             <Save size={15} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">{formSaving ? "Menyimpan..." : "Simpan Draft"}</Text>
           </Pressable>
-          <Pressable onPress={handlePublish} disabled={formSaving || uploadingThumb || uploadingActivity || !formTitle.trim()} className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-primary rounded-xl">
+          <Pressable onPress={handlePublish} disabled={formSaving || uploadingThumb || uploadingActivity || !formTitle.trim()} className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-primary rounded-md">
             <Send size={15} color={colors.primaryForeground} /><Text className="text-sm font-semibold text-primary-foreground">{(uploadingThumb || uploadingActivity) ? "Menunggu upload..." : formSaving ? "Memproses..." : "Terbitkan"}</Text>
           </Pressable>
         </View>
@@ -405,11 +405,11 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
       <View className="px-4 py-2 gap-2">
       <View className="flex-row items-center justify-between">
         <Text className="text-base font-bold text-foreground">Kelola Berita</Text>
-        {bisaTulis ? <Pressable onPress={openCreate} className="flex-row items-center gap-1.5 bg-primary px-3 py-2 rounded-xl"><Plus size={15} color={colors.primaryForeground} /><Text className="text-sm font-semibold text-primary-foreground">Tambah</Text></Pressable> : null}
+        {bisaTulis ? <Pressable onPress={openCreate} className="flex-row items-center gap-1.5 bg-primary px-3 py-2 rounded-md"><Plus size={15} color={colors.primaryForeground} /><Text className="text-sm font-semibold text-primary-foreground">Tambah</Text></Pressable> : null}
       </View>
       <View className="flex-row gap-2">
         {(["all", "disetujui", "draft"] as const).map((f) => (
-          <Pressable key={f} onPress={() => setStatusFilter(f)} className={`px-3 py-1.5 rounded-full ${statusFilter === f ? "bg-primary" : "bg-secondary"}`}>
+          <Pressable key={f} onPress={() => setStatusFilter(f)} className={`px-3 py-1.5 rounded-md ${statusFilter === f ? "bg-primary" : "bg-secondary"}`}>
             <Text className={`text-xs font-medium ${statusFilter === f ? "text-primary-foreground" : "text-foreground"}`}>{f === "all" ? "Semua" : f === "disetujui" ? "Terbit" : "Draft"}</Text>
           </Pressable>
         ))}
@@ -439,7 +439,7 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
                   <Text numberOfLines={2} className="font-semibold text-foreground text-sm">{item.title}</Text>
                   <Text className="text-xs text-muted-foreground mt-1">{item.approved_at ? `Terbit: ${formatDate(item.approved_at)}` : `Dibuat: ${formatDate(item.created_at)}`}</Text>
                 </View>
-                {thumb ? <Image source={{ uri: mediaUrl(thumb) }} className="w-16 h-16 rounded-xl" /> : null}
+                {thumb ? <Image source={{ uri: mediaUrl(thumb) }} className="w-16 h-16 rounded-md" /> : null}
               </View>
               <View className="flex-row gap-3 flex-wrap items-center">
                 <Pressable onPress={() => openEdit(item)} className="flex-row items-center gap-1"><Edit2 size={12} color={colors.primary} /><Text className="text-xs text-primary font-medium">Edit</Text></Pressable>

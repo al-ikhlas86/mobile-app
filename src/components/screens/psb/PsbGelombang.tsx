@@ -105,7 +105,7 @@ function TabPengaturan({ g, bisaGoPublik, onChanged, onHapus }: { g: GelombangDe
   return (
     <View className="gap-3">
       <View className="flex-row flex-wrap items-center gap-2"><Text className="text-sm font-semibold text-foreground">Status:</Text><Lencana jenis={g.status} teks={LABEL_GELOMBANG[g.status]} /><Lencana jenis={g.terbit ? "terbuka" : "draft"} teks={g.terbit ? "Diterbitkan" : "Belum diterbitkan"} /><Lencana jenis={g.akses === "privat" ? "belum_buka" : "baru"} teks={g.akses === "privat" ? "Privat" : "Publik"} /></View>
-      {arsip ? <Text className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2">Gelombang ini sudah berakhir atau ditutup (arsip): tautan pendaftarannya mati. Untuk membuka lagi, pakai Perpanjang.</Text> : null}
+      {arsip ? <Text className="text-xs text-muted-foreground bg-muted rounded-md px-3 py-2">Gelombang ini sudah berakhir atau ditutup (arsip): tautan pendaftarannya mati. Untuk membuka lagi, pakai Perpanjang.</Text> : null}
       {g.bisaKelola ? (
         <View className="flex-row flex-wrap gap-2">
           <Button size="sm" variant={g.terbit ? "outline" : "primary"} disabled={sibuk} onPress={() => terbit(!g.terbit)}>{g.terbit ? "Tarik dari publik" : "Terbitkan"}</Button>
@@ -117,7 +117,7 @@ function TabPengaturan({ g, bisaGoPublik, onChanged, onHapus }: { g: GelombangDe
         </View>
       ) : <Text className="text-xs text-muted-foreground">Anda hanya bisa melihat gelombang ini.</Text>}
       {g.akses === "publik" ? (
-        <View className="rounded-lg border border-border p-3 gap-3">
+        <View className="rounded-md border border-border p-3 gap-3">
           <View className="gap-1">
             <Text className="text-sm font-semibold text-foreground">Halaman pendaftaran umum</Text>
             <Lencana jenis={g.goPublik ? "terbuka" : "draft"} teks={g.goPublik ? "GO PUBLIK" : "Belum GO PUBLIK"} />
@@ -147,7 +147,7 @@ function TabPengaturan({ g, bisaGoPublik, onChanged, onHapus }: { g: GelombangDe
       {g.instruksiBayar ? <Text className="text-sm text-foreground"><Text className="font-semibold">Petunjuk pembayaran: </Text>{g.instruksiBayar}</Text> : null}
       <View className="gap-1">
         <Text className="text-sm font-semibold text-foreground">Tautan formulir {g.akses === "privat" ? "(privat: bagikan hanya ke yang berhak)" : "publik"}</Text>
-        <Text selectable className="bg-muted rounded-lg px-2.5 py-2 text-xs text-foreground" style={{ fontFamily: "monospace" }}>{tautan}</Text>
+        <Text selectable className="bg-muted rounded-md px-2.5 py-2 text-xs text-foreground" style={{ fontFamily: "monospace" }}>{tautan}</Text>
         <View className="flex-row flex-wrap gap-2"><Button size="sm" variant="outline" onPress={() => void Share.share({ message: tautan })}>Bagikan tautan</Button><Button size="sm" variant="outline" onPress={() => setTampilQr((x) => !x)}>{tampilQr ? "Sembunyikan QR" : "Tampilkan QR"}</Button></View>
         {tampilQr ? <Image source={api.psbQrSumber(g.id)} accessibilityLabel="QR formulir pendaftaran" style={{ width: 220, height: 220, backgroundColor: "#fff", borderRadius: 8, marginTop: 8 }} resizeMode="contain" /> : null}
         <Text className="text-xs text-muted-foreground">Gelombang publik bisa dibuka setelah diterbitkan, GO PUBLIK ditekan Admin IT, dan daftar online dibuka (keduanya di gelombang ini). Gelombang privat tidak bergantung pada kedua saklar itu.</Text>

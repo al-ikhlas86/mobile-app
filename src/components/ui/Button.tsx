@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Pressable, Text, ActivityIndicator, type PressableProps } from "react-native";
+import { GayaRata, GayaKotak } from "./GayaRata";
 
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "sm" | "md" | "lg";
@@ -39,10 +40,13 @@ export function Button({
   className = "", disabled, ...props
 }: ButtonProps) {
   const isDisabled = disabled || loading;
+  const diRata = useContext(GayaRata);
+  const diKotak = useContext(GayaKotak);
+  const kotakUkuran = diRata || diKotak ? sizeBox[size].replace("rounded-full", "rounded-md") : sizeBox[size];
   return (
     <Pressable
       disabled={isDisabled}
-      className={`flex-row items-center justify-center gap-2 ${variantBg[variant]} ${sizeBox[size]} ${fullWidth ? "w-full" : ""} ${isDisabled ? "opacity-50" : ""} ${className}`}
+      className={`flex-row items-center justify-center gap-2 ${variantBg[variant]} ${kotakUkuran} ${fullWidth ? "w-full" : ""} ${isDisabled ? "opacity-50" : ""} ${className}`}
       {...props}
     >
       {loading && <ActivityIndicator size="small" color="currentColor" />}

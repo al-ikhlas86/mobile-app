@@ -56,7 +56,7 @@ export function KomentarKelas({ tugasId, studentCacheId }: { tugasId: number; st
       {galat ? <Text className="px-4 text-xs text-red-600">{galat}</Text> : null}
       <View className={`${daftar && daftar.length === 0 ? "border-t border-border" : ""} px-3 py-2 flex-row items-center gap-2`}>
         <TextInput value={isi} onChangeText={(v) => setIsi(v.slice(0, MAKS))} placeholder="Tambahkan komentar kelas" placeholderTextColor={colors.mutedForeground} accessibilityLabel="Tambahkan komentar kelas"
-          className="flex-1 bg-input-background border border-border rounded-full px-4 py-2.5 text-sm text-foreground" returnKeyType="send" onSubmitEditing={() => void kirim()} />
+          className="flex-1 bg-input-background border border-border rounded-md px-4 py-2.5 text-sm text-foreground" returnKeyType="send" onSubmitEditing={() => void kirim()} />
         <Pressable onPress={() => void kirim()} disabled={mengirim || isi.trim() === ""} accessibilityLabel="Kirim komentar" hitSlop={8} className={`h-10 w-10 items-center justify-center ${mengirim || isi.trim() === "" ? "opacity-40" : ""}`}>
           {mengirim ? <ActivityIndicator size="small" /> : <Send size={18} color={colors.primary} />}
         </Pressable>
@@ -75,7 +75,7 @@ export function KomentarKelasToggle({ tugasId }: { tugasId: number }) {
         <MessageSquare size={13} color={colors.primary} /><Text className="text-xs font-medium text-primary">Komentar kelas</Text>
         {buka ? <ChevronUp size={13} color={colors.primary} /> : <ChevronDown size={13} color={colors.primary} />}
       </Pressable>
-      {buka ? <View className="mt-2 rounded-xl border border-border bg-card overflow-hidden"><KomentarKelas tugasId={tugasId} /></View> : null}
+      {buka ? <View className="mt-2 rounded-md border border-border bg-card overflow-hidden"><KomentarKelas tugasId={tugasId} /></View> : null}
     </View>
   );
 }

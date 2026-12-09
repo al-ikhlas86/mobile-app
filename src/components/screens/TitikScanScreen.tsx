@@ -24,7 +24,7 @@ interface Kelas { id: number; nama: string; tingkat: string | null; catalog_id: 
 interface BarisRekap { id: number; scanned_at: string; sesuai_jadwal: number | null; jarak_meter: number | null; tipe: string; titik: string; pegawai: string | null }
 
 const hariIni = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10); // WIB
-const input = "bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground";
+const input = "bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground";
 
 export function TitikScanScreen() {
   const insets = useSafeAreaInsets();
@@ -133,7 +133,7 @@ export function TitikScanScreen() {
       <GayaRata.Provider value>
       <View className="flex-1 bg-background">
       <TabRata tab={[{ label: "Titik" }, { label: "Rekap" }]} aktif={tab === "titik" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "titik" : "rekap")} />
-      <View className="px-4 pt-2">{galat ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{galat}</Text></View> : null}</View>
+      <View className="px-4 pt-2">{galat ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{galat}</Text></View> : null}</View>
       <PanelGeser aktif={tab === "titik" ? 0 : 1} onPilih={(i) => setTab(i === 0 ? "titik" : "rekap")} panel={[
         <KeyboardAwareScrollView className="flex-1" nestedScrollEnabled contentContainerStyle={isiHalaman} bottomOffset={20}>
         <Text className="text-xs text-muted-foreground">
@@ -152,7 +152,7 @@ export function TitikScanScreen() {
                 <View className="gap-2.5">
                   <View className="flex-row gap-2">
                     {(["KLS", "CHK"] as const).map((x) => (
-                      <Pressable key={x} onPress={() => setTipe(x)} className={`flex-1 rounded-xl px-3 py-2 items-center ${tipe === x ? "bg-primary" : "bg-muted"}`}>
+                      <Pressable key={x} onPress={() => setTipe(x)} className={`flex-1 rounded-md px-3 py-2 items-center ${tipe === x ? "bg-primary" : "bg-muted"}`}>
                         <Text className={`text-sm ${tipe === x ? "text-primary-foreground" : "text-foreground"}`}>{x === "KLS" ? "Kelas (KLS)" : "Checkpoint (CHK)"}</Text>
                       </Pressable>
                     ))}
@@ -228,7 +228,7 @@ export function TitikScanScreen() {
 
       <Modal visible={qr !== null} transparent animationType="fade" onRequestClose={() => setQr(null)}>
         <Pressable onPress={() => setQr(null)} className="flex-1 items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.6)", padding: 16 }}>
-          <Pressable className="bg-card rounded-2xl items-center" style={{ padding: 20, width: "100%", maxWidth: 320 }}>
+          <Pressable className="bg-card rounded-md items-center" style={{ padding: 20, width: "100%", maxWidth: 320 }}>
             <Text className="font-semibold text-foreground mb-1">{qr?.nama}</Text>
             <Text className="text-xs text-muted-foreground mb-3">{qr?.tipe === "KLS" ? "Tempel di pintu kelas" : "Tempel di titik checkpoint"}</Text>
             {qr ? <Image source={{ uri: qr.dataUrl }} style={{ width: 240, height: 240, backgroundColor: "#fff", borderRadius: 12 }} /> : null}

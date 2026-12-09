@@ -68,7 +68,7 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
   return (
     <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 40, gap: 4 }}>
       {!alumni ? (
-        <Pressable onPress={() => setMenuBuat(true)} accessibilityRole="button" className="flex-row items-center gap-2 self-start rounded-full bg-primary px-4 py-2.5">
+        <Pressable onPress={() => setMenuBuat(true)} accessibilityRole="button" className="flex-row items-center gap-2 self-start rounded-md bg-primary px-4 py-2.5">
           <Plus size={18} color={colors.primaryForeground} /><Text className="text-sm font-medium text-primary-foreground">Buat</Text>
         </Pressable>
       ) : null}
@@ -85,7 +85,7 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
       ) : daftar.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada tugas atau materi di kelas ini.{!alumni ? ' Ketuk "Buat" untuk menambahkan.' : ""}</Text>
       ) : (
-        <View className="rounded-2xl bg-card border border-border overflow-hidden px-3">{daftar.map((b) => (
+        <View className="-mx-4 bg-card border-y border-border px-3">{daftar.map((b) => (
         <Pressable key={b.id} onPress={() => { setBukaId(b.id); setMode("item"); }} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
           <View className="w-10 h-10 rounded-full bg-primary items-center justify-center">{b.jenis === "tugas" ? <ClipboardList size={18} color={colors.primaryForeground} /> : <BookOpen size={18} color={colors.primaryForeground} />}</View>
           <View className="flex-1">
@@ -147,7 +147,7 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
                 <Text className="text-sm text-foreground mt-2">{item.deadline ? `Batas waktu ${tgl(item.deadline)}${item.deadline_jam ? `, ${String(item.deadline_jam).slice(0, 5)} WIB` : ""}` : "Tak ada batas waktu"}</Text>
                 <Text className="text-xs text-muted-foreground mt-1">{item.jumlah_selesai ?? 0} diserahkan · {item.jumlah_dinilai ?? 0} dinilai</Text>
                 {item.deadline && !alumni ? (
-                  <Pressable onPress={() => void ubahKunci()} disabled={kunciSibuk} className="mt-2 flex-row items-center gap-1.5 self-start px-3 py-1.5 rounded-full bg-muted">
+                  <Pressable onPress={() => void ubahKunci()} disabled={kunciSibuk} className="mt-2 flex-row items-center gap-1.5 self-start px-3 py-1.5 rounded-md bg-muted">
                     {item.terkunci ? <Lock size={13} color="#dc2626" /> : <Unlock size={13} color={colors.primary} />}
                     <Text className="text-xs font-medium text-foreground">{item.terkunci ? "Pengumpulan ditutup - ketuk untuk membuka kembali" : Number(item.dibuka_manual) ? "Dibuka kembali - ketuk untuk menutup" : Number(item.kunci_otomatis) ? "Akan ditutup setelah batas waktu" : "Pengumpulan terbuka"}</Text>
                   </Pressable>
@@ -160,8 +160,8 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
           {item.lampiran_filename ? (
             <View className="px-4 pb-4">
               <Text className="text-sm font-medium text-foreground mb-2">Lampiran</Text>
-              <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${item.lampiran_filename}`)} accessibilityRole="link" className="flex-row items-center gap-3 rounded-xl border border-border px-3 py-3">
-                <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center"><FileText size={18} color={colors.primary} /></View>
+              <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${item.lampiran_filename}`)} accessibilityRole="link" className="flex-row items-center gap-3 rounded-md border border-border px-3 py-3">
+                <View className="w-9 h-9 rounded-md bg-primary/10 items-center justify-center"><FileText size={18} color={colors.primary} /></View>
                 <View className="flex-1"><Text numberOfLines={1} className="text-sm text-foreground">{item.lampiran_nama_asli ?? "Lampiran"}</Text>{typeof item.lampiran_ukuran === "number" ? <Text className="text-xs text-muted-foreground">{ukuran(item.lampiran_ukuran)}</Text> : null}</View>
               </Pressable>
             </View>
@@ -226,9 +226,9 @@ function PekerjaanSiswa({ item }: { item: Baris }) {
             </Pressable>
             {terbuka ? (
               <View className="px-4 pb-4 gap-3">
-                {s.jawaban_teks ? <Text className="text-sm text-foreground bg-muted rounded-xl px-3 py-2">{s.jawaban_teks}</Text> : null}
+                {s.jawaban_teks ? <Text className="text-sm text-foreground bg-muted rounded-md px-3 py-2">{s.jawaban_teks}</Text> : null}
                 {s.jawaban_lampiran_filename ? (
-                  <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${s.jawaban_lampiran_filename}`)} className="flex-row items-center gap-3 rounded-xl border border-border px-3 py-2.5">
+                  <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${s.jawaban_lampiran_filename}`)} className="flex-row items-center gap-3 rounded-md border border-border px-3 py-2.5">
                     <FileText size={18} color={colors.primary} />
                     <View className="flex-1"><Text numberOfLines={1} className="text-sm text-foreground">{s.jawaban_lampiran_nama_asli ?? "Lampiran jawaban"}</Text>{typeof s.jawaban_lampiran_ukuran === "number" ? <Text className="text-xs text-muted-foreground">{ukuran(s.jawaban_lampiran_ukuran)}</Text> : null}</View>
                   </Pressable>
@@ -237,10 +237,10 @@ function PekerjaanSiswa({ item }: { item: Baris }) {
                 {!alumni ? (
                   <View className="gap-2">
                     <View className="flex-row gap-2">
-                      <TextInput value={d.nilai} maxLength={10} onChangeText={(v) => setDraf((x) => ({ ...x, [s.student_cache_id]: { ...d, nilai: v } }))} placeholder="Nilai" placeholderTextColor={colors.mutedForeground} accessibilityLabel={`Nilai ${s.nama}`} className="w-24 bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground" />
-                      <TextInput value={d.catatan} onChangeText={(v) => setDraf((x) => ({ ...x, [s.student_cache_id]: { ...d, catatan: v } }))} placeholder="Catatan (opsional)" placeholderTextColor={colors.mutedForeground} accessibilityLabel={`Catatan ${s.nama}`} className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground" />
+                      <TextInput value={d.nilai} maxLength={10} onChangeText={(v) => setDraf((x) => ({ ...x, [s.student_cache_id]: { ...d, nilai: v } }))} placeholder="Nilai" placeholderTextColor={colors.mutedForeground} accessibilityLabel={`Nilai ${s.nama}`} className="w-24 bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground" />
+                      <TextInput value={d.catatan} onChangeText={(v) => setDraf((x) => ({ ...x, [s.student_cache_id]: { ...d, catatan: v } }))} placeholder="Catatan (opsional)" placeholderTextColor={colors.mutedForeground} accessibilityLabel={`Catatan ${s.nama}`} className="flex-1 bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground" />
                     </View>
-                    <Pressable onPress={() => void simpan(s)} disabled={menyimpan === s.student_cache_id} className={`self-start rounded-full bg-primary px-4 py-2 ${menyimpan === s.student_cache_id ? "opacity-60" : ""}`}>
+                    <Pressable onPress={() => void simpan(s)} disabled={menyimpan === s.student_cache_id} className={`self-start rounded-md bg-primary px-4 py-2 ${menyimpan === s.student_cache_id ? "opacity-60" : ""}`}>
                       <Text className="text-sm font-medium text-primary-foreground">{menyimpan === s.student_cache_id ? "Menyimpan..." : "Simpan nilai"}</Text>
                     </Pressable>
                   </View>

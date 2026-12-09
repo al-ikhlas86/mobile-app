@@ -253,7 +253,7 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
 
           <Card padding="sm" onPress={() => onNavigate("presensi-admin-tu")}>
             <View className="flex-row items-center gap-3">
-              <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center">
+              <View className="w-9 h-9 rounded-md bg-primary/10 items-center justify-center">
                 <ClipboardList size={16} color={colors.primary} />
               </View>
               <View className="flex-1">
@@ -270,11 +270,11 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
               {todayRecord ? <Badge variant={badgeVariantForStatus(todayRecord.status)}>{todayRecord.status}</Badge> : <Badge variant="warning">Belum Presensi</Badge>}
             </View>
             <View className="flex-row gap-4">
-              <View className="flex-1 items-center p-3 bg-muted rounded-xl gap-1">
+              <View className="flex-1 items-center p-3 bg-muted rounded-md gap-1">
                 <Text className="text-xs text-muted-foreground">Jam Masuk</Text>
                 <Text className="text-base font-bold text-foreground">{todayRecord?.check_in_time ? `${todayRecord.check_in_time} WIB` : "—"}</Text>
               </View>
-              <View className="flex-1 items-center p-3 bg-muted rounded-xl gap-1">
+              <View className="flex-1 items-center p-3 bg-muted rounded-md gap-1">
                 <Text className="text-xs text-muted-foreground">Jam Pulang</Text>
                 <Text className="text-base font-bold text-foreground">{todayRecord?.check_out_time ? `${todayRecord.check_out_time} WIB` : "—"}</Text>
               </View>
@@ -286,15 +286,15 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
               <Text className="text-sm font-semibold text-foreground mb-1">Statistik {MONTH_NAMES[new Date().getMonth()]} {new Date().getFullYear()}</Text>
               <Text className="text-xs text-muted-foreground mb-4">Sumber: sistem Absen sekolah, sama dengan yang dilihat admin.</Text>
               <View className="flex-row gap-3">
-                <View className="flex-1 items-center p-3 bg-primary/10 rounded-xl gap-1">
+                <View className="flex-1 items-center p-3 bg-primary/10 rounded-md gap-1">
                   <Text className="text-xl font-bold text-primary">{statistik.attendance_percentage}%</Text>
                   <Text className="text-xs text-muted-foreground text-center">Kehadiran</Text>
                 </View>
-                <View className="flex-1 items-center p-3 bg-muted rounded-xl gap-1">
+                <View className="flex-1 items-center p-3 bg-muted rounded-md gap-1">
                   <Text className="text-xl font-bold text-foreground">{statistik.days_present}/{statistik.total_active_days}</Text>
                   <Text className="text-xs text-muted-foreground text-center">Hari Hadir</Text>
                 </View>
-                <View className="flex-1 items-center p-3 bg-muted rounded-xl gap-1">
+                <View className="flex-1 items-center p-3 bg-muted rounded-md gap-1">
                   <Text className="text-xl font-bold text-foreground">{statistik.late_disabled ? "—" : statistik.late_count}</Text>
                   <Text className="text-xs text-muted-foreground text-center">Kali Telat</Text>
                 </View>
@@ -348,7 +348,7 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
               </View>
               <View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Unggah Bukti Foto (Surat Dokter/Izin) - opsional</Text>
-                <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
+                <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-md px-3 py-3">
                   <Paperclip size={15} color={colors.mutedForeground} />
                   <Text className="text-sm text-muted-foreground flex-1" numberOfLines={1}>{izinFoto ? izinFoto.name : "Pilih file foto..."}</Text>
                 </Pressable>

@@ -61,7 +61,7 @@ function CommentRow({ comment, canModerate, isMine, onReply, onLike, onDelete, o
           {avatar ? <Image key={reloadGen} source={{ uri: avatar }} className="w-full h-full" /> : <Text className="text-[10px] font-bold text-foreground">{initials(comment.full_name)}</Text>}
         </View>
         <View className="flex-1 gap-1.5">
-          <TextInput value={draft} onChangeText={setDraft} multiline className="bg-input-background border border-border rounded-xl px-3 py-2 text-sm text-foreground" />
+          <TextInput value={draft} onChangeText={setDraft} multiline className="bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground" />
           <View className="flex-row gap-3">
             <Pressable onPress={() => { setEditing(false); setDraft(comment.comment); }}><Text className="text-xs text-muted-foreground">Batal</Text></Pressable>
             <Pressable onPress={() => { if (draft.trim()) { onEdit(draft.trim()); setEditing(false); } }}><Text className="text-xs text-primary font-semibold">Simpan</Text></Pressable>
@@ -76,7 +76,7 @@ function CommentRow({ comment, canModerate, isMine, onReply, onLike, onDelete, o
       <View className="w-7 h-7 rounded-full bg-secondary items-center justify-center overflow-hidden">
         {avatar ? <Image key={reloadGen} source={{ uri: avatar }} className="w-full h-full" /> : <Text className="text-[10px] font-bold text-foreground">{initials(comment.full_name)}</Text>}
       </View>
-      <Pressable onPress={() => setExpanded((v) => !v)} className="flex-1 bg-muted rounded-xl px-3 py-2">
+      <Pressable onPress={() => setExpanded((v) => !v)} className="flex-1 bg-muted rounded-md px-3 py-2">
         <Text className="text-xs font-semibold text-foreground">{comment.full_name}</Text>
         <Text className="text-sm text-foreground">{comment.comment}</Text>
         {comment.is_edited && <Text className="text-[10px] text-muted-foreground mt-0.5">(diubah)</Text>}
@@ -211,13 +211,13 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
 
       <View className="px-4 py-5 gap-4">
         {post.category ? (
-          <View className="self-start flex-row items-center gap-1 bg-primary/10 px-2.5 py-1 rounded-full">
+          <View className="self-start flex-row items-center gap-1 bg-primary/10 px-2.5 py-1 rounded-md">
             <Tag size={10} color={colors.primary} /><Text className="text-xs text-primary font-medium">{post.category}</Text>
           </View>
         ) : null}
 
         {post.kategori === "keuangan" ? (
-          <View className="self-start px-2.5 py-1 rounded-full bg-primary/10"><Text className="text-xs font-semibold text-primary">Berita Keuangan{post.katalog && post.katalog.length > 0 ? ` · ${post.katalog.map((k) => k.nama).join(", ")}` : ""}</Text></View>
+          <View className="self-start px-2.5 py-1 rounded-md bg-primary/10"><Text className="text-xs font-semibold text-primary">Berita Keuangan{post.katalog && post.katalog.length > 0 ? ` · ${post.katalog.map((k) => k.nama).join(", ")}` : ""}</Text></View>
         ) : null}
         <Text className="text-xl font-bold text-foreground">{post.title}</Text>
 
@@ -247,7 +247,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {activityImages.map((img) => (
                 <Pressable key={img.id} onPress={() => setLightbox(resolveAvatarUrl(img.url))} className="mr-2">
-                  <Image key={reloadGen} source={{ uri: resolveAvatarUrl(img.url) ?? undefined }} className="w-40 h-40 rounded-xl" resizeMode="cover" />
+                  <Image key={reloadGen} source={{ uri: resolveAvatarUrl(img.url) ?? undefined }} className="w-40 h-40 rounded-md" resizeMode="cover" />
                 </Pressable>
               ))}
             </ScrollView>
@@ -264,15 +264,15 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
 
         <View className="gap-3">
           <Text className="text-sm font-semibold text-foreground">Komentar</Text>
-          {moderationMessage ? <Text className="text-xs text-center text-primary bg-primary/10 rounded-lg py-2">{moderationMessage}</Text> : null}
+          {moderationMessage ? <Text className="text-xs text-center text-primary bg-primary/10 rounded-md py-2">{moderationMessage}</Text> : null}
           {replyingTo && (
-            <View className="flex-row items-center justify-between bg-muted rounded-lg px-3 py-1.5">
+            <View className="flex-row items-center justify-between bg-muted rounded-md px-3 py-1.5">
               <Text className="text-xs text-muted-foreground">Membalas <Text className="font-semibold text-foreground">{replyingTo.full_name}</Text></Text>
               <Pressable onPress={() => setReplyingTo(null)}><X size={13} color={colors.mutedForeground} /></Pressable>
             </View>
           )}
           {post.blocked_from_commenting ? (
-            <View className="flex-row items-center gap-2 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3">
+            <View className="flex-row items-center gap-2 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3">
               <Ban size={16} color="#ef4444" />
               <Text className="text-xs text-red-600 dark:text-red-400 flex-1">Admin memblokir Anda untuk berkomentar.</Text>
             </View>
@@ -282,9 +282,9 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
                 value={newComment}
                 onChangeText={setNewComment}
                 placeholder={replyingTo ? `Balas ${replyingTo.full_name}...` : "Tulis komentar..."}
-                className="flex-1 bg-muted border border-border rounded-xl px-4 py-2.5 text-sm text-foreground"
+                className="flex-1 bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground"
               />
-              <Pressable onPress={handleAddComment} disabled={commentSaving || !newComment.trim()} className="w-10 h-10 rounded-xl bg-primary items-center justify-center">
+              <Pressable onPress={handleAddComment} disabled={commentSaving || !newComment.trim()} className="w-10 h-10 rounded-md bg-primary items-center justify-center">
                 <Send size={16} color={colors.primaryForeground} />
               </Pressable>
             </View>

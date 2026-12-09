@@ -82,7 +82,7 @@ export function DetailPembayaran() {
   if (!aktif) {
     return (
       <View className="flex-1 items-center justify-center bg-background gap-4 px-8">
-        <View className="w-20 h-20 rounded-2xl bg-primary/10 items-center justify-center"><Wallet size={36} color={colors.primary} /></View>
+        <View className="w-20 h-20 rounded-md bg-primary/10 items-center justify-center"><Wallet size={36} color={colors.primary} /></View>
         <View>
           <Text className="text-lg font-bold text-foreground text-center">Belum Ada Anak Tertaut</Text>
           <Text className="text-sm text-muted-foreground mt-2 text-center">Akun ini belum tertaut ke data anak, jadi data pembayaran belum bisa ditampilkan.</Text>
@@ -133,7 +133,7 @@ export function DetailPembayaran() {
                           {t.jatuh_tempo ? ` · jatuh tempo ${formatTanggal(t.jatuh_tempo)}` : ""}
                         </Text>
                       </View>
-                      <View className={`px-2 py-1 rounded-full ${BADGE[t.status].box}`}>
+                      <View className={`px-2 py-1 rounded-md ${BADGE[t.status].box}`}>
                         <Text className={`text-[10px] font-semibold ${BADGE[t.status].txt}`}>{BADGE[t.status].teks}</Text>
                       </View>
                     </View>

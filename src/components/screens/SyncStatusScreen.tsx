@@ -174,7 +174,7 @@ function HubUnitsSection({ units, onChanged }: { units: HubUnit[]; onChanged: ()
   ]);
   const renderRename = (u: HubUnit) => (
     <View className="gap-2 mt-2">
-      <TextInput value={namaBaru} onChangeText={setNamaBaru} maxLength={100} accessibilityLabel="Nama unit" className="bg-input-background border border-border rounded-lg px-2.5 py-2 text-sm text-foreground" placeholderTextColor={colors.mutedForeground} />
+      <TextInput value={namaBaru} onChangeText={setNamaBaru} maxLength={100} accessibilityLabel="Nama unit" className="bg-input-background border border-border rounded-md px-2.5 py-2 text-sm text-foreground" placeholderTextColor={colors.mutedForeground} />
       <View className="flex-row gap-2">
         <Button size="sm" variant="primary" disabled={busyId === u.id || !namaBaru.trim()} onPress={() => void aksiBiasa(u, () => api.adminRenameHubUnit(u.id, namaBaru.trim()))}>Simpan nama</Button>
         <Button size="sm" variant="outline" onPress={() => setRenameId(null)}>Batal</Button>
@@ -202,7 +202,7 @@ function HubUnitsSection({ units, onChanged }: { units: HubUnit[]; onChanged: ()
           </View>
           <View className="gap-3">
             {pending.map((u) => (
-              <View key={u.id} className="border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10 rounded-xl p-3">
+              <View key={u.id} className="border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10 rounded-md p-3">
                 <Text className="text-sm font-medium text-foreground">{u.name}</Text>
                 <Text className="text-xs text-muted-foreground mb-2">Mendaftar: {formatTanggal(u.created_at)}</Text>
 
@@ -217,7 +217,7 @@ function HubUnitsSection({ units, onChanged }: { units: HubUnit[]; onChanged: ()
                     {tombolBlokir(u)}
                   </View>
                 ) : (
-                  <View className="gap-2 bg-card rounded-lg p-2.5 border border-amber-300 dark:border-amber-700">
+                  <View className="gap-2 bg-card rounded-md p-2.5 border border-amber-300 dark:border-amber-700">
                     <Text className="text-xs font-medium text-foreground">Masuk katalog mana?</Text>
                     {!makingNewCatalog ? (
                       <>
@@ -239,14 +239,14 @@ function HubUnitsSection({ units, onChanged }: { units: HubUnit[]; onChanged: ()
                             onChangeText={setNewCatalogKode}
                             placeholder="Kode (mis. SMP)"
                             maxLength={20}
-                            className="w-24 bg-input-background border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground"
+                            className="w-24 bg-input-background border border-border rounded-md px-2.5 py-1.5 text-xs text-foreground"
                           />
                           <TextInput
                             value={newCatalogNama}
                             onChangeText={setNewCatalogNama}
                             placeholder="Nama (mis. SMP Al-Ikhlas 86)"
                             maxLength={100}
-                            className="flex-1 bg-input-background border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground"
+                            className="flex-1 bg-input-background border border-border rounded-md px-2.5 py-1.5 text-xs text-foreground"
                           />
                         </View>
                         {catalogs.length > 0 && (

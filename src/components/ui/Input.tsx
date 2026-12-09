@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useContext } from "react";
+import { GayaRata, GayaKotak } from "./GayaRata";
 import { View, Text, TextInput, type TextInputProps } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -12,10 +13,13 @@ interface InputProps extends TextInputProps {
 
 export function Input({ label, icon, rightElement, kotak, className = "", secureTextEntry, autoCapitalize, ...props }: InputProps) {
   const { isDark } = useTheme();
+  const diRata = useContext(GayaRata);
+  const diKotak = useContext(GayaKotak);
+  const sudut = diRata || diKotak ? "rounded-md" : "rounded-xl";
   return (
     <View className="flex flex-col gap-1.5">
       {label && <Text className="text-sm font-medium text-foreground">{label}</Text>}
-      <View className={`relative flex-row items-center bg-input-background border-border min-h-[48px] ${kotak ? "border-y" : "border rounded-xl"}`}>
+      <View className={`relative flex-row items-center bg-input-background border-border min-h-[48px] ${kotak ? "border-y" : `border ${sudut}`}`}>
         {icon && <View className="absolute left-3 z-10">{icon}</View>}
         <TextInput
           placeholderTextColor={isDark ? "#A3A3AA" : "#6E776F"}

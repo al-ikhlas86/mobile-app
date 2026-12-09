@@ -194,7 +194,7 @@ export function PresensiAnak() {
               <Text className="text-sm font-semibold text-foreground">{formatDateFull(today)}</Text>
             </View>
             {todayRecord ? (
-              <View className="flex-row items-center justify-between p-4 bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-200 dark:border-green-800">
+              <View className="flex-row items-center justify-between p-4 bg-green-50 dark:bg-green-900/10 rounded-md border border-green-200 dark:border-green-800">
                 <View className="flex-row items-center gap-3">
                   <CheckCircle size={24} color="#16a34a" />
                   <View>
@@ -219,9 +219,9 @@ export function PresensiAnak() {
               <Text className="text-sm font-semibold text-foreground mb-1">Statistik {MONTH_NAMES[new Date().getMonth()]} {new Date().getFullYear()}</Text>
               <Text className="text-xs text-muted-foreground mb-4">Sumber: sistem Absen sekolah, sama dengan yang dilihat admin.</Text>
               <View className="flex-row gap-3">
-                <View className="flex-1 items-center p-3 bg-primary/10 rounded-xl gap-1"><Text className="text-xl font-bold text-primary">{statistik.attendance_percentage}%</Text><Text className="text-xs text-muted-foreground text-center">Kehadiran</Text></View>
-                <View className="flex-1 items-center p-3 bg-muted rounded-xl gap-1"><Text className="text-xl font-bold text-foreground">{statistik.days_present}/{statistik.total_active_days}</Text><Text className="text-xs text-muted-foreground text-center">Hari Hadir</Text></View>
-                <View className="flex-1 items-center p-3 bg-muted rounded-xl gap-1"><Text className="text-xl font-bold text-foreground">{statistik.late_disabled ? "—" : statistik.late_count}</Text><Text className="text-xs text-muted-foreground text-center">Kali Telat</Text></View>
+                <View className="flex-1 items-center p-3 bg-primary/10 rounded-md gap-1"><Text className="text-xl font-bold text-primary">{statistik.attendance_percentage}%</Text><Text className="text-xs text-muted-foreground text-center">Kehadiran</Text></View>
+                <View className="flex-1 items-center p-3 bg-muted rounded-md gap-1"><Text className="text-xl font-bold text-foreground">{statistik.days_present}/{statistik.total_active_days}</Text><Text className="text-xs text-muted-foreground text-center">Hari Hadir</Text></View>
+                <View className="flex-1 items-center p-3 bg-muted rounded-md gap-1"><Text className="text-xl font-bold text-foreground">{statistik.late_disabled ? "—" : statistik.late_count}</Text><Text className="text-xs text-muted-foreground text-center">Kali Telat</Text></View>
               </View>
             </Card>
           ) : (
@@ -266,7 +266,7 @@ export function PresensiAnak() {
               </View>
               <View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Unggah Bukti Foto (Surat Dokter/Izin) - opsional</Text>
-                <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
+                <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-md px-3 py-3">
                   <Paperclip size={15} color={colors.mutedForeground} />
                   <Text className="text-sm text-muted-foreground flex-1" numberOfLines={1}>{izinFoto ? izinFoto.name : "Pilih file foto..."}</Text>
                 </Pressable>

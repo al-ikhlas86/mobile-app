@@ -2,6 +2,7 @@ import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, Linking } from "react-native";
 import { Printer, ChevronLeft, ChevronRight } from "lucide-react-native";
+import { GayaRata } from "../ui/GayaRata";
 import { MatriksKehadiran, type MatrixRow } from "../MatriksKehadiran";
 import { Button } from "../ui/Button";
 import { SimplePicker } from "../ui/SimplePicker";
@@ -103,6 +104,7 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
   const classPickerOptions = classOptions.map((c) => ({ value: `${c.tingkat}|${c.kelas}`, label: c.label }));
 
   return (
+    <GayaRata.Provider value>
     <View className="flex-1 bg-background">
       <View style={{ zIndex: 20 }}>
         <View className="flex-row items-center justify-between bg-card border-b border-border px-3 py-1.5">
@@ -156,5 +158,6 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
         ))}
       </View>
     </View>
+    </GayaRata.Provider>
   );
 }

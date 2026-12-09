@@ -55,7 +55,7 @@ function Foto({ p, tinggi, rasio }: { p: ProdukSeragam; tinggi?: number; rasio?:
 function Chip({ aktif, teks, onPress }: { aktif: boolean; teks: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: aktif }} onPress={onPress}
-      className={`rounded-full border px-3 py-1.5 ${aktif ? "bg-primary border-primary" : "bg-card border-border"}`}>
+      className={`rounded-md border px-3 py-1.5 ${aktif ? "bg-primary border-primary" : "bg-card border-border"}`}>
       <Text className={`text-xs font-medium ${aktif ? "text-primary-foreground" : "text-foreground"}`}>{teks}</Text>
     </Pressable>
   );
@@ -72,7 +72,7 @@ function BarisChip({ semua, pilihan, nilai, onPilih }: { semua: string; pilihan:
 
 function Tombol({ teks, onPress, mati }: { teks: string; onPress: () => void; mati?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" disabled={mati} onPress={onPress} className={`items-center rounded-xl bg-primary py-3 ${mati ? "opacity-50" : ""}`}>
+    <Pressable accessibilityRole="button" disabled={mati} onPress={onPress} className={`items-center rounded-md bg-primary py-3 ${mati ? "opacity-50" : ""}`}>
       <Text className="text-sm font-semibold text-primary-foreground">{teks}</Text>
     </Pressable>
   );
@@ -87,7 +87,7 @@ function DetailProduk({ p, maksBarang, onTambah, onTutup }: { p: ProdukSeragam; 
   const maks = u ? Math.min(u.tersedia, maksBarang) : 1;
   return (
     <Lembar judul={p.nama} onTutup={onTutup}>
-      <View className="rounded-xl overflow-hidden"><Foto p={p} tinggi={208} /></View>
+      <View className="rounded-md overflow-hidden"><Foto p={p} tinggi={208} /></View>
       <Text className="text-xs text-muted-foreground mt-2">{p.kategori}</Text>
       <Text className="text-lg font-bold text-foreground">{u ? formatRupiah(u.harga) : rentangHarga(p, formatRupiah)}</Text>
       {p.deskripsi ? <Text className="text-sm text-muted-foreground mt-1">{p.deskripsi}</Text> : null}
@@ -97,7 +97,7 @@ function DetailProduk({ p, maksBarang, onTambah, onTutup }: { p: ProdukSeragam; 
         {p.ukuran.map((x) => (
           <Pressable key={x.kode} accessibilityRole="button" accessibilityState={{ selected: kode === x.kode, disabled: x.tersedia < 1 }} disabled={x.tersedia < 1}
             onPress={() => { setKode(x.kode); setJumlah(1); }}
-            className={`items-center rounded-lg border px-3 py-1.5 ${kode === x.kode ? "bg-primary border-primary" : "bg-card border-border"} ${x.tersedia < 1 ? "opacity-40" : ""}`}
+            className={`items-center rounded-md border px-3 py-1.5 ${kode === x.kode ? "bg-primary border-primary" : "bg-card border-border"} ${x.tersedia < 1 ? "opacity-40" : ""}`}
             style={{ minWidth: 64 }}>
             <Text className={`text-sm font-bold ${kode === x.kode ? "text-primary-foreground" : "text-foreground"}`}>{x.label}</Text>
             <Text className={`text-[10px] ${kode === x.kode ? "text-primary-foreground" : "text-muted-foreground"}`}>{x.tersedia > 0 ? `stok ${x.tersedia}` : "habis"}</Text>
@@ -122,7 +122,7 @@ function DetailProduk({ p, maksBarang, onTambah, onTutup }: { p: ProdukSeragam; 
       )}
 
       <View className="flex-row items-center mt-4" style={{ gap: 12 }}>
-        <View className="flex-row items-center rounded-xl border border-border">
+        <View className="flex-row items-center rounded-md border border-border">
           <Pressable accessibilityLabel="Kurangi" disabled={jumlah <= 1} onPress={() => setJumlah((n) => n - 1)} className={`p-3 ${jumlah <= 1 ? "opacity-40" : ""}`}><Minus size={14} color={colors.foreground} /></Pressable>
           <Text className="text-sm font-semibold text-foreground text-center" style={{ width: 24 }}>{jumlah}</Text>
           <Pressable accessibilityLabel="Tambah" disabled={!u || jumlah >= maks} onPress={() => setJumlah((n) => n + 1)} className={`p-3 ${!u || jumlah >= maks ? "opacity-40" : ""}`}><Plus size={14} color={colors.foreground} /></Pressable>
@@ -230,19 +230,19 @@ export function SeragamScreen() {
                 const ready = siapStok(p, ukuran);
                 const warna = ready ? WARNA_STATUS.selesai : WARNA_STATUS.hangus;
                 return (
-                  <Pressable key={p.kode} accessibilityRole="button" onPress={() => setBuka(p)} className="rounded-2xl border border-border bg-card overflow-hidden" style={{ width: "48.5%" }}>
+                  <Pressable key={p.kode} accessibilityRole="button" onPress={() => setBuka(p)} className="rounded-md border border-border bg-card overflow-hidden" style={{ width: "48.5%" }}>
                     <View>
                       <Foto p={p} rasio={1} />
                       {!ready && (
                         <View className="absolute inset-0 items-center justify-center bg-black/55">
-                          <View className="rounded-full bg-black/70 px-3 py-1.5"><Text className="text-xs font-bold text-white">{ukuran ? `Ukuran ${ukuran} habis` : "Stok habis"}</Text></View>
+                          <View className="rounded-md bg-black/70 px-3 py-1.5"><Text className="text-xs font-bold text-white">{ukuran ? `Ukuran ${ukuran} habis` : "Stok habis"}</Text></View>
                         </View>
                       )}
                     </View>
                     <View className="p-2.5">
                       <Text className="text-sm font-semibold text-foreground" numberOfLines={2}>{p.nama}</Text>
                       <Text className="text-xs font-bold text-primary mt-0.5">{rentangHarga(p, formatRupiah)}</Text>
-                      <View className={`self-start rounded-full px-2 py-0.5 mt-1.5 ${warna.box}`}><Text className={`text-[10px] font-semibold ${warna.txt}`}>{ready ? "Ready stok" : "Tidak tersedia"}</Text></View>
+                      <View className={`self-start rounded-md px-2 py-0.5 mt-1.5 ${warna.box}`}><Text className={`text-[10px] font-semibold ${warna.txt}`}>{ready ? "Ready stok" : "Tidak tersedia"}</Text></View>
                       <Text className="text-[11px] text-muted-foreground mt-1" numberOfLines={1}>Ukuran {p.ukuran.map((u) => u.label).join(", ")}</Text>
                     </View>
                   </Pressable>
@@ -260,7 +260,7 @@ export function SeragamScreen() {
           <Card key={p.kode}>
             <View className="flex-row items-start justify-between" style={{ gap: 12 }}>
               <Text selectable className="text-base font-bold text-foreground" style={{ letterSpacing: 1 }}>{p.kode}</Text>
-              <View className={`rounded-full px-2 py-1 ${WARNA_STATUS[p.status].box}`}><Text className={`text-[10px] font-semibold ${WARNA_STATUS[p.status].txt}`}>{STATUS_SERAGAM[p.status]}</Text></View>
+              <View className={`rounded-md px-2 py-1 ${WARNA_STATUS[p.status].box}`}><Text className={`text-[10px] font-semibold ${WARNA_STATUS[p.status].txt}`}>{STATUS_SERAGAM[p.status]}</Text></View>
             </View>
             <View className="mt-2">
               {p.items.map((i, n) => <Text key={n} className="text-xs text-foreground">{i.jumlah}x {i.namaProduk} · ukuran {i.ukuran} · {formatRupiah(i.harga)}</Text>)}
@@ -282,7 +282,7 @@ export function SeragamScreen() {
       </GayaRata.Provider>
 
       {tab === "toko" && baris.length > 0 && (
-        <Pressable accessibilityRole="button" onPress={() => setPeriksa(true)} className="mx-4 mb-4 flex-row items-center justify-between rounded-2xl bg-primary px-4 py-3">
+        <Pressable accessibilityRole="button" onPress={() => setPeriksa(true)} className="mx-4 mb-4 flex-row items-center justify-between rounded-md bg-primary px-4 py-3">
           <View className="flex-row items-center" style={{ gap: 8 }}>
             <ShoppingBag size={18} color="#ffffff" />
             <Text className="text-sm font-semibold text-primary-foreground">{jumlahBarang(baris)} barang · {formatRupiah(totalHarga(baris))}</Text>
