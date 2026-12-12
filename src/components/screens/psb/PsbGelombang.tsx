@@ -20,7 +20,7 @@ type Tab = "pendaftar" | "formulir" | "jadwal" | "pengumuman" | "pengaturan";
 const TABS: { id: Tab; teks: string }[] = [{ id: "pendaftar", teks: "Pendaftar" }, { id: "formulir", teks: "Formulir" }, { id: "jadwal", teks: "Jadwal" }, { id: "pengumuman", teks: "Pengumuman" }, { id: "pengaturan", teks: "Pengaturan" }];
 const hariIni = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 
-function TabPengaturan({ g, bisaGoPublik, onChanged, onHapus }: { g: GelombangDetail; bisaGoPublik: boolean; onChanged: () => void; onHapus: () => void }) {
+function TabPengaturan({ g, izin, bisaGoPublik, onChanged, onHapus }: { g: GelombangDetail; izin?: Izin; bisaGoPublik: boolean; onChanged: () => void; onHapus: () => void }) {
   const [mode, setMode] = useState<"lihat" | "ubah" | "salin" | "perpanjang">("lihat");
   const [sibuk, setSibuk] = useState(false);
   const [tampilQr, setTampilQr] = useState(false);
@@ -78,7 +78,7 @@ function TabPengaturan({ g, bisaGoPublik, onChanged, onHapus }: { g: GelombangDe
       </View>
     );
   }
-  if (mode === "ubah") return <FormGelombang awal={g} onBatal={() => setMode("lihat")} onSelesai={() => { setMode("lihat"); onChanged(); }} />;
+  if (mode === "ubah") return <FormGelombang awal={g} izin={izin} onBatal={() => setMode("lihat")} onSelesai={() => { setMode("lihat"); onChanged(); }} />;
   if (mode === "perpanjang") {
     return (
       <View className="gap-3">
@@ -198,7 +198,7 @@ export function PsbGelombang({ id, izin, onKembali }: { id: number; izin?: Izin;
             {bagian === "formulir" ? <TabFormulir g={g} onChanged={() => void muat()} /> : null}
             {bagian === "jadwal" ? <TabJadwal g={g} /> : null}
             {bagian === "pengumuman" ? <TabPengumuman g={g} /> : null}
-            {bagian === "pengaturan" ? <TabPengaturan g={g} bisaGoPublik={izin?.semua ?? false} onChanged={() => void muat()} onHapus={onKembali} /> : null}
+            {bagian === "pengaturan" ? <TabPengaturan g={g} izin={izin} bisaGoPublik={izin?.semua ?? false} onChanged={() => void muat()} onHapus={onKembali} /> : null}
           </Card>
         </Halaman>
       ))} />
