@@ -793,6 +793,8 @@ export const api = {
   // Blokir (tidak bisa mendaftar lagi sampai dibuka) beda dari Tolak/Hapus (boleh mengajukan lagi).
   adminBlockKioskDevice: (id: number) => authedFetch(`/api/admin/kiosk-devices/${id}/block`, { method: "POST" }),
   adminUnblockKioskDevice: (id: number) => authedFetch(`/api/admin/kiosk-devices/${id}/unblock`, { method: "POST" }),
+  // Selengkapnya (Admin IT): materi presentasi sistem; isi dari server (memuat detail keamanan, tidak dibundel di APK).
+  adminSelengkapnya: () => authedFetch("/api/admin/selengkapnya"),
   // Infrastruktur: panduan + tautan unduh. PUBLIK (tanpa token) - sama dengan halaman unduh yang bisa dibuka tanpa login.
   publikUnduhan: async () => {
     try {

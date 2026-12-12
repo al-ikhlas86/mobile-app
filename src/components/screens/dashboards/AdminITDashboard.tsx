@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text } from "react-native";
-import { QrCode, Mail, Users, Shield, HardDrive, FileText, CreditCard, Clock, RefreshCw, GraduationCap, UserCog, MessageCircle, Megaphone, Ban, Activity, History, BarChart3, MessageSquareWarning, MapPin, Users2, Server, Award, Globe, Download, KeyRound, ShieldCheck, UserPlus } from "lucide-react-native";
+import { QrCode, Mail, Users, Shield, HardDrive, FileText, CreditCard, Clock, RefreshCw, GraduationCap, UserCog, MessageCircle, Megaphone, Ban, Activity, History, BarChart3, MessageSquareWarning, MapPin, Users2, Server, Award, Globe, Download, KeyRound, ShieldCheck, UserPlus, Presentation } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
 import { QuickMenuGrid, type MenuCategory } from "../../QuickMenuGrid";
 import { SemuaMenuView } from "../../SemuaMenuView";
@@ -49,6 +49,7 @@ export function AdminITDashboard({ onNavigate }: Props) {
       { label: "Koneksi Bot WhatsApp", icon: <MessageCircle size={20} color="#15803d" />, colorScheme: "green", onPress: () => onNavigate("koneksi-wa-bot") },
       { label: "Perangkat", icon: <Activity size={20} color="#7c3aed" />, colorScheme: "purple", onPress: () => onNavigate("status-sinkronisasi") },
       { label: "Infrastruktur", icon: <Download size={20} color="#4338ca" />, colorScheme: "indigo", onPress: () => onNavigate("infrastruktur") },
+      { label: "Selengkapnya", icon: <Presentation size={20} color="#7c3aed" />, colorScheme: "purple", onPress: () => onNavigate("selengkapnya") },
     ] },
     { title: "Pengguna & Akses", items: [
       { label: "Manajemen Pengguna", icon: <Users size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("manajemen-pengguna") },
