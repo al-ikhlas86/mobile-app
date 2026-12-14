@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useLayoutEffect } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import { View, Text } from "react-native";
 import { Users, CreditCard, FileText, User, GraduationCap, UserCog, RefreshCw, TrendingUp, AlertCircle, BarChart2, History, ArrowUpCircle, ArrowDownCircle } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";

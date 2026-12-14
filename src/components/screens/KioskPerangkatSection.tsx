@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useLayoutEffect } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import { View, Text, Alert, TextInput, Share, Pressable } from "react-native";
 import { Ban, Check, Trash2, Plus, Pencil, UserPlus, ShieldOff, ShieldCheck, CheckSquare, Square, Tablet, Share2, KeyRound } from "lucide-react-native";
 import { Card } from "../ui/Card";

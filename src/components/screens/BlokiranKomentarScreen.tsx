@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useLayoutEffect } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
 import { Sela10 } from "../ui/Sela";
 import { Ban, UserX } from "lucide-react-native";

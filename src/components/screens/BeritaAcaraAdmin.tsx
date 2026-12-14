@@ -3,7 +3,7 @@
 // (galeri HP), bukan <input type=file> web. Select kategori/unit pakai
 // SimplePicker (RN tidak punya <select>).
 // ============================================================
-import React, { useState, useEffect, useLayoutEffect } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, TextInput, Pressable, Image, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";

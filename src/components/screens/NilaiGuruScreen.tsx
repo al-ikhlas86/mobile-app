@@ -592,7 +592,7 @@ function LembarNilai({ kelasId, mapelSourceId, semester }: { kelasId: number; ma
               ))}
             </View>
             {/* kolom nilai - bisa digeser ke samping bila tidak muat */}
-            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator style={{ flex: 1 }}>
+            <ScrollView horizontal nestedScrollEnabled keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator style={{ flex: 1 }}>
               <View>
                 <View style={{ height: HEAD_H, flexDirection: "row", alignItems: "center" }} className="bg-muted">
                   {komponen.map((k) => (

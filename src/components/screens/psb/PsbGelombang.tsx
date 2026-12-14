@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
+import React, { useCallback, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, Pressable, Share, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, AlertTriangle } from "lucide-react-native";

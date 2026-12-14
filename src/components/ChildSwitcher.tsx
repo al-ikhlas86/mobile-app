@@ -40,6 +40,7 @@ export function ChildSwitcher({ children, activeId, onChange }: Props) {
     // (tinggi mengikuti konten), jadi bug ini cuma muncul di sebagian layar.
     <ScrollView
       horizontal
+      nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
       style={{ flexGrow: 0, flexShrink: 0 }}
       contentContainerStyle={{ gap: rata ? 0 : 8, paddingVertical: rata ? 0 : 2, alignItems: "flex-start", flexGrow: children.length <= 2 ? 1 : 0 }}

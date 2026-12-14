@@ -1,5 +1,5 @@
 import { segar } from "../../services/simpananData";
-import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, { useRef, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BarChart3 } from "lucide-react-native";

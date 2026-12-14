@@ -1,7 +1,7 @@
 // Komentar pribadi pada tugas/materi (2026-12-01) - port native dari webview (src/app/components/screens/KomentarPribadi.tsx).
 // Satu utas per (tugas, anak) antara guru pembuat dan orang tua anak itu. Data: backend routes/tugasKomentar.js.
 import { segar } from "../../services/simpananData";
-import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
+import React, { useCallback, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { ChevronDown, ChevronUp, MessageCircle, Send } from "lucide-react-native";
 import { api } from "../../services/api";

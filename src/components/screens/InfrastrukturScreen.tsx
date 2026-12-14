@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
+import React, { useCallback, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Linking, Share, Alert, Pressable } from "react-native";
 import BerkasNative from "../../../modules/berkas-native";
 import { bukaBerkas, ekstensiDari, jenisDari } from "../../services/bukaBerkas";

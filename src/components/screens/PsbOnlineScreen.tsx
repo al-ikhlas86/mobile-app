@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
+import React, { useCallback, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GraduationCap, Plus, AlertTriangle, ChevronRight } from "lucide-react-native";

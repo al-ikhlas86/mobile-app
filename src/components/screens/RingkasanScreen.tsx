@@ -1,5 +1,5 @@
 import { segar } from "../../services/simpananData";
-import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, { useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
 import { Card } from "../ui/Card";
 import { SimplePicker } from "../ui/SimplePicker";

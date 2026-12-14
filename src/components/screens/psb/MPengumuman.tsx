@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
+import React, { useCallback, useState, useLayoutEffect } from "react";
 import { View, Text, Alert, ActivityIndicator, Switch } from "react-native";
 import { Plus, Trash2 } from "lucide-react-native";
 import { Button } from "../../ui/Button";

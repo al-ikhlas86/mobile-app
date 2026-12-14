@@ -1,6 +1,6 @@
-import { segar } from "../../services/simpananData";
-import React, { useEffect, useState, useCallback, useLayoutEffect, useRef } from "react";
-import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share, ScrollView, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
+import { segar, ubahSimpanan } from "../../services/simpananData";
+import React, { useEffect, useState, useCallback, useLayoutEffect } from "react";
+import { View, Text, FlatList, Image, Pressable, ActivityIndicator, RefreshControl, Share } from "react-native";
 import { Sela4 } from "../ui/Sela";
 import { Search, FileText, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { Input } from "../ui/Input";
@@ -9,6 +9,7 @@ import { GambarFokus } from "../ui/GambarFokus";
 import { bacaFokus } from "../../utils/fokusGambar";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useImageReloadGeneration } from "../../services/networkService";
+import { PanelGeser } from "../ui/PanelGeser";
 
 interface Media { media_type: "thumbnail" | "activity"; url: string; fokus_x?: number | null; fokus_y?: number | null; }
 interface BeritaItem {
@@ -82,7 +83,9 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
     const res = await api.beritaAcaraToggleLike(id);
     setLikeBusyId(null);
     if (res.success) {
-      setItems((prev) => prev.map((it) => (it.id === id ? { ...it, liked_by_me: res.data.liked, likes_count: res.data.likes_count } : it)));
+      const ubah = (it: BeritaItem) => (it.id === id ? { ...it, liked_by_me: res.data.liked, likes_count: res.data.likes_count } : it);
+      setItems((prev) => prev.map(ubah));
+      ubahSimpanan<{ data: BeritaItem[] }>("berita", (s) => ({ ...s, data: s.data.map(ubah) }));
     }
   }
 
@@ -98,34 +101,14 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
   const hitung = (k: "acara" | "keuangan") => items.filter((item) => (item.kategori ?? "acara") === k).length;
   const saring = (k: "acara" | "keuangan") => items.filter((item) => (item.kategori ?? "acara") === k && item.title.toLowerCase().includes(search.toLowerCase()));
 
-  // Kedua bagian berdampingan dalam satu penggeser bawaan Android (paging), jadi halaman mengikuti jari.
-  const penggeser = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const tujuanGeser = useRef<number | null>(null); // diisi saat tab diketuk, agar sorotan tab tidak bolak-balik selama meluncur
-  const [lebar, setLebar] = useState(0);
-  function pilih(indeks: number) {
-    setKategori(BAGIAN[indeks].id);
-    tujuanGeser.current = indeks;
-    penggeser.current?.scrollTo({ x: indeks * lebar, animated: true });
-  }
-  function saatGeser(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (!lebar) return;
-    const x = e.nativeEvent.contentOffset.x;
-    if (tujuanGeser.current !== null) {
-      if (Math.abs(x - tujuanGeser.current * lebar) < 2) tujuanGeser.current = null;
-      return;
-    }
-    const bagian = BAGIAN[Math.round(x / lebar)];
-    if (bagian) setKategori(bagian.id);
-  }
-
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
-    <View className="flex-1 bg-background" onLayout={(e) => setLebar(e.nativeEvent.layout.width)}>
+    <View className="flex-1 bg-background">
       <View className="gap-1 pb-1">
         <View className="flex-row" accessibilityRole="tablist">
-          {BAGIAN.map((b, i) => (
-            <Pressable key={b.id} onPress={() => pilih(i)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
+          {BAGIAN.map((b) => (
+            <Pressable key={b.id} onPress={() => setKategori(b.id)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
               className={`flex-1 items-center py-3 border-b ${kategori === b.id ? "bg-primary border-primary" : "bg-card border-border"}`}>
               <Text className={`text-sm font-semibold ${kategori === b.id ? "text-primary-foreground" : "text-foreground"}`}>{b.teks}{hitung(b.id) > 0 ? ` (${hitung(b.id)})` : ""}</Text>
             </Pressable>
@@ -133,20 +116,9 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
         </View>
         <Input kotak placeholder={kategori === "keuangan" ? "Cari berita keuangan..." : "Cari berita acara..."} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
       </View>
-      <ScrollView
-        ref={penggeser}
-        className="flex-1"
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={saatGeser}
-        onScrollBeginDrag={() => { tujuanGeser.current = null; }}
-      >
-        {BAGIAN.map(({ id: bagian }) => (
-          <View key={bagian} style={{ width: lebar }}>
+      <PanelGeser aktif={BAGIAN.findIndex((b) => b.id === kategori)} onPilih={(i) => setKategori(BAGIAN[i].id)} panel={BAGIAN.map(({ id: bagian }) => (
             <FlatList
+              key={bagian}
               className="flex-1"
               nestedScrollEnabled
               keyboardShouldPersistTaps="handled"
@@ -214,9 +186,7 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
                 );
               }}
             />
-          </View>
-        ))}
-      </ScrollView>
+        ))} />
     </View>
   );
 }

@@ -2,7 +2,7 @@
 // KARTU PROFIL WEBSITE (2026-10-26) - port native dari webview. Guru/pegawai mengelola kartunya sendiri untuk halaman
 // Profil Yayasan website. Tampil HANYA bila dicentang DAN disetujui Pengelola Website. Nomor HP/NIP tidak pernah tampil.
 // ============================================================
-import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
+import React, { useCallback, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, TextInput, Pressable, Image, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";

@@ -63,7 +63,7 @@ function Chip({ aktif, teks, onPress }: { aktif: boolean; teks: string; onPress:
 
 function BarisChip({ semua, pilihan, nilai, onPilih }: { semua: string; pilihan: string[]; nilai: string | null; onPilih: (v: string | null) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
+    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
       <Chip aktif={!nilai} teks={semua} onPress={() => onPilih(null)} />
       {pilihan.map((v) => <Chip key={v} aktif={nilai === v} teks={v} onPress={() => onPilih(v)} />)}
     </ScrollView>

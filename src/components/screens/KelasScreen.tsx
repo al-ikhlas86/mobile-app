@@ -220,7 +220,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
         <Pressable onPress={onKembali} hitSlop={8} className="flex-row items-center gap-1.5 mb-2 self-start"><ArrowLeft size={16} color="#fff" /><Text className="text-white/90 text-sm">Semua kelas</Text></Pressable>
         <Text className="text-white text-2xl">{k.judul}</Text>
         <Text className="text-white/90 text-sm">{k.subjudul}{k.jadwal ? ` · ${k.jadwal}` : ""}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
+        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} className="mt-3">
           {tabs.map((t) => (
             <Pressable key={t.id} onPress={() => pindah(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className="px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === t.id ? "#fff" : "transparent" }}>
               <Text className={`text-sm font-medium ${tab === t.id ? "text-white" : "text-white/75"}`}>{t.label}</Text>

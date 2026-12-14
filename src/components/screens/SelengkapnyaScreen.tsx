@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, { useCallback, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -264,7 +264,7 @@ export function SelengkapnyaScreen() {
         <Text className="mt-1 text-sm text-muted-foreground">Ringkasan sistem untuk presentasi: bagaimana semuanya tersambung, apa kelebihannya, dan bagaimana keamanannya dijaga.</Text>
       </View>
       <View className="bg-background">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="py-3" contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} className="py-3" contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
           {bagian.map((x, i) => (
             <Pressable
               key={x.id}

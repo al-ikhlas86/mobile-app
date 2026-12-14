@@ -341,7 +341,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
         {activityImages.length > 0 && (
           <View className="gap-3 mt-2">
             <View className="flex-row items-center gap-1.5"><ImageIcon size={14} color={colors.foreground} /><Text className="text-sm font-semibold text-foreground">Foto Kegiatan</Text></View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
               {activityImages.map((img) => (
                 <Pressable key={img.id} onPress={() => bukaBerkas(resolveAvatarUrl(img.url) ?? "")} className="mr-2">
                   <Image key={reloadGen} source={{ uri: resolveAvatarUrl(img.url) ?? undefined }} className="w-40 h-40 rounded-md" resizeMode="cover" />

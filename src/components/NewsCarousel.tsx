@@ -119,7 +119,7 @@ export function NewsCarousel({ items, loading, onOpenNews }: { items: NewsItem[]
     );
   }
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
       {items.map((item) => (
         <NewsSlide key={item.id} news={item} onPress={() => onOpenNews(String(item.id))} />
       ))}

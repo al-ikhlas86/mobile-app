@@ -112,7 +112,7 @@ export function KelolaTourPanel({ tour, urlSitus, boleh, unggahFrame, terbitkan,
           {t.frames.length === 0 ? (
             <Text className="text-xs text-muted-foreground">Belum ada gambar. Titik ini tampil sebagai &ldquo;Belum tersedia&rdquo; di website.</Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {t.frames.map((f, fi) => (
                 <View key={`${f.ref}-${fi}`} style={{ width: 112 }} className="rounded-lg overflow-hidden border border-border bg-muted">
                   <Image source={{ uri: f.url }} style={{ width: 112, height: 70 }} resizeMode="cover" accessibilityLabel={`Frame ${fi + 1}`} />
