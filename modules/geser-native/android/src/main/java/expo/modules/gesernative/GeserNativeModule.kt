@@ -26,8 +26,8 @@ class GeserNativeModule : Module() {
 //  2. a text field with centred text reports that it can scroll itself, so it never gives a drag back to the scrollers
 //     around it (grade cells: neither sideways nor up and down worked when the finger started on one).
 // When a touch starts on something that really can scroll sideways, the parents are told not to intercept until the
-// direction is known. Once it is, a field that is not being edited lets go of the drag, and the pager stays out only if the
-// scroller can actually move that way.
+// direction is known. Once it is, the field under the finger lets go of the drag (not when the field being edited is
+// pressed and held first: that is text selection), and the pager stays out only if the scroller can actually move that way.
 class TahanGeserView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val ambang = ViewConfiguration.get(context).scaledTouchSlop
   private var awalX = 0f
@@ -53,7 +53,8 @@ class TahanGeserView(context: Context, appContext: AppContext) : ExpoView(contex
         if (dx > ambang || dy > ambang) {
           menunggu = false
           // Clears the field's own "do not intercept" on every view above it, the scrollers included.
-          isian?.takeIf { !it.isFocused }?.parent?.requestDisallowInterceptTouchEvent(false)
+          val cepat = event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout()
+          isian?.takeIf { cepat || !it.isFocused }?.parent?.requestDisallowInterceptTouchEvent(false)
           val arah = if (gerakX < 0) 1 else -1
           tahan = dx >= dy && adaGeserSamping(this, awalX.toInt(), awalY.toInt(), arah)
           if (!tahan) parent?.requestDisallowInterceptTouchEvent(false)
