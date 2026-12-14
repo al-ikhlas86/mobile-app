@@ -41,29 +41,43 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
   const [hitung, setHitung] = useState<Record<number, number>>({});
   const ubah = useCallback((i: number, n: number) => setHitung((h) => ({ ...h, [i]: (h[i] ?? 0) + n })), []);
   const posisi = useRef(aktif);
-  const tujuan = useRef<number | null>(null); // set while gliding to a tapped tab
+  // Page selection may only come from the user's finger. Programmatic scrolls (tab tap, first layout) never change the
+  // selection, so a scroll event can never write back to `aktif` and start a left-right feedback loop (reported on
+  // Notifikasi, 2026-12-14).
+  const dariJari = useRef(false);
+  const lepasJari = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (lepasJari.current) clearTimeout(lepasJari.current); }, []);
 
   useEffect(() => {
     if (!lebar || posisi.current === aktif) return;
     posisi.current = aktif;
-    tujuan.current = aktif;
+    dariJari.current = false; // a tab tap overrides a finger gesture that is still settling
     penggeser.current?.scrollTo({ x: aktif * lebar, animated: true });
   }, [aktif, lebar]);
   useEffect(() => {
     if (lebar) penggeser.current?.scrollTo({ x: posisi.current * lebar, animated: false });
   }, [lebar]);
 
-  function saatGeser(e: NativeSyntheticEvent<NativeScrollEvent>) {
+  function pilihDariX(x: number) {
     if (!lebar) return;
-    const x = e.nativeEvent.contentOffset.x;
-    if (tujuan.current !== null) {
-      if (Math.abs(x - tujuan.current * lebar) < 2) tujuan.current = null;
-      return;
-    }
     const i = Math.round(x / lebar);
     if (i === posisi.current || i < 0 || i >= panel.length) return;
     posisi.current = i;
     onPilih(i);
+  }
+  function saatGeser(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (dariJari.current) pilihDariX(e.nativeEvent.contentOffset.x);
+  }
+  function selesaiGeser(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (!dariJari.current) return;
+    pilihDariX(e.nativeEvent.contentOffset.x);
+    dariJari.current = false;
+  }
+  function jariDiangkat() {
+    // Without momentum (released exactly on a page) there is no momentum-end event: stop listening shortly after.
+    if (lepasJari.current) clearTimeout(lepasJari.current);
+    lepasJari.current = setTimeout(() => { dariJari.current = false; }, 700);
   }
 
   return (
@@ -77,10 +91,11 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
           scrollEnabled={!((hitung[aktif] ?? 0) > 0)}
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentOffset={{ x: aktif * lebar, y: 0 }}
           scrollEventThrottle={16}
           onScroll={saatGeser}
-          onScrollBeginDrag={() => { tujuan.current = null; }}
+          onScrollBeginDrag={() => { if (lepasJari.current) clearTimeout(lepasJari.current); dariJari.current = true; }}
+          onScrollEndDrag={jariDiangkat}
+          onMomentumScrollEnd={selesaiGeser}
           style={ikutIsi ? { height: tinggi[aktif], flexGrow: 0 } : { flex: 1 }}
           contentContainerStyle={ikutIsi ? { alignItems: "flex-start" } : undefined}
         >

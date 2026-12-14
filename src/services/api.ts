@@ -323,7 +323,10 @@ async function authedUpload(path: string, formData: FormData, method: string = "
     return await res.json();
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "AbortError";
-    return { success: false, offline: true, message: timedOut ? "Upload gagal (waktu habis), coba lagi." : "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
+    // The technical reason (e.g. "Network request failed" = the file could not be read or the connection dropped
+    // mid-upload) is appended so a user report tells us which one it was.
+    const rinci = err instanceof Error && err.message ? ` (${err.message.slice(0, 60)})` : "";
+    return { success: false, offline: true, message: timedOut ? "Upload gagal (waktu habis), coba lagi." : `Tidak dapat mengirim berkas ke server. Cek koneksi internet Anda atau pilih foto lain.${rinci}` };
   } finally {
     clearTimeout(timeoutId);
   }

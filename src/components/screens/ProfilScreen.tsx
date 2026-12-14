@@ -2,6 +2,7 @@ import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper, BookOpen, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -103,7 +104,16 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
     if (result.canceled || !result.assets[0]) return;
     setAvatarUploading(true);
     const asset = result.assets[0];
-    const res = await api.uploadAvatar(asset.uri, asset.mimeType ?? "image/jpeg");
+    // Shrink first (same as Kartu Profil): a full camera photo is several MB, which older phones often fail to
+    // read/send in one multipart request. An avatar never needs more than 800 px.
+    let uri = asset.uri;
+    let mime = asset.mimeType ?? "image/jpeg";
+    try {
+      const kecil = await ImageManipulator.manipulateAsync(uri, [{ resize: { width: 800 } }], { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG });
+      uri = kecil.uri; mime = "image/jpeg";
+    } catch { /* send as picked */ }
+    let res = await api.uploadAvatar(uri, mime);
+    if (!res.success && res.offline) res = await api.uploadAvatar(uri, mime); // one retry for a dropped connection
     setAvatarUploading(false);
     if (res.success) {
       const url = resolveAvatarUrl(res.data.avatar_url);
