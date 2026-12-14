@@ -72,8 +72,14 @@ elif sys.argv[1] == "draf":
     if notes:
         rel["releaseNotes"] = [{"language": "id-ID", "text": notes[:500]}]
     cek(requests.put(f"{API}/edits/{eid}/tracks/{track}", headers=H, json={"track": track, "releases": [rel]}), "tracks.update")
+    # Same bundle also goes to Internal testing so the owner's phone (a tester) can try it from Play; testers only.
+    if track != "internal":
+        uji = {"versionCodes": [str(kode)], "status": "completed"}
+        if notes:
+            uji["releaseNotes"] = rel["releaseNotes"]
+        cek(requests.put(f"{API}/edits/{eid}/tracks/internal", headers=H, json={"track": "internal", "releases": [uji]}), "tracks.update internal")
     commit(eid)
-    print(f"DRAF {kode} di {track} (belum dirilis)")
+    print(f"DRAF {kode} di {track} (belum dirilis) + Internal testing (hanya penguji)")
 elif sys.argv[1] == "luncurkan":
     track, fraction, notes = sys.argv[2], float(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else ""
     eid = edit_baru()
