@@ -55,9 +55,16 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
     dariJari.current = false; // a tab tap overrides a finger gesture that is still settling
     penggeser.current?.scrollTo({ x: aktif * lebar, animated: true });
   }, [aktif, lebar]);
-  useEffect(() => {
-    if (lebar) penggeser.current?.scrollTo({ x: posisi.current * lebar, animated: false });
-  }, [lebar]);
+  // Initial / re-measured position. Done from onContentSizeChange (content is laid out by then); a scrollTo straight
+  // after the first mount is ignored on Android because the content is still 0 wide. The old `contentOffset` prop did
+  // this job but re-applied itself on every tab change, so it is gone.
+  const perluAwal = useRef(true);
+  useEffect(() => { perluAwal.current = true; }, [lebar]);
+  function isiTerukur() {
+    if (!perluAwal.current || !lebar) return;
+    perluAwal.current = false;
+    penggeser.current?.scrollTo({ x: posisi.current * lebar, animated: false });
+  }
 
   function pilihDariX(x: number) {
     if (!lebar) return;
@@ -92,6 +99,7 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
+          onContentSizeChange={isiTerukur}
           onScroll={saatGeser}
           onScrollBeginDrag={() => { if (lepasJari.current) clearTimeout(lepasJari.current); dariJari.current = true; }}
           onScrollEndDrag={jariDiangkat}
