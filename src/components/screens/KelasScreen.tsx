@@ -221,7 +221,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
         <Text className="text-white text-2xl">{k.judul}</Text>
         <Text className="text-white/90 text-sm">{k.subjudul}{k.jadwal ? ` · ${k.jadwal}` : ""}</Text>
         <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} className="mt-3">
-          <TabGaris tab={tabs.map((t) => t.label)} aktif={aktif} onPilih={pilih} warna="#fff" kelasTeks="text-white/75" kelasAktif="text-white" />
+          <TabGaris tab={tabs.map((t) => t.label)} aktif={aktif} onPilih={pilih} warna="#fff" warnaTeks="rgba(255,255,255,0.75)" warnaAktif="#ffffff" />
         </ScrollView>
       </View>
     </View>

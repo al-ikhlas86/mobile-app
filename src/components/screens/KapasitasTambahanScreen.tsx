@@ -169,9 +169,9 @@ export function KapasitasTambahanScreen() {
           {results.length === 0 && query.trim().length >= 1 && !searching ? (
             <Text className="text-xs text-muted-foreground">Tidak ada hasil.</Text>
           ) : null}
-          <View className="gap-2">
-            {results.map((p) => (
-              <View key={p.id} className="flex-row items-center gap-3 border border-border rounded-md p-2.5">
+          <View>
+            {results.map((p, i) => (
+              <View key={p.id} className={`flex-row items-center gap-3 border border-border p-2.5 ${i > 0 ? "border-t-0" : ""}`}>
                 <View className="w-8 h-8 rounded-full bg-muted items-center justify-center">
                   <Text className="text-xs font-bold text-muted-foreground">{initials(p.full_name)}</Text>
                 </View>
@@ -199,9 +199,10 @@ export function KapasitasTambahanScreen() {
         ) : holders.length === 0 ? (
           <Text className="text-sm text-muted-foreground text-center py-8">Belum ada yang memegang role ini.</Text>
         ) : (
-          <View className="gap-2.5">
-            {holders.map((h) => (
-              <Card key={h.id} padding="sm">
+          <View>
+            {/* Rows touch each other like the attendance list; only the first one draws its top line. */}
+            {holders.map((h, i) => (
+              <Card key={h.id} padding="sm" className={i > 0 ? "border-t-0" : ""}>
                 <View className="flex-row items-center gap-3">
                   <View className="w-9 h-9 rounded-full bg-primary items-center justify-center">
                     <Text className="text-xs font-bold text-white">{initials(h.full_name)}</Text>

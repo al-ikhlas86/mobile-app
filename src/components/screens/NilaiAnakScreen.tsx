@@ -58,7 +58,7 @@ export function NilaiAnakScreen() {
     <View className="flex-1 bg-background">
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 4 }}>
         <View className="-mx-4"><ChildSwitcher children={children} activeId={activeChildId} onChange={setActiveChildId} /></View>
-        <SiswaNilaiScreen studentCacheId={child.id} studentNama={child.nama} />
+        <SiswaNilaiScreen key={child.id} studentCacheId={child.id} studentNama={child.nama} />
       </ScrollView>
     </View>
     </GayaRata.Provider>

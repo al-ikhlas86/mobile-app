@@ -1,13 +1,13 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useMemo, useState, useLayoutEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
+import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { Receipt, AlertCircle, ChevronDown } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { formatRupiah, formatTanggal, formatPeriodeBulan, formatWaktuPerbarui, tahunAjaranDariPeriode, tahunAjaranBerjalan } from "../../utils/keuanganFormat";
 import { GayaRata } from "../ui/GayaRata";
-import { TabRata } from "../ui/PanelGeser";
+import { Halaman, PanelGeser, TabRata } from "../ui/PanelGeser";
 
 interface Baris { nama: string; bagian: string; jumlah: number; qty: number | null }
 interface Slip {
@@ -25,7 +25,8 @@ export function SlipGajiScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [slips, setSlips] = useState<Slip[]>([]);
-  const [terbuka, setTerbuka] = useState<string | null>(null);
+  // Open slip per academic year; a year not touched yet shows its newest one, so a swipe never shifts the content.
+  const [terbuka, setTerbuka] = useState<Record<string, string | null>>({});
   const [tahunAjaran, setTahunAjaran] = useState<string | null>(null);
 
   useLayoutEffect(() => {
@@ -39,7 +40,6 @@ export function SlipGajiScreen() {
       const daftar = [...new Set(urut.map((x) => tahunAjaranDariPeriode(x.periode)))];
       const awal = daftar.includes(tahunAjaranBerjalan()) ? tahunAjaranBerjalan() : (daftar[0] ?? null);
       setTahunAjaran(awal);
-      setTerbuka(urut.find((x) => tahunAjaranDariPeriode(x.periode) === awal)?.id ?? null);
       setLoading(false);
     }).catch(() => { if (!batal) { setError("Gagal memuat slip gaji. Periksa koneksi internet."); setLoading(false); } });
     return () => { batal = true; };
@@ -50,7 +50,6 @@ export function SlipGajiScreen() {
     slips.forEach((x) => hitung.set(tahunAjaranDariPeriode(x.periode), (hitung.get(tahunAjaranDariPeriode(x.periode)) ?? 0) + 1));
     return [...hitung.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   }, [slips]);
-  const slipTampil = tahunAjaran ? slips.filter((x) => tahunAjaranDariPeriode(x.periode) === tahunAjaran) : slips;
 
   if (loading) {
     return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
@@ -76,22 +75,16 @@ export function SlipGajiScreen() {
     );
   }
 
-  return (
-    <GayaRata.Provider value>
-    <View className="flex-1 bg-background">
-      {daftarTahun.length > 1 && (
-        <TabRata
-          tab={daftarTahun.map(([ta, jumlah]) => ({ label: ta, sub: `${jumlah} slip` }))}
-          aktif={daftarTahun.findIndex(([ta]) => ta === tahunAjaran)}
-          onPilih={(i) => { const ta = daftarTahun[i][0]; setTahunAjaran(ta); setTerbuka(slips.find((x) => tahunAjaranDariPeriode(x.periode) === ta)?.id ?? null); }}
-        />
-      )}
-    <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 48, gap: 4 }}>
-      {slipTampil.map((s) => {
-        const buka = terbuka === s.id;
+  const daftarSlip = (ta: string) => {
+    const tampil = slips.filter((x) => tahunAjaranDariPeriode(x.periode) === ta);
+    const dibuka = ta in terbuka ? terbuka[ta] : (tampil[0]?.id ?? null);
+    return (
+      <Halaman key={ta}>
+        {tampil.map((s) => {
+        const buka = dibuka === s.id;
         return (
           <Card key={s.id} padding="none">
-            <Pressable onPress={() => setTerbuka(buka ? null : s.id)} className="flex-row items-center justify-between gap-3 p-4">
+            <Pressable onPress={() => setTerbuka((t) => ({ ...t, [ta]: buka ? null : s.id }))} className="flex-row items-center justify-between gap-3 p-4">
               <View>
                 <Text className="text-sm font-semibold text-foreground">{formatPeriodeBulan(s.periode)}</Text>
                 <Text className="text-xs text-muted-foreground">Dibayar {formatTanggal(s.tanggal_bayar)}</Text>
@@ -115,8 +108,22 @@ export function SlipGajiScreen() {
             )}
           </Card>
         );
-      })}
-    </ScrollView>
+        })}
+      </Halaman>
+    );
+  };
+  const posisi = Math.max(0, daftarTahun.findIndex(([ta]) => ta === tahunAjaran));
+  const pilihTahun = (i: number) => setTahunAjaran(daftarTahun[i][0]);
+
+  return (
+    <GayaRata.Provider value>
+    <View className="flex-1 bg-background">
+      {daftarTahun.length > 1 ? (
+        <>
+          <TabRata tab={daftarTahun.map(([ta, jumlah]) => ({ label: ta, sub: `${jumlah} slip` }))} aktif={posisi} onPilih={pilihTahun} />
+          <PanelGeser aktif={posisi} onPilih={pilihTahun} panel={daftarTahun.map(([ta]) => daftarSlip(ta))} />
+        </>
+      ) : daftarSlip(daftarTahun[0][0])}
     </View>
     </GayaRata.Provider>
   );

@@ -130,7 +130,7 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
 
       {item.jenis === "tugas" ? (
         <View className="border-b border-border">
-          <TabGaris penuh tab={["Petunjuk", "Pekerjaan siswa"]} aktif={tab === "pekerjaan" ? 1 : 0} onPilih={(n) => setTab(n === 1 ? "pekerjaan" : "petunjuk")} warna={colors.primary} kelasTeks="text-muted-foreground" kelasAktif="text-primary" />
+          <TabGaris penuh tab={["Petunjuk", "Pekerjaan siswa"]} aktif={tab === "pekerjaan" ? 1 : 0} onPilih={(n) => setTab(n === 1 ? "pekerjaan" : "petunjuk")} warna={colors.primary} warnaTeks={colors.mutedForeground} warnaAktif={colors.primary} />
         </View>
       ) : null}
 

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Animated, View, Text, Pressable, ScrollView, StyleSheet, type LayoutChangeEvent, type ScrollViewProps, useWindowDimensions } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet, type LayoutChangeEvent, type ScrollViewProps, useWindowDimensions } from "react-native";
+import Animated, { interpolateColor, useAnimatedStyle, useEvent, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import PagerView, { type PageScrollStateChangedNativeEvent, type PagerViewOnPageSelectedEvent } from "react-native-pager-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -8,31 +9,34 @@ import TahanGeser from "../../../modules/geser-native";
 const PagerAnimasi = Animated.createAnimatedComponent(PagerView);
 
 // Links a tab row to the pager next to it (same screen, or same pager page for nested tabs) so the highlight follows the
-// finger on the UI thread instead of waiting for the swipe to settle and React to re-render.
+// finger. The position is a Reanimated shared value written and read on the UI thread only. It must not go through
+// JavaScript: with RN Animated a re-render in the middle of a swipe drew the previous position for a frame (2026-12-14).
 interface Lingkup {
-  halaman: Animated.Value;
-  sisa: Animated.Value;
+  posisi: SharedValue<number>; // page of the pager, fractional while moving
   jumlah: number; // pages of the pager feeding this scope, 0 = none
   atur: (n: number) => void;
   langganan: (f: () => void) => () => void;
 }
 
-function buatLingkup(awal = 0): Lingkup {
-  const pendengar = new Set<() => void>();
-  const l: Lingkup = {
-    halaman: new Animated.Value(awal),
-    sisa: new Animated.Value(0),
-    jumlah: 0,
-    atur: (n) => { if (l.jumlah !== n) { l.jumlah = n; pendengar.forEach((f) => f()); } },
-    langganan: (f) => { pendengar.add(f); return () => { pendengar.delete(f); }; },
-  };
+function useLingkup(awal: number): Lingkup {
+  const posisi = useSharedValue(awal);
+  const [l] = useState(() => {
+    const pendengar = new Set<() => void>();
+    const baru: Lingkup = {
+      posisi,
+      jumlah: 0,
+      atur: (n) => { if (baru.jumlah !== n) { baru.jumlah = n; pendengar.forEach((f) => f()); } },
+      langganan: (f) => { pendengar.add(f); return () => { pendengar.delete(f); }; },
+    };
+    return baru;
+  });
   return l;
 }
 
 const LingkupTab = createContext<Lingkup | null>(null);
 
 export function LingkupGeser({ children }: { children: React.ReactNode }) {
-  const [l] = useState(() => buatLingkup());
+  const l = useLingkup(0);
   return <LingkupTab.Provider value={l}>{children}</LingkupTab.Provider>;
 }
 
@@ -91,18 +95,18 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
   const halamanAwal = useRef(aktif).current;
 
   const luar = useContext(LingkupTab);
-  const [sendiri] = useState(() => buatLingkup(aktif));
+  const sendiri = useLingkup(aktif);
   const lingkup = luar ?? sendiri;
+  const titik = lingkup.posisi;
   useLayoutEffect(() => {
-    lingkup.halaman.setValue(posisi.current);
-    lingkup.sisa.setValue(0);
+    titik.value = posisi.current;
     lingkup.atur(panel.length);
     return () => lingkup.atur(0);
-  }, [lingkup, panel.length]);
-  const saatGulir = useMemo(
-    () => Animated.event([{ nativeEvent: { position: lingkup.halaman, offset: lingkup.sisa } }], { useNativeDriver: true }),
-    [lingkup],
-  );
+  }, [lingkup, titik, panel.length]);
+  const saatGulir = useEvent<{ position: number; offset: number }>((e) => {
+    "worklet";
+    if (e.eventName.endsWith("onPageScroll")) titik.value = e.position + e.offset;
+  }, ["onPageScroll"]);
 
   // A tab tap (or a parent decision) moves the pager.
   useEffect(() => {
@@ -140,10 +144,6 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
   // would be written back to `aktif` and start a left-right feedback loop (reported on Notifikasi, 2026-12-14).
   function saatPilih(e: PagerViewOnPageSelectedEvent) {
     const i = Math.round(e.nativeEvent.position);
-    if (tujuanProgram.current === null || i === tujuanProgram.current) {
-      lingkup.halaman.setValue(i); // settled: the highlight ends exactly on the page even if a scroll event was missed
-      lingkup.sisa.setValue(0);
-    }
     if (tujuanProgram.current !== null) {
       if (i === tujuanProgram.current) tujuanProgram.current = null;
       return;
@@ -160,7 +160,7 @@ export function PanelGeser({ aktif, onPilih, panel, ikutIsi = false }: Props) {
       offscreenPageLimit={1}
       scrollEnabled={!((hitung[aktif] ?? 0) > 0)}
       onPageSelected={saatPilih}
-      onPageScroll={saatGulir}
+      onPageScroll={saatGulir as any}
       onPageScrollStateChanged={saatStatus}
       style={ikutIsi ? { height: tinggi[aktif] ?? 320 } : { flex: 1 }}
     >
@@ -189,20 +189,26 @@ export interface TabItem {
 
 const LEBAR_PENANDA = 100; // the moving highlight is this wide and scaled to each tab
 
+/** 1 on tab `i`, fading to 0 on its neighbours. */
+function terangnya(posisi: number, i: number) {
+  "worklet";
+  return Math.max(0, 1 - Math.abs(posisi - i));
+}
+
 /**
  * Highlight that slides between tabs. Linked to the pager of the same scope when the counts match (follows the finger);
  * otherwise it glides to `aktif` by itself. `siap` is false until every tab has been measured.
  */
 function useTabGeser(jumlah: number, aktif: number) {
   const luar = useContext(LingkupTab);
-  const [sendiri] = useState(() => buatLingkup(aktif));
+  const sendiri = useSharedValue(aktif);
   const langganan = useCallback((f: () => void) => (luar ? luar.langganan(f) : () => {}), [luar]);
   const terhubung = useSyncExternalStore(langganan, () => luar !== null && luar.jumlah === jumlah);
-  const l = terhubung && luar ? luar : sendiri;
+  const posisi = terhubung && luar ? luar.posisi : sendiri;
   useEffect(() => {
-    if (l !== sendiri) return;
-    Animated.timing(sendiri.halaman, { toValue: aktif, duration: 160, useNativeDriver: true }).start();
-  }, [aktif, l, sendiri]);
+    if (posisi !== sendiri) return;
+    sendiri.value = withTiming(aktif, { duration: 160 });
+  }, [aktif, posisi, sendiri]);
 
   const [letak, setLetak] = useState<Record<number, { x: number; w: number }>>({});
   const ukur = useCallback((i: number) => (e: LayoutChangeEvent) => {
@@ -210,31 +216,56 @@ function useTabGeser(jumlah: number, aktif: number) {
     setLetak((d) => (d[i] && d[i].x === x && d[i].w === w ? d : { ...d, [i]: { x, w } }));
   }, []);
 
-  return useMemo(() => {
+  const { siap, geser, skala } = useMemo(() => {
     const urut = Array.from({ length: jumlah }, (_, i) => i);
-    const siap = jumlah > 1 && urut.every((i) => letak[i] && letak[i].w > 0);
-    const nilai = Animated.add(l.halaman, l.sisa);
-    const antara = (keluar: number[]) => nilai.interpolate({ inputRange: urut, outputRange: keluar, extrapolate: "clamp" });
+    const ada = jumlah > 1 && urut.every((i) => letak[i] && letak[i].w > 0);
     return {
-      siap,
-      letak,
-      ukur,
-      penanda: siap
-        ? {
-            position: "absolute" as const,
-            left: 0,
-            width: LEBAR_PENANDA,
-            transform: [
-              { translateX: antara(urut.map((i) => letak[i].x + letak[i].w / 2 - LEBAR_PENANDA / 2)) },
-              { scaleX: antara(urut.map((i) => letak[i].w / LEBAR_PENANDA)) },
-            ],
-          }
-        : null,
-      /** 1 on tab `i`, fading to 0 on its neighbours. */
-      terang: (i: number) => nilai.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" }),
+      siap: ada,
+      geser: ada ? urut.map((i) => letak[i].x + letak[i].w / 2 - LEBAR_PENANDA / 2) : [],
+      skala: ada ? urut.map((i) => letak[i].w / LEBAR_PENANDA) : [],
     };
-  }, [jumlah, letak, l, ukur]);
+  }, [jumlah, letak]);
+
+  const penanda = useAnimatedStyle(() => {
+    if (!siap) return { opacity: 0, transform: [{ translateX: 0 }, { scaleX: 0 }] };
+    const akhir = geser.length - 1;
+    const p = Math.max(0, Math.min(posisi.value, akhir));
+    const a = Math.floor(p);
+    const b = Math.min(a + 1, akhir);
+    const t = p - a;
+    return { opacity: 1, transform: [{ translateX: geser[a] + (geser[b] - geser[a]) * t }, { scaleX: skala[a] + (skala[b] - skala[a]) * t }] };
+  }, [siap, geser, skala, posisi]);
+
+  return { siap, letak, ukur, posisi, penanda };
 }
+
+// One text layer whose colour follows the highlight: a second copy drawn on top used to wrap differently (2026-12-14).
+function TeksGeser({ posisi, i, dari, ke, gaya, children }: {
+  posisi: SharedValue<number>; i: number; dari: string; ke: string;
+  gaya: object; children: React.ReactNode;
+}) {
+  const warna = useAnimatedStyle(() => ({ color: interpolateColor(terangnya(posisi.value, i), [0, 1], [dari, ke]) }), [posisi, i, dari, ke]);
+  return <Animated.Text numberOfLines={1} style={[gaya, warna]}>{children}</Animated.Text>;
+}
+
+// Icons take their colour as a prop, so two of them cross-fade.
+function IkonGeser({ posisi, i, Icon, dari, ke }: { posisi: SharedValue<number>; i: number; Icon: NonNullable<TabItem["Icon"]>; dari: string; ke: string }) {
+  const biasa = useAnimatedStyle(() => ({ opacity: 1 - terangnya(posisi.value, i) }), [posisi, i]);
+  const nyala = useAnimatedStyle(() => ({ opacity: terangnya(posisi.value, i) }), [posisi, i]);
+  return (
+    <View>
+      <Animated.View style={biasa}><Icon size={15} color={dari} /></Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, nyala]}><Icon size={15} color={ke} /></Animated.View>
+    </View>
+  );
+}
+
+// Sizes match NativeWind's native rem (14): text-sm, text-[10px].
+const GAYA = StyleSheet.create({
+  label: { fontSize: 12.25, lineHeight: 17.5, fontWeight: "600" },
+  sub: { fontSize: 10 },
+  garis: { fontSize: 12.25, lineHeight: 17.5, fontWeight: "500" },
+});
 
 // Tab row in the Berita style: edge to edge, square, the active one filled.
 export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number; onPilih: (indeks: number) => void }) {
@@ -247,33 +278,22 @@ export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number
     baris.current?.scrollTo({ x: Math.max(0, (x ?? 0) - 40), animated: true });
   }, [aktif, x]);
 
-  const isi = ({ label, sub, Icon, angka }: TabItem, nyala: boolean) => (
-    <>
-      {Icon ? <Icon size={15} color={nyala ? colors.primaryForeground : colors.mutedForeground} /> : null}
-      <View className="items-center">
-        <Text className={`text-sm font-semibold ${nyala ? "text-primary-foreground" : "text-foreground"}`}>{label}</Text>
-        {sub ? <Text className={`text-[10px] ${nyala ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{sub}</Text> : null}
-      </View>
-      {angka ? (
-        <View className="bg-amber-500 rounded-full min-w-[18px] h-[18px] px-1 items-center justify-center">
-          <Text className="text-white text-[10px] font-semibold">{angka}</Text>
-        </View>
-      ) : null}
-    </>
-  );
-
   return (
     <ScrollView ref={baris} horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }} accessibilityRole="tablist">
       <View className="flex-row bg-card border-b border-border" style={{ flexGrow: 1 }}>
-        {g.penanda ? <Animated.View pointerEvents="none" style={[g.penanda, { top: 0, bottom: -1, backgroundColor: colors.primary }]} /> : null}
-        {tab.map((t, i) => (
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, width: LEBAR_PENANDA, top: 0, bottom: -1, backgroundColor: colors.primary }, g.penanda]} />
+        {tab.map(({ label, sub, Icon, angka }, i) => (
           <Pressable key={i} onPress={() => onPilih(i)} onLayout={g.ukur(i)} accessibilityRole="tab" accessibilityState={{ selected: i === aktif }} style={{ flexGrow: 1, minWidth: width / tab.length }}
             className={`flex-row items-center justify-center gap-1.5 px-3 py-3 ${!g.siap && i === aktif ? "bg-primary" : ""}`}>
-            {isi(t, !g.siap && i === aktif)}
-            {g.siap ? (
-              <Animated.View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { opacity: g.terang(i) }]}>
-                <View className="flex-1 flex-row items-center justify-center gap-1.5 px-3">{isi(t, true)}</View>
-              </Animated.View>
+            {Icon ? <IkonGeser posisi={g.posisi} i={i} Icon={Icon} dari={colors.mutedForeground} ke={colors.primaryForeground} /> : null}
+            <View className="items-center">
+              <TeksGeser posisi={g.posisi} i={i} dari={colors.foreground} ke={colors.primaryForeground} gaya={GAYA.label}>{label}</TeksGeser>
+              {sub ? <TeksGeser posisi={g.posisi} i={i} dari={colors.mutedForeground} ke={colors.primaryForeground} gaya={GAYA.sub}>{sub}</TeksGeser> : null}
+            </View>
+            {angka ? (
+              <View className="bg-amber-500 rounded-full min-w-[18px] h-[18px] px-1 items-center justify-center">
+                <Text className="text-white text-[10px] font-semibold">{angka}</Text>
+              </View>
             ) : null}
           </Pressable>
         ))}
@@ -283,9 +303,9 @@ export function TabRata({ tab, aktif, onPilih }: { tab: TabItem[]; aktif: number
 }
 
 /** Underlined tab row (class page, task page): same sliding highlight, drawn as a bar under the text. */
-export function TabGaris({ tab, aktif, onPilih, warna, kelasTeks, kelasAktif, penuh = false }: {
+export function TabGaris({ tab, aktif, onPilih, warna, warnaTeks, warnaAktif, penuh = false }: {
   tab: string[]; aktif: number; onPilih: (indeks: number) => void;
-  warna: string; kelasTeks: string; kelasAktif: string;
+  warna: string; warnaTeks: string; warnaAktif: string;
   /** Tabs share the whole width instead of sitting side by side from the left. */
   penuh?: boolean;
 }) {
@@ -295,15 +315,10 @@ export function TabGaris({ tab, aktif, onPilih, warna, kelasTeks, kelasAktif, pe
       {tab.map((label, i) => (
         <Pressable key={i} onPress={() => onPilih(i)} onLayout={g.ukur(i)} accessibilityRole="tab" accessibilityState={{ selected: i === aktif }}
           className="items-center px-4 py-2.5" style={penuh ? { flex: 1 } : undefined}>
-          <Text className={`text-sm font-medium ${!g.siap && i === aktif ? kelasAktif : kelasTeks}`}>{label}</Text>
-          {g.siap ? (
-            <Animated.View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { opacity: g.terang(i) }]}>
-              <View className="flex-1 items-center px-4 py-2.5"><Text className={`text-sm font-medium ${kelasAktif}`}>{label}</Text></View>
-            </Animated.View>
-          ) : null}
+          <TeksGeser posisi={g.posisi} i={i} dari={warnaTeks} ke={warnaAktif} gaya={GAYA.garis}>{label}</TeksGeser>
         </Pressable>
       ))}
-      {g.penanda ? <Animated.View pointerEvents="none" style={[g.penanda, { bottom: 0, height: 3, backgroundColor: warna }]} /> : null}
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, width: LEBAR_PENANDA, bottom: 0, height: 3, backgroundColor: warna }, g.penanda]} />
       {!g.siap ? <View pointerEvents="none" style={{ position: "absolute", bottom: 0, height: 3, backgroundColor: warna, left: g.letak[aktif]?.x ?? 0, width: g.letak[aktif]?.w ?? 0 }} /> : null}
     </View>
   );
@@ -315,7 +330,7 @@ export function useIsiHalaman() {
   return { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32 + insets.bottom, gap: 4 } as const;
 }
 
-export function Halaman({ children, ...props }: ScrollViewProps) {
+export function Halaman({ children, ...props }: ScrollViewProps & { ref?: React.Ref<React.ComponentRef<typeof ScrollView>> }) {
   const isi = useIsiHalaman();
   return (
     <ScrollView className="flex-1" nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={isi} {...props}>

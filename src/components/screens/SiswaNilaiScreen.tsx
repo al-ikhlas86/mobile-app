@@ -1,9 +1,9 @@
 import { segar } from "../../services/simpananData";
-import React, { useEffect, useState, useLayoutEffect } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { AlertCircle, ChevronDown, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
-import { TabRata } from "../ui/PanelGeser";
+import { PanelGeser, TabRata } from "../ui/PanelGeser";
 import { Badge } from "../ui/Badge";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -28,84 +28,47 @@ const WARNA_SIKAP: Record<string, "success" | "info" | "warning" | "error"> = {
 
 // Nilai anak untuk orang tua (2026-10-02) - port native dari webview SiswaNilaiScreen.tsx.
 // Hanya menampilkan lembar yang SUDAH diterbitkan guru/wali kelas - draf & jadwal yang belum
-// tiba tidak pernah dikirim server ke sini. Dirender di dalam ScrollView AkademikSiswaScreen
-// (bersama ChildSwitcher), jadi layar ini TIDAK punya scroll vertikal sendiri.
-export function SiswaNilaiScreen({ studentCacheId, studentNama }: { studentCacheId: number; studentNama: string }) {
-  const colors = useThemeColors();
+// tiba tidak pernah dikirim server ke sini. Dirender di dalam ScrollView NilaiAnakScreen
+// (bersama ChildSwitcher, di-key per anak), jadi layar ini TIDAK punya scroll vertikal sendiri.
+function useRaport(studentCacheId: number, periode: PeriodeOpsi | null, perlu = true) {
   const [memuat, setMemuat] = useState(true);
   const [mati, setMati] = useState(false);
   const [error, setError] = useState("");
   const [hasil, setHasil] = useState<HasilAnak | null>(null);
-  const [pilih, setPilih] = useState<PeriodeOpsi | null>(null);
-  const [terbuka, setTerbuka] = useState<number | null>(null);
 
   useLayoutEffect(() => {
+    if (!perlu) return;
     let batal = false;
-    setMemuat(true);
-    setError("");
-    setMati(false);
-    segar(`raport:${studentCacheId}:${pilih?.tahunSourceId}:${pilih?.semester}`, () => api.raportAnak(studentCacheId, pilih?.tahunSourceId, pilih?.semester), (res: any) => {
+    segar(`raport:${studentCacheId}:${periode?.tahunSourceId}:${periode?.semester}`, () => api.raportAnak(studentCacheId, periode?.tahunSourceId, periode?.semester), (res: any) => {
       if (batal) return;
       if (!res?.success) {
         if (res?.code === "RAPORT_NONAKTIF") setMati(true);
         else setError(res?.message ?? "Gagal memuat nilai.");
       } else {
+        setError("");
         setHasil(res.data);
       }
       setMemuat(false);
     }).catch(() => { if (!batal) { setError("Gagal memuat nilai. Periksa koneksi internet."); setMemuat(false); } });
     return () => { batal = true; };
-  }, [studentCacheId, pilih?.tahunSourceId, pilih?.semester]);
+  }, [studentCacheId, periode?.tahunSourceId, periode?.semester, perlu]);
 
-  // Ganti anak -> kembali ke periode terbaru anak itu.
-  useEffect(() => { setPilih(null); setTerbuka(null); }, [studentCacheId]);
+  return { memuat: memuat && !hasil, mati, error, hasil };
+}
 
-  if (memuat && !hasil) {
-    return <View className="items-center justify-center py-12"><ActivityIndicator color={colors.primary} /></View>;
-  }
-  if (mati) {
-    return (
-      <View className="items-center justify-center gap-3 px-8 py-12">
-        <Award size={32} color={colors.mutedForeground} />
-        <Text className="text-sm text-muted-foreground text-center">Fitur nilai belum tersedia. Akan muncul di sini setelah diaktifkan sekolah.</Text>
-      </View>
-    );
-  }
-  if (error) {
-    return (
-      <Card padding="md"><View className="flex-row items-start gap-2.5">
-        <AlertCircle size={16} color="#dc2626" /><Text className="text-sm text-foreground flex-1">{error}</Text>
-      </View></Card>
-    );
-  }
-  if (!hasil || !hasil.periode) {
-    return (
-      <View className="items-center justify-center gap-3 px-8 py-12">
-        <View className="w-16 h-16 rounded-md bg-primary/10 items-center justify-center"><Award size={30} color={colors.primary} /></View>
-        <Text className="text-base font-semibold text-foreground text-center">Belum Ada Nilai</Text>
-        <Text className="text-sm text-muted-foreground text-center leading-5">
-          Nilai {studentNama} akan muncul di sini setelah diterbitkan oleh guru atau wali kelas. Anda akan mendapat notifikasi.
-        </Text>
-      </View>
-    );
-  }
-
-  const periodeAktif = hasil.periode;
+function Galat({ pesan }: { pesan: string }) {
   return (
-    <View className="gap-1">
-      {hasil.periodeTersedia.length > 1 && (
-        <View className="-mx-4">
-          <TabRata
-            tab={hasil.periodeTersedia.map((p) => ({ label: p.tahunNama, sub: `Semester ${LABEL_SEMESTER[p.semester]}` }))}
-            aktif={hasil.periodeTersedia.findIndex((p) => p.tahunSourceId === periodeAktif.tahunSourceId && p.semester === periodeAktif.semester)}
-            onPilih={(i) => setPilih(hasil.periodeTersedia[i])}
-          />
-        </View>
-      )}
-      {hasil.periodeTersedia.length === 1 && (
-        <Text className="text-xs text-muted-foreground">Tahun ajaran {periodeAktif.tahunNama} · Semester {LABEL_SEMESTER[periodeAktif.semester]}</Text>
-      )}
+    <Card padding="md"><View className="flex-row items-start gap-2.5">
+      <AlertCircle size={16} color="#dc2626" /><Text className="text-sm text-foreground flex-1">{pesan}</Text>
+    </View></Card>
+  );
+}
 
+function IsiRaport({ hasil }: { hasil: HasilAnak }) {
+  const colors = useThemeColors();
+  const [terbuka, setTerbuka] = useState<number | null>(null);
+  return (
+    <>
       {hasil.sikap && (
         <Card padding="md" className="gap-1.5">
           <View className="flex-row items-center justify-between gap-2">
@@ -149,6 +112,71 @@ export function SiswaNilaiScreen({ studentCacheId, studentNama }: { studentCache
           </Card>
         );
       })}
+    </>
+  );
+}
+
+// One swipe page per period. The period already fetched by the parent is passed in, the others load themselves.
+function HalamanPeriode({ studentCacheId, periode, sudah }: { studentCacheId: number; periode: PeriodeOpsi; sudah: HasilAnak | null }) {
+  const colors = useThemeColors();
+  const r = useRaport(studentCacheId, periode, sudah === null);
+  const hasil = sudah ?? r.hasil;
+  return (
+    <View className="px-4 pt-1 gap-1">
+      {hasil ? <IsiRaport hasil={hasil} />
+        : r.error ? <Galat pesan={r.error} />
+        : <View className="items-center justify-center py-12"><ActivityIndicator color={colors.primary} /></View>}
+    </View>
+  );
+}
+
+export function SiswaNilaiScreen({ studentCacheId, studentNama }: { studentCacheId: number; studentNama: string }) {
+  const colors = useThemeColors();
+  const { memuat, mati, error, hasil } = useRaport(studentCacheId, null);
+  const [pilih, setPilih] = useState<number | null>(null);
+
+  if (memuat) {
+    return <View className="items-center justify-center py-12"><ActivityIndicator color={colors.primary} /></View>;
+  }
+  if (mati) {
+    return (
+      <View className="items-center justify-center gap-3 px-8 py-12">
+        <Award size={32} color={colors.mutedForeground} />
+        <Text className="text-sm text-muted-foreground text-center">Fitur nilai belum tersedia. Akan muncul di sini setelah diaktifkan sekolah.</Text>
+      </View>
+    );
+  }
+  if (error && !hasil) return <Galat pesan={error} />;
+  if (!hasil || !hasil.periode) {
+    return (
+      <View className="items-center justify-center gap-3 px-8 py-12">
+        <View className="w-16 h-16 rounded-md bg-primary/10 items-center justify-center"><Award size={30} color={colors.primary} /></View>
+        <Text className="text-base font-semibold text-foreground text-center">Belum Ada Nilai</Text>
+        <Text className="text-sm text-muted-foreground text-center leading-5">
+          Nilai {studentNama} akan muncul di sini setelah diterbitkan oleh guru atau wali kelas. Anda akan mendapat notifikasi.
+        </Text>
+      </View>
+    );
+  }
+
+  const periode = hasil.periodeTersedia;
+  const bawaan = hasil.periode;
+  const sama = (p: PeriodeOpsi) => p.tahunSourceId === bawaan.tahunSourceId && p.semester === bawaan.semester;
+  const posisi = pilih ?? Math.max(0, periode.findIndex(sama));
+  if (periode.length <= 1) {
+    return (
+      <View className="gap-1">
+        <Text className="text-xs text-muted-foreground">Tahun ajaran {bawaan.tahunNama} · Semester {LABEL_SEMESTER[bawaan.semester]}</Text>
+        <IsiRaport hasil={hasil} />
+      </View>
+    );
+  }
+  return (
+    <View className="-mx-4">
+      <TabRata tab={periode.map((p) => ({ label: p.tahunNama, sub: `Semester ${LABEL_SEMESTER[p.semester]}` }))} aktif={posisi} onPilih={setPilih} />
+      <PanelGeser ikutIsi aktif={posisi} onPilih={setPilih} panel={periode.map((p) => (
+        <HalamanPeriode key={`${p.tahunSourceId}-${p.semester}`} studentCacheId={studentCacheId} periode={p} sudah={sama(p) ? hasil : null} />
+      ))} />
     </View>
   );
 }

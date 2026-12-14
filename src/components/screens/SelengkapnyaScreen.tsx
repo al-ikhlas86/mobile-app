@@ -1,6 +1,5 @@
 import React, { useCallback, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AlertTriangle, ArrowDown, ArrowRight, ArrowLeft, Check, X, Circle, ShieldCheck,
   Globe, Smartphone, Server, Network, ScanFace, MessageCircle, Database, Wallet, Camera, MonitorSmartphone, Clock, UserCheck,
@@ -11,7 +10,7 @@ import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { segar } from "../../services/simpananData";
-import { TabRata } from "../ui/PanelGeser";
+import { Halaman, PanelGeser, TabRata } from "../ui/PanelGeser";
 
 // Menu Admin IT "Selengkapnya": materi presentasi sistem. Isi dikirim server (services/materiSelengkapnya.js), bukan dibundel di aplikasi,
 // karena memuat detail keamanan. Padanan layar web SelengkapnyaScreen.tsx: bentuk blok sama.
@@ -221,9 +220,8 @@ function BlokView({ b }: { b: Blok }) {
 }
 
 export function SelengkapnyaScreen() {
-  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const gulir = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const gulir = useRef<Record<number, React.ComponentRef<typeof ScrollView> | null>>({});
   const [bagian, setBagian] = useState<Bagian[] | null>(null);
   const [galat, setGalat] = useState("");
   const [aktif, setAktif] = useState(0);
@@ -237,7 +235,8 @@ export function SelengkapnyaScreen() {
   }, []);
   useLayoutEffect(() => { void muat(); }, [muat]);
 
-  const pindah = (i: number) => { setAktif(i); gulir.current?.scrollTo({ y: 0, animated: false }); };
+  // Tab and button jumps open the section at its top; a swipe keeps each section where it was left.
+  const pindah = (i: number) => { gulir.current[i]?.scrollTo({ y: 0, animated: false }); setAktif(i); };
 
   if (galat) {
     return (
@@ -252,41 +251,47 @@ export function SelengkapnyaScreen() {
   }
 
   const idx = Math.min(aktif, bagian.length - 1);
-  const b = bagian[idx];
-  const sebelum = bagian[idx - 1];
-  const sesudah = bagian[idx + 1];
+  const halaman = bagian.map((b, n) => {
+    const sebelum = bagian[n - 1];
+    const sesudah = bagian[n + 1];
+    return (
+      <Halaman key={b.id} ref={(el: React.ComponentRef<typeof ScrollView> | null) => { gulir.current[n] = el; }}>
+        {n === 0 ? (
+          <View className="-mx-4 -mt-1 border-b border-border bg-primary/10 p-4">
+            <View className="flex-row items-center self-start rounded-md bg-primary/15 px-2.5 py-1" style={{ gap: 6 }}>
+              <ShieldCheck size={13} color={colors.primary} /><Text className="text-[11px] font-bold uppercase text-primary">Khusus Admin IT</Text>
+            </View>
+            <Text className="mt-2 text-xl font-extrabold text-foreground">Ekosistem Al-Ikhlas 86</Text>
+            <Text className="mt-1 text-sm text-muted-foreground">Ringkasan sistem untuk presentasi: bagaimana semuanya tersambung, apa kelebihannya, dan bagaimana keamanannya dijaga.</Text>
+          </View>
+        ) : null}
+        <View className="pt-1" style={{ gap: 8 }}>
+          <View>
+            <Text className="text-xs font-bold uppercase text-primary">Bagian {n + 1} dari {bagian.length}</Text>
+            <Text className="mt-1 text-2xl font-extrabold text-foreground">{b.judul}</Text>
+            <Text className="mt-1 text-sm text-muted-foreground">{b.ringkas}</Text>
+          </View>
+          {b.blok.map((k, i) => <BlokView key={`${b.id}-${i}`} b={k} />)}
+          <View className="border-t border-border pt-4" style={{ gap: 10 }}>
+            {sesudah ? (
+              <Pressable onPress={() => pindah(n + 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-md bg-primary px-4 py-3" style={{ gap: 8 }}>
+                <Text className="text-sm font-semibold text-primary-foreground">{sesudah.judul}</Text><ArrowRight size={16} color={colors.primaryForeground} />
+              </Pressable>
+            ) : null}
+            {sebelum ? (
+              <Pressable onPress={() => pindah(n - 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-md border border-border bg-card px-4 py-3" style={{ gap: 8 }}>
+                <ArrowLeft size={16} color={colors.primary} /><Text className="text-sm font-medium text-foreground">{sebelum.judul}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+      </Halaman>
+    );
+  });
   return (
-    <ScrollView ref={gulir} className="flex-1 bg-background" stickyHeaderIndices={[1]} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
-      <View className="border-b border-border bg-primary/10 p-4">
-        <View className="flex-row items-center self-start rounded-md bg-primary/15 px-2.5 py-1" style={{ gap: 6 }}>
-          <ShieldCheck size={13} color={colors.primary} /><Text className="text-[11px] font-bold uppercase text-primary">Khusus Admin IT</Text>
-        </View>
-        <Text className="mt-2 text-xl font-extrabold text-foreground">Ekosistem Al-Ikhlas 86</Text>
-        <Text className="mt-1 text-sm text-muted-foreground">Ringkasan sistem untuk presentasi: bagaimana semuanya tersambung, apa kelebihannya, dan bagaimana keamanannya dijaga.</Text>
-      </View>
-      <View className="bg-background">
-        <TabRata tab={bagian.map((x) => ({ label: x.judul }))} aktif={idx} onPilih={pindah} />
-      </View>
-      <View className="px-4 pt-2" style={{ gap: 8 }}>
-        <View>
-          <Text className="text-xs font-bold uppercase text-primary">Bagian {idx + 1} dari {bagian.length}</Text>
-          <Text className="mt-1 text-2xl font-extrabold text-foreground">{b.judul}</Text>
-          <Text className="mt-1 text-sm text-muted-foreground">{b.ringkas}</Text>
-        </View>
-        {b.blok.map((k, i) => <BlokView key={`${b.id}-${i}`} b={k} />)}
-        <View className="border-t border-border pt-4" style={{ gap: 10 }}>
-          {sesudah ? (
-            <Pressable onPress={() => pindah(idx + 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-md bg-primary px-4 py-3" style={{ gap: 8 }}>
-              <Text className="text-sm font-semibold text-primary-foreground">{sesudah.judul}</Text><ArrowRight size={16} color="#ffffff" />
-            </Pressable>
-          ) : null}
-          {sebelum ? (
-            <Pressable onPress={() => pindah(idx - 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-md border border-border bg-card px-4 py-3" style={{ gap: 8 }}>
-              <ArrowLeft size={16} color={colors.primary} /><Text className="text-sm font-medium text-foreground">{sebelum.judul}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
-    </ScrollView>
+    <View className="flex-1 bg-background">
+      <TabRata tab={bagian.map((x) => ({ label: x.judul }))} aktif={idx} onPilih={pindah} />
+      <PanelGeser aktif={idx} onPilih={setAktif} panel={halaman} />
+    </View>
   );
 }
