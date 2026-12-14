@@ -12,15 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Ambil token dari kunci akun layanan
+        env:
+          KUNCI: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import os, json
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          c = service_account.Credentials.from_service_account_info(json.loads(os.environ["KUNCI"]), scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          c.refresh(Request())
+          print("::add-mask::" + c.token)
+          open(os.environ["GITHUB_ENV"], "a").write("TOKEN=" + c.token + "\n")
+          PY
       - name: Buka sesi edit, lihat jalur rilis, buang sesi
         env:
-          TOKEN: ${{ steps.auth.outputs.access_token }}
           PKG: com.alikhlas86.mobileapp
         run: |
           base="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG"
