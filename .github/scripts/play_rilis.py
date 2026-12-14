@@ -2,6 +2,8 @@
 
 Usage:
   play_rilis.py unggah <aab> <track> <fraction> <notes>   upload + put on <track> (fraction 1 = full rollout)
+  play_rilis.py draf <aab> <track> <notes>                upload + keep as a DRAFT release (nothing is rolled out; replaces an older draft)
+  play_rilis.py luncurkan <track> <fraction> <notes>      turn the draft release of <track> into a real rollout (needs notes if none were set)
   play_rilis.py naikkan <track> <fraction>                raise the in-progress rollout of <track> (1 = complete it)
 Env: KUNCI = service account JSON, PKG = package name.
 """
@@ -59,6 +61,34 @@ if sys.argv[1] == "unggah":
                      json={"track": track, "releases": [rilis_body([kode], fraction, notes)]}), "tracks.update")
     commit(eid)
     print(f"RILIS {kode} -> {track} (fraction={fraction})")
+elif sys.argv[1] == "draf":
+    aab, track, notes = sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else ""
+    eid = edit_baru()
+    with open(aab, "rb") as f:
+        r = cek(requests.post(f"{UP}/edits/{eid}/bundles?uploadType=media",
+                              headers={**H, "Content-Type": "application/octet-stream"}, data=f), "bundles.upload")
+    kode = r.json()["versionCode"]
+    rel = {"versionCodes": [str(kode)], "status": "draft"}
+    if notes:
+        rel["releaseNotes"] = [{"language": "id-ID", "text": notes[:500]}]
+    cek(requests.put(f"{API}/edits/{eid}/tracks/{track}", headers=H, json={"track": track, "releases": [rel]}), "tracks.update")
+    commit(eid)
+    print(f"DRAF {kode} di {track} (belum dirilis)")
+elif sys.argv[1] == "luncurkan":
+    track, fraction, notes = sys.argv[2], float(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else ""
+    eid = edit_baru()
+    t = cek(requests.get(f"{API}/edits/{eid}/tracks/{track}", headers=H), "tracks.get").json()
+    draf = [r for r in t.get("releases", []) if r.get("status") == "draft"]
+    if not draf:
+        print("Tidak ada rilis draf di", track); sys.exit(1)
+    r0 = draf[0]
+    catatan = notes or (r0.get("releaseNotes") or [{}])[0].get("text", "")
+    if not catatan:
+        print("Catatan rilis kosong: isi catatan"); sys.exit(1)
+    body = rilis_body([int(k) for k in r0["versionCodes"]], fraction, catatan)
+    cek(requests.put(f"{API}/edits/{eid}/tracks/{track}", headers=H, json={"track": track, "releases": [body]}), "tracks.update")
+    commit(eid)
+    print(f"LUNCUR {r0['versionCodes']} -> {track} (fraction={fraction})")
 elif sys.argv[1] == "naikkan":
     track, fraction = sys.argv[2], float(sys.argv[3])
     eid = edit_baru()

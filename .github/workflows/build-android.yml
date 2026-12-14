@@ -151,6 +151,19 @@ jobs:
           cat android/app/build/outputs/apk/release/app-release.apk | ssh -i ~/.ssh/vps_deploy_key -o StrictHostKeyChecking=accept-new ubuntu@alikhlas86.duckdns.org
           rm -f ~/.ssh/vps_deploy_key
 
+      # Draf rilis Play (2026-12-14): tiap build dari main/tag otomatis disimpan sebagai DRAF di jalur production.
+      # Draf TIDAK terlihat pengguna dan tidak mengubah versi yang tayang; baru dirilis saat pemilik bilang "rilis"
+      # (rilis-play.yml aksi=luncurkan). Gagal di sini tidak menggagalkan build.
+      - name: Simpan AAB sebagai draf rilis di Play
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+        continue-on-error: true
+        env:
+          KUNCI: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PKG: com.alikhlas86.mobileapp
+        run: |
+          pip install -q google-auth requests
+          python3 .github/scripts/play_rilis.py draf android/app/build/outputs/bundle/release/app-release.aab production ""
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3

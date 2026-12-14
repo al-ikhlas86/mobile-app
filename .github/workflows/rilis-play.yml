@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       aksi:
-        description: "unggah = kirim AAB baru; naikkan = perbesar rollout yang sedang berjalan"
+        description: "unggah = kirim AAB & langsung rilis; draf = simpan AAB sebagai draf; luncurkan = rilis draf yang ada; naikkan = perbesar rollout"
         type: choice
-        options: [unggah, naikkan]
+        options: [unggah, draf, luncurkan, naikkan]
         default: unggah
       track:
         description: "Jalur Play"
@@ -45,10 +45,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pengaman produksi
-        if: ${{ inputs.track == 'production' && inputs.konfirmasi != 'RILIS' }}
+        if: ${{ inputs.track == 'production' && inputs.aksi != 'draf' && inputs.konfirmasi != 'RILIS' }}
         run: echo "Jalur production butuh konfirmasi = RILIS" && exit 1
       - name: Ambil AAB
-        if: ${{ inputs.aksi == 'unggah' }}
+        if: ${{ inputs.aksi == 'unggah' || inputs.aksi == 'draf' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -66,6 +66,10 @@ jobs:
           pip install -q google-auth requests
           if [ "${{ inputs.aksi }}" = "unggah" ]; then
             python3 .github/scripts/play_rilis.py unggah aab/app-release.aab "${{ inputs.track }}" "${{ inputs.rollout }}" "$CATATAN"
+          elif [ "${{ inputs.aksi }}" = "draf" ]; then
+            python3 .github/scripts/play_rilis.py draf aab/app-release.aab "${{ inputs.track }}" "$CATATAN"
+          elif [ "${{ inputs.aksi }}" = "luncurkan" ]; then
+            python3 .github/scripts/play_rilis.py luncurkan "${{ inputs.track }}" "${{ inputs.rollout }}" "$CATATAN"
           else
             python3 .github/scripts/play_rilis.py naikkan "${{ inputs.track }}" "${{ inputs.rollout }}"
           fi
