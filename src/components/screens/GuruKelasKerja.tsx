@@ -14,7 +14,7 @@ import { KomentarPribadi } from "./KomentarPribadi";
 import type { KunciKelas } from "./kelasTypes";
 import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
-import { PanelGeser } from "../ui/PanelGeser";
+import { PanelGeser, TabGaris } from "../ui/PanelGeser";
 
 interface Baris {
   id: number; jenis: "tugas" | "materi"; judul: string; deskripsi: string | null; tanggal: string; deadline: string | null; deadline_jam: string | null;
@@ -129,12 +129,8 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
       </View>
 
       {item.jenis === "tugas" ? (
-        <View className="flex-row border-b border-border">
-          {([["petunjuk", "Petunjuk"], ["pekerjaan", "Pekerjaan siswa"]] as const).map(([id, label]) => (
-            <Pressable key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} className="flex-1 items-center px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === id ? colors.primary : "transparent" }}>
-              <Text className={`text-sm font-medium ${tab === id ? "text-primary" : "text-muted-foreground"}`}>{label}</Text>
-            </Pressable>
-          ))}
+        <View className="border-b border-border">
+          <TabGaris penuh tab={["Petunjuk", "Pekerjaan siswa"]} aktif={tab === "pekerjaan" ? 1 : 0} onPilih={(n) => setTab(n === 1 ? "pekerjaan" : "petunjuk")} warna={colors.primary} kelasTeks="text-muted-foreground" kelasAktif="text-primary" />
         </View>
       ) : null}
 

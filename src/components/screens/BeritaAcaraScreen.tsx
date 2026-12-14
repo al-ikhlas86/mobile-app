@@ -9,7 +9,7 @@ import { GambarFokus } from "../ui/GambarFokus";
 import { bacaFokus } from "../../utils/fokusGambar";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useImageReloadGeneration } from "../../services/networkService";
-import { PanelGeser } from "../ui/PanelGeser";
+import { PanelGeser, TabRata } from "../ui/PanelGeser";
 
 interface Media { media_type: "thumbnail" | "activity"; url: string; fokus_x?: number | null; fokus_y?: number | null; }
 interface BeritaItem {
@@ -106,14 +106,7 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
   return (
     <View className="flex-1 bg-background">
       <View className="gap-1 pb-1">
-        <View className="flex-row" accessibilityRole="tablist">
-          {BAGIAN.map((b) => (
-            <Pressable key={b.id} onPress={() => setKategori(b.id)} accessibilityRole="tab" accessibilityState={{ selected: kategori === b.id }}
-              className={`flex-1 items-center py-3 border-b ${kategori === b.id ? "bg-primary border-primary" : "bg-card border-border"}`}>
-              <Text className={`text-sm font-semibold ${kategori === b.id ? "text-primary-foreground" : "text-foreground"}`}>{b.teks}{hitung(b.id) > 0 ? ` (${hitung(b.id)})` : ""}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <TabRata tab={BAGIAN.map((b) => ({ label: hitung(b.id) > 0 ? `${b.teks} (${hitung(b.id)})` : b.teks }))} aktif={BAGIAN.findIndex((b) => b.id === kategori)} onPilih={(i) => setKategori(BAGIAN[i].id)} />
         <Input kotak placeholder={kategori === "keuangan" ? "Cari berita keuangan..." : "Cari berita acara..."} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.mutedForeground} />} />
       </View>
       <PanelGeser aktif={BAGIAN.findIndex((b) => b.id === kategori)} onPilih={(i) => setKategori(BAGIAN[i].id)} panel={BAGIAN.map(({ id: bagian }) => (

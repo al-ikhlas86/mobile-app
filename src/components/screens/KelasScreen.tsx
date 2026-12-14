@@ -13,7 +13,7 @@ import { SiswaTugasScreen } from "./SiswaTugasScreen";
 import { SiswaMateriScreen } from "./SiswaMateriScreen";
 import { TEMA_KELAS, type KelasItem, type KunciKelas } from "./kelasTypes";
 import { useThemeColors } from "../../context/ThemeContext";
-import { PanelGeser, KunciGeser, useKunciGeser, TabRata } from "../ui/PanelGeser";
+import { PanelGeser, KunciGeser, useKunciGeser, TabRata, TabGaris } from "../ui/PanelGeser";
 
 interface Props {
   mode: "guru" | "ortu";
@@ -221,11 +221,7 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
         <Text className="text-white text-2xl">{k.judul}</Text>
         <Text className="text-white/90 text-sm">{k.subjudul}{k.jadwal ? ` · ${k.jadwal}` : ""}</Text>
         <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} className="mt-3">
-          {tabs.map((t) => (
-            <Pressable key={t.id} onPress={() => pindah(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} className="px-4 py-2.5" style={{ borderBottomWidth: 3, borderBottomColor: tab === t.id ? "#fff" : "transparent" }}>
-              <Text className={`text-sm font-medium ${tab === t.id ? "text-white" : "text-white/75"}`}>{t.label}</Text>
-            </Pressable>
-          ))}
+          <TabGaris tab={tabs.map((t) => t.label)} aktif={aktif} onPilih={pilih} warna="#fff" kelasTeks="text-white/75" kelasAktif="text-white" />
         </ScrollView>
       </View>
     </View>
