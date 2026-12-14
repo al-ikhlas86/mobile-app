@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, TextInput, ScrollView, ActivityIndicator, Keyboard, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -18,6 +18,7 @@ import {
   type KomponenNilai, LABEL_GRADE, LABEL_SEMESTER, parseNilaiInput, hitungNilaiAkhir, predikatDari, formatNilai,
   formatWaktuDb, defaultJadwalTerbit, warnaPredikat,
 } from "../../utils/nilaiRaport";
+import { segar, tandaiAsal } from "../../services/simpananData";
 
 // Nilai Raport - layar guru / wali kelas / admin (2026-10-02). Port native dari webview
 // NilaiGuruScreen.tsx. SEMUA aturan (siapa boleh isi, nilai akhir, terkunci setelah terbit)
@@ -79,26 +80,35 @@ export function NilaiGuruScreen() {
   const [kelasId, setKelasId] = useState("");
   const [mapel, setMapel] = useState("");
 
-  useEffect(() => {
+  const pilihan = useRef({ kelasId: "", sudah: false });
+  pilihan.current.kelasId = kelasId;
+  useLayoutEffect(() => {
     let batal = false;
-    (async () => {
+    void segar("raport-opsi", async (): Promise<any> => {
       const st: any = await api.raportStatus();
-      if (batal) return;
-      if (!st?.success) { setError(st?.message ?? "Gagal memuat."); setGerbang("ok"); return; }
-      if (!st.data.aktif && !st.data.bisaMengatur) { setGerbang("mati"); return; }
-      const res: any = await api.raportOpsi();
-      if (batal) return;
-      if (!res?.success) {
-        if (res?.code === "RAPORT_NONAKTIF") setGerbang("mati");
-        else { setError(res?.message ?? "Gagal memuat daftar kelas."); setGerbang("ok"); }
-        return;
+      if (!st?.success) return { ...st, message: st?.message ?? "Gagal memuat." };
+      if (!st.data.aktif && !st.data.bisaMengatur) {
+        const mati = { success: true, mati: true };
+        tandaiAsal(mati, "/api/raport/status");
+        return mati;
       }
+      return api.raportOpsi();
+    }, (res: any) => {
+      if (batal) return;
+      if (res?.mati || res?.code === "RAPORT_NONAKTIF") { setGerbang("mati"); return; }
+      if (!res?.success) { setError(res?.message ?? "Gagal memuat daftar kelas."); setGerbang("ok"); return; }
+      setError("");
       setOpsi(res.data);
-      setSemester(res.data.semesterDefault);
-      const k = res.data.kelas[0];
-      if (k) { setKelasId(String(k.kelasId)); setMapel(k.mapel[0] ? String(k.mapel[0].sourceId) : k.bisaSikap ? SENTINEL_SIKAP : ""); }
+      // Pilihan pengguna dipertahankan; bawaan hanya dipakai pertama kali atau bila kelas yang dipilih sudah tidak ada.
+      const ada = (res.data as Opsi).kelas.some((x) => String(x.kelasId) === pilihan.current.kelasId);
+      if (!pilihan.current.sudah) setSemester(res.data.semesterDefault);
+      if (!pilihan.current.sudah || !ada) {
+        const k = (res.data as Opsi).kelas[0];
+        if (k) { setKelasId(String(k.kelasId)); setMapel(k.mapel[0] ? String(k.mapel[0].sourceId) : k.bisaSikap ? SENTINEL_SIKAP : ""); }
+      }
+      pilihan.current.sudah = true;
       setGerbang("ok");
-    })();
+    });
     return () => { batal = true; };
   }, []);
 
@@ -400,23 +410,29 @@ function LembarNilai({ kelasId, mapelSourceId, semester }: { kelasId: number; ma
   const muat = useCallback(async () => {
     setMemuat(true);
     setError("");
-    const res: any = await api.raportLembar({ kelasId, mapelSourceId, semester });
-    if (sudahUnmount.current) return;
-    if (!res?.success) { setError(res?.message ?? "Gagal memuat lembar nilai."); setMemuat(false); return; }
-    setData(res.data);
-    setStatus(res.data.status);
-    const awal: Record<number, Record<string, string>> = {};
-    for (const s of res.data.siswa as BarisSiswa[]) {
-      awal[s.id] = {};
-      for (const k of res.data.komponen as KomponenNilai[]) awal[s.id][k.kode] = s.nilai[k.kode] === null ? "" : String(s.nilai[k.kode]).replace(".", ",");
-    }
-    setTeks(awal);
-    setGalat({});
-    setAkhirServer({});
-    kotor.current.clear();
-    setMemuat(false);
+    await segar(`raport-lembar:${kelasId}:${mapelSourceId}:${semester}`, () => api.raportLembar({ kelasId, mapelSourceId, semester }), (res: any) => {
+      if (sudahUnmount.current) return;
+      setMemuat(false);
+      if (!res?.success) { setError(res?.message ?? "Gagal memuat lembar nilai."); return; }
+      setError("");
+      setData(res.data);
+      setStatus(res.data.status);
+      const awal: Record<number, Record<string, string>> = {};
+      for (const s of res.data.siswa as BarisSiswa[]) {
+        awal[s.id] = {};
+        for (const k of res.data.komponen as KomponenNilai[]) awal[s.id][k.kode] = s.nilai[k.kode] === null ? "" : String(s.nilai[k.kode]).replace(".", ",");
+      }
+      // Sel yang belum tersimpan tidak ditimpa data server (tetap antre untuk disimpan).
+      for (const { studentId, kode } of kotor.current.values()) {
+        const ketikan = teksRef.current[studentId]?.[kode];
+        if (awal[studentId] && ketikan !== undefined) awal[studentId][kode] = ketikan;
+      }
+      setTeks(awal);
+      setGalat({});
+      setAkhirServer({});
+    });
   }, [kelasId, mapelSourceId, semester]);
-  useEffect(() => { muat(); }, [muat]);
+  useLayoutEffect(() => { muat(); }, [muat]);
 
   const komponen: KomponenNilai[] = data?.komponen ?? [];
   const akses: Akses = aksesUntukAlumni(data?.akses ?? { lihat: false, isi: false, ubahStatus: false, tarik: false });
@@ -660,7 +676,7 @@ function RiwayatPanel({ terbuka, setTerbuka, kelasId, mapelSourceId, semester, k
     if (!terbuka) return;
     let batal = false;
     setMemuat(true);
-    api.raportRiwayat({ kelasId, mapelSourceId, semester }).then((res: any) => {
+    void segar(`raport-riwayat:${kelasId}:${mapelSourceId}:${semester}`, () => api.raportRiwayat({ kelasId, mapelSourceId, semester }), (res: any) => {
       if (batal) return;
       setBaris(res?.success ? res.data : []);
       setMemuat(false);
@@ -724,19 +740,22 @@ function LembarSikap({ kelasId, semester }: { kelasId: number; semester: Semeste
   const muat = useCallback(async () => {
     setMemuat(true);
     setError("");
-    const res: any = await api.raportSikap({ kelasId, semester });
-    if (sudahUnmount.current) return;
-    if (!res?.success) { setError(res?.message ?? "Gagal memuat nilai sikap."); setMemuat(false); return; }
-    setData(res.data);
-    setStatus(res.data.status);
-    const g: Record<number, string | null> = {};
-    const c: Record<number, string> = {};
-    for (const s of res.data.siswa) { g[s.id] = s.grade; c[s.id] = s.catatan ?? ""; }
-    setGrade(g); setCatatan(c); setTerbukaCatatan({});
-    antrean.current.clear();
-    setMemuat(false);
+    await segar(`raport-sikap:${kelasId}:${semester}`, () => api.raportSikap({ kelasId, semester }), (res: any) => {
+      if (sudahUnmount.current) return;
+      setMemuat(false);
+      if (!res?.success) { setError(res?.message ?? "Gagal memuat nilai sikap."); return; }
+      setError("");
+      setData(res.data);
+      setStatus(res.data.status);
+      const g: Record<number, string | null> = {};
+      const c: Record<number, string> = {};
+      for (const s of res.data.siswa) { g[s.id] = s.grade; c[s.id] = s.catatan ?? ""; }
+      // Pilihan/catatan yang belum tersimpan tidak ditimpa data server.
+      for (const [id, v] of antrean.current) { g[id] = v.grade; if (v.catatan !== undefined) c[id] = v.catatan ?? ""; }
+      setGrade(g); setCatatan(c);
+    });
   }, [kelasId, semester]);
-  useEffect(() => { muat(); }, [muat]);
+  useLayoutEffect(() => { muat(); }, [muat]);
 
   const akses: Akses = aksesUntukAlumni(data?.akses ?? { lihat: false, isi: false, ubahStatus: false, tarik: false });
 

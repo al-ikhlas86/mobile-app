@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -10,6 +10,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Menu Admin IT "Selengkapnya": materi presentasi sistem. Isi dikirim server (services/materiSelengkapnya.js), bukan dibundel di aplikasi,
 // karena memuat detail keamanan. Padanan layar web SelengkapnyaScreen.tsx: bentuk blok sama.
@@ -228,11 +229,12 @@ export function SelengkapnyaScreen() {
 
   const muat = useCallback(async () => {
     setGalat("");
-    const res = await api.adminSelengkapnya();
-    if (res.success && res.data) setBagian((res.data as { bagian: Bagian[] }).bagian);
-    else setGalat(res.message || "Gagal memuat materi.");
+    await segar("selengkapnya", () => api.adminSelengkapnya(), (res: any) => {
+      if (res.success && res.data) setBagian((res.data as { bagian: Bagian[] }).bagian);
+      else setGalat(res.message || "Gagal memuat materi.");
+    });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const pindah = (i: number) => { setAktif(i); gulir.current?.scrollTo({ y: 0, animated: false }); };
 

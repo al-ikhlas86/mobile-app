@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GraduationCap, Plus, AlertTriangle, ChevronRight } from "lucide-react-native";
@@ -13,6 +13,7 @@ import {
 } from "./psb/mShared";
 import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
+import { segar, gabung, ikutiServer } from "../../services/simpananData";
 
 // PSB Online (staf) di HP: padanan layar web PsbOnlineScreen. Hak akses dijaga server per katalog.
 
@@ -31,13 +32,22 @@ export function PsbOnlineScreen({ mode = "siswa" }: { mode?: "siswa" | "rekrutme
   const [lihatArsip, setLihatArsip] = useState(false);
   const [kontak, setKontak] = useState("");
 
+  const benihKontak = useRef<string | undefined>(undefined);
   const muat = useCallback(async () => {
     setGalat("");
-    const [a, b] = await Promise.all([api.psbIzin() as Promise<Res<Izin>>, api.psbGelombangList() as Promise<Res<GelombangRingkas[]>>]);
-    if (a.success && a.data) { setIzin(a.data); setKontak(a.data.kontak); } else setGalat(a.message || "Gagal memuat izin PSB.");
-    if (b.success && b.data) setDaftar(b.data.filter((g) => (rekrut ? g.jenis !== "siswa" : g.jenis === "siswa"))); else if (a.success) setGalat(b.message || "Gagal memuat gelombang.");
+    await segar("psb-gelombang-daftar", () => gabung(api.psbIzin(), api.psbGelombangList()), ({ bagian }: any) => {
+      const [a, b] = bagian as [Res<Izin>, Res<GelombangRingkas[]>];
+      if (a.success && a.data) {
+        setIzin(a.data);
+        const baru = a.data.kontak;
+        const lama = benihKontak.current;
+        benihKontak.current = baru;
+        setKontak((ketik) => ikutiServer(ketik, lama, baru));
+      } else setGalat(a.message || "Gagal memuat izin PSB.");
+      if (b.success && b.data) setDaftar(b.data.filter((g) => (rekrut ? g.jenis !== "siswa" : g.jenis === "siswa"))); else if (a.success) setGalat(b.message || "Gagal memuat gelombang.");
+    });
   }, [rekrut]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const atur = async (d: { kontak?: string }) => {
     setSibuk(true); const res = (await api.psbPengaturan(d)) as Res; setSibuk(false);

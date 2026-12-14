@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable } from "react-native";
 import { FileText, Plus, BookOpen, User, Ban, Heart, MessageCircle, BarChart3, ChevronRight } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
@@ -12,6 +12,7 @@ import { DashboardLayout } from "../../DashboardLayout";
 import { useThemeColors } from "../../../context/ThemeContext";
 import { useAksesWebsite, dgnMenuWebsite } from "../../MenuKelolaWebsite";
 import { rapikanKategori } from "../../../utils/kategoriMenu";
+import { segar } from "../../../services/simpananData";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; role: RoleName; }
 interface StatsSummary { total_published: number; total_likes: number; total_comments: number; }
@@ -33,13 +34,11 @@ export function AdminMediaDashboard({ onNavigate }: Props) {
   const [stats, setStats] = useState<StatsSummary | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
 
-  useEffect(() => {
-    (async () => {
-      setStatsLoading(true);
-      const res = await api.beritaAcaraStats();
+  useLayoutEffect(() => {
+    void segar("statistik-konten", () => api.beritaAcaraStats(), (res: any) => {
       if (res.success) setStats(res.data);
       setStatsLoading(false);
-    })();
+    });
   }, []);
 
   const menuDasar: MenuCategory[] = [

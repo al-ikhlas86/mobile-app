@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Alert, Pressable, TextInput } from "react-native";
 import { UserPlus, Check, X, Ban, Pencil, AlertTriangle, ShieldOff, ShieldCheck, Type } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Instalasi Keuangan desktop (al-ikhlas86/keuangan) - 2026-09-29. Versi mobile
 // dari KeuanganInstallationsSection di webview (fungsi sama persis): permintaan
@@ -44,8 +45,8 @@ export function KeuanganInstallationsSection({ installations, onChanged }: { ins
   const [mode, setMode] = useState<"approve" | "edit">("approve");
   const [picked, setPicked] = useState<number[]>([]);
 
-  useEffect(() => {
-    api.adminCatalogs().then((res) => { if (res.success) setCatalogs(res.data); });
+  useLayoutEffect(() => {
+    void segar("katalog-admin", () => api.adminCatalogs(), (res: any) => { if (res.success) setCatalogs(res.data); });
   }, []);
 
   const diblokir = installations.filter((i) => !!i.is_blocked);

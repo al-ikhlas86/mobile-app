@@ -107,8 +107,9 @@ export function PresensiAnak() {
     setIzinKeterangan("");
     setIzinFoto(null);
     setIzinMessage(null);
-    const statRes = await api.attendanceStatistikAnak(id);
-    if (statRes.success && activeChildIdRef.current === id) setStatistik(statRes.data);
+    await segar(`statistik-anak:${id}`, () => api.attendanceStatistikAnak(id), (statRes: any) => {
+      if (statRes.success && activeChildIdRef.current === id) setStatistik(statRes.data);
+    });
   }
 
   // Anak dipilih di layar lain / lewat ketukan notifikasi (action_params.studentCacheId) -> layar ini ikut anak itu.

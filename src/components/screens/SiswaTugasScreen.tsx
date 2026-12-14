@@ -123,10 +123,16 @@ void api.tugasDibuka(bukaId);
 return v === "all" ? undefined : v === "null" ? null : Number(v);
   }
 
+  const urutanSaring = useRef(0);
   const loadTugasFiltered = async (filter: string) => {
-const res = await api.tugasAnak(studentCacheId, { jenis: "tugas", mataPelajaranSourceId: mapelSourceIdFromFilter(filter) });
-if (res.success) setTugasList(res.data);
-else setError(res.message ?? "Gagal memuat tugas.");
+    const n = ++urutanSaring.current;
+    const kunciSaring = filter === "all" ? `tugas:${studentCacheId}` : `tugas:${studentCacheId}:${filter}`;
+    await segar(kunciSaring, () => api.tugasAnak(studentCacheId, { jenis: "tugas", mataPelajaranSourceId: mapelSourceIdFromFilter(filter) }), (res: any) => {
+      if (n !== urutanSaring.current) return;
+      setLoading(false);
+      if (res.success) setTugasList(res.data);
+      else setError(res.message ?? "Gagal memuat tugas.");
+    });
   };
 
   useLayoutEffect(() => {
@@ -134,10 +140,11 @@ else setError(res.message ?? "Gagal memuat tugas.");
   setLoading(true);
   setError("");
   setMapelFilter("all");
+  const n = ++urutanSaring.current;
   await segar(`tugas:${studentCacheId}`, () => api.tugasAnak(studentCacheId, { jenis: "tugas" }), (res: any) => {
   if (res.success) {
 setAllTugas(res.data);
-setTugasList(res.data);
+if (n === urutanSaring.current) setTugasList(res.data); // saringan sudah diganti: daftar tersaring yang dipakai
   } else {
 setError(res.message ?? "Gagal memuat tugas.");
   }
@@ -151,7 +158,6 @@ setMapelFilter(v);
 setLoading(true);
 setError("");
 await loadTugasFiltered(v);
-setLoading(false);
   }
 
   function bukaFormJawaban(t: TugasRow) {

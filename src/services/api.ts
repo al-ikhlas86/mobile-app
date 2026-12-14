@@ -4,7 +4,7 @@
 // cuma cara nyimpen sesi & cara broadcast "session expired" yang beda
 // (AsyncStorage + DeviceEventEmitter, bukan localStorage + window event).
 // ============================================================
-import { hapusSimpanan } from "./simpananData";
+import { batalkanSimpanan, tandaiAsal } from "./simpananData";
 import { DeviceEventEmitter } from "react-native";
 import Constants from "expo-constants";
 import { File as BerkasFs } from "expo-file-system";
@@ -258,6 +258,9 @@ export async function perpanjangSesi(): Promise<void> {
   if (Object.keys(baru).length) await updateAccountTokens(baru);
 }
 
+// Kiriman yang tidak mengubah isi layar lain (tandai dibaca, suka, token push, bingkai analisis wajah): simpanan dibiarkan.
+const TANPA_BATALKAN = /dibuka|baca|read|push|fcm|preferensi|\/like$|\/report$|analyze/i;
+
 async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: number = FETCH_TIMEOUT_MS, paksaOrangTua: boolean | string = false) {
   const token = pilihToken(path, paksaOrangTua);
   // X-Viewing-Tahun-Ajaran (2026-09-04, Fase 4) - dipasang di SETIAP request
@@ -270,8 +273,10 @@ async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: n
   const viewingYear = token === getActiveToken() ? getViewingYear() : null;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  // Setelah menyimpan/mengirim sesuatu, data tersimpan di layar tidak boleh dipakai lagi.
-  if ((options.method ?? "GET").toUpperCase() !== "GET" && !/dibuka|baca|read|push|fcm|preferensi/i.test(path)) hapusSimpanan();
+  const metode = (options.method ?? "GET").toUpperCase();
+  // Setelah menyimpan/mengirim sesuatu, data tersimpan yang berkaitan tidak boleh dipakai lagi (sebelum DAN sesudah server menjawab).
+  const mengubah = metode !== "GET" && !TANPA_BATALKAN.test(path);
+  if (mengubah) batalkanSimpanan(path);
   try {
     const res = await fetch(`${API_URL}${path}`, {
       ...options,
@@ -287,12 +292,15 @@ async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: n
       await logout();
       DeviceEventEmitter.emit(SESSION_EXPIRED_EVENT);
     }
-    return await res.json();
+    const isi = await res.json();
+    if (metode === "GET") tandaiAsal(isi, path);
+    return isi;
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "AbortError";
     return { success: false, offline: true, message: timedOut ? "Waktu koneksi habis, coba lagi." : "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
   } finally {
     clearTimeout(timeoutId);
+    if (mengubah) batalkanSimpanan(path);
   }
 }
 
@@ -308,8 +316,8 @@ async function authedUpload(path: string, formData: FormData, method: string = "
   const token = pilihToken(path, paksaOrangTua);
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
-  // Setelah menyimpan/mengirim sesuatu, data tersimpan di layar tidak boleh dipakai lagi.
-  if (method !== "GET" && !/dibuka|baca|read|push|fcm|preferensi/i.test(path)) hapusSimpanan();
+  const mengubah = method !== "GET" && !TANPA_BATALKAN.test(path);
+  if (mengubah) batalkanSimpanan(path);
   try {
     const res = await fetch(`${API_URL}${path}`, {
       method,
@@ -330,6 +338,7 @@ async function authedUpload(path: string, formData: FormData, method: string = "
     return { success: false, offline: true, message: timedOut ? "Upload gagal (waktu habis), coba lagi." : `Tidak dapat mengirim berkas ke server. Cek koneksi internet Anda atau pilih foto lain.${rinci}` };
   } finally {
     clearTimeout(timeoutId);
+    if (mengubah) batalkanSimpanan(path);
   }
 }
 

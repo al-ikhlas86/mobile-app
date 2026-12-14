@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -12,6 +12,7 @@ import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { PanelGeser, TabRata, useIsiHalaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
+import { segar } from "../../services/simpananData";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; }
 interface AdminUser { id: number; username: string; phone: string | null; full_name: string; role: string; is_active: 0 | 1; employee_cache_id: number | null; }
@@ -108,13 +109,11 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   const [editRoleCatalogIds, setEditRoleCatalogIds] = useState<number[]>([]);
 
   const loadCatalogs = async () => {
-    const res = await api.adminCatalogs();
-    if (res.success) setCatalogs(res.data);
+    await segar("katalog-admin", () => api.adminCatalogs(), (res: any) => { if (res.success) setCatalogs(res.data); });
   };
 
   const loadRoleDefinitions = async () => {
-    const res = await api.adminRoleDefinitions();
-    if (res.success) setRoleDefinitions(res.data);
+    await segar("role-definisi", () => api.adminRoleDefinitions(), (res: any) => { if (res.success) setRoleDefinitions(res.data); });
   };
 
   const handleAddCatalog = async () => {
@@ -272,13 +271,14 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   };
 
   const load = async () => {
-    setLoading(true); setError("");
-    const res = await api.adminUsers();
-    setLoading(false);
-    if (res.success) setUsers(res.data); else setError(res.message ?? "Gagal memuat daftar pengguna.");
+    setError("");
+    await segar("admin-pengguna", () => api.adminUsers(), (res: any) => {
+      setLoading(false);
+      if (res.success) setUsers(res.data); else setError(res.message ?? "Gagal memuat daftar pengguna.");
+    });
   };
-  const loadReviews = async () => { const res = await api.adminAccountLinkReviews(); if (res.success) setReviews(res.data.pending); };
-  useEffect(() => { load(); loadReviews(); loadCatalogs(); loadRoleDefinitions(); }, []);
+  const loadReviews = async () => { await segar("tautan-akun", () => api.adminAccountLinkReviews(), (res: any) => { if (res.success) setReviews(res.data.pending); }); };
+  useLayoutEffect(() => { load(); loadReviews(); loadCatalogs(); loadRoleDefinitions(); }, []);
 
   const handleLinkReview = async (id: number) => {
     setReviewBusyId(id);

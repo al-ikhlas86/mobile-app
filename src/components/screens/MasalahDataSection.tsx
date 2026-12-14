@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
 import { AlertTriangle } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Masalah data yang terdeteksi saat sinkron Data Master (no. HP tidak valid dst).
 // Hanya Admin IT: kalau backend membalas 403 section ini disembunyikan diam-diam.
@@ -33,11 +34,11 @@ export function MasalahDataSection() {
   const [issues, setIssues] = useState<DataIssue[] | null>(null);
   const [hidden, setHidden] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let alive = true;
-    api.adminDataIssues().then((res: any) => {
+    segar("masalah-data", () => api.adminDataIssues(), (res: any) => {
       if (!alive) return;
-      if (res.success) setIssues(res.data || []);
+      if (res.success) { setIssues(res.data || []); setHidden(false); }
       else setHidden(true); // 403 (bukan Admin IT) / gagal muat: sembunyikan diam-diam
     }).catch(() => { if (alive) setHidden(true); });
     return () => { alive = false; };

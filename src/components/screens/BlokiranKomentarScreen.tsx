@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
 import { Sela10 } from "../ui/Sela";
 import { Ban, UserX } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 interface BlockedUser { id: number; user_id: number; full_name: string; username: string; blocked_by_name: string; created_at: string; }
 function formatDate(iso: string) { return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }); }
@@ -17,13 +18,13 @@ export function BlokiranKomentarScreen() {
   const [confirmId, setConfirmId] = useState<number | null>(null);
 
   const load = async () => {
-    setLoading(true);
-    const res = await api.beritaAcaraBlockedCommenters();
-    setLoading(false);
-    if (res.success) setItems(res.data);
-    else setError(res.message ?? "Gagal memuat daftar blokiran.");
+    await segar("blokiran-komentar", () => api.beritaAcaraBlockedCommenters(), (res: any) => {
+      setLoading(false);
+      if (res.success) setItems(res.data);
+      else setError(res.message ?? "Gagal memuat daftar blokiran.");
+    });
   };
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
 
   async function handleUnblock(userId: number) {
     if (confirmId !== userId) { setConfirmId(userId); return; }

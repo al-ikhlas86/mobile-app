@@ -3,7 +3,7 @@
 // (jaga keduanya sejajar). Admin IT semua katalog; Admin TU / Kepala Sekolah katalog sendiri (divalidasi server, routes/scan.js).
 // Cetak QR dilakukan dari webview (web); di HP QR bisa ditampilkan lalu dibagikan lewat tangkapan layar.
 // ============================================================
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator, Alert, Image, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -17,6 +17,7 @@ import { useThemeColors } from "../../context/ThemeContext";
 import { api } from "../../services/api";
 import { PanelGeser, TabRata, useIsiHalaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
+import { segar } from "../../services/simpananData";
 
 interface Titik { id: number; tipe: "KLS" | "CHK"; nama: string; catalog_id: number; catalog_nama: string; kelas_nama: string | null; lat: number | null; lng: number | null; radius_meter: number; versi: number; is_active: 0 | 1 }
 interface Katalog { id: number; kode: string; nama: string }
@@ -52,22 +53,27 @@ export function TitikScanScreen() {
 
   const muat = useCallback(async () => {
     setMemuat(true);
-    const r = await api.scanAdminTitik();
-    setMemuat(false);
-    if (!r.success) { setGalat(r.message ?? "Gagal memuat titik scan."); return; }
-    setGalat("");
-    setTitik(r.data as Titik[]);
-    setKatalog(r.catalogs as Katalog[]);
-    setKelas(r.kelas as Kelas[]);
-    setKatalogId((k) => k || String((r.catalogs as Katalog[])[0]?.id ?? ""));
+    await segar("titik-scan", () => api.scanAdminTitik(), (r: any) => {
+      setMemuat(false);
+      if (!r.success) { setGalat(r.message ?? "Gagal memuat titik scan."); return; }
+      setGalat("");
+      setTitik(r.data as Titik[]);
+      setKatalog(r.catalogs as Katalog[]);
+      setKelas(r.kelas as Kelas[]);
+      setKatalogId((k) => k || String((r.catalogs as Katalog[])[0]?.id ?? ""));
+    });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
+  const urutanRekap = useRef(0);
   const muatRekap = useCallback(async () => {
     setRekap(null);
-    const r = await api.scanAdminRekap(tanggal);
-    setRekap(r.success ? (r.data as BarisRekap[]) : []);
-    if (!r.success) setGalat(r.message ?? "Gagal memuat rekap.");
+    const n = ++urutanRekap.current; // tanggal bisa berganti cepat: hanya jawaban terakhir yang dipakai
+    await segar(`scan-rekap:${tanggal}`, () => api.scanAdminRekap(tanggal), (r: any) => {
+      if (n !== urutanRekap.current) return;
+      setRekap(r.success ? (r.data as BarisRekap[]) : []);
+      if (!r.success) setGalat(r.message ?? "Gagal memuat rekap.");
+    });
   }, [tanggal]);
   useEffect(() => { if (tab === "rekap") void muatRekap(); }, [tab, muatRekap]);
 

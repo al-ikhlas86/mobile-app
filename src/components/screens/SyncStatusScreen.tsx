@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, TextInput, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckCircle2, AlertTriangle, RefreshCw, UserPlus, Check, X, Ban, Database, Wallet, MonitorSmartphone, ShieldOff, ShieldCheck, Type } from "lucide-react-native";
@@ -12,6 +12,7 @@ import { MasalahDataSection } from "./MasalahDataSection";
 import { KioskPerangkatSection, type KioskDevice, type KioskMeta } from "./KioskPerangkatSection";
 import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
+import { segar } from "../../services/simpananData";
 
 const POLL_MS = 10000;
 interface SourceStatus { lastSuccessAt: string | null; lastAttemptAt: string | null; failStreak: number; lastError: string | null; healthy: boolean; }
@@ -66,8 +67,8 @@ function HubUnitsSection({ units, onChanged }: { units: HubUnit[]; onChanged: ()
   const [newCatalogKode, setNewCatalogKode] = useState("");
   const [newCatalogNama, setNewCatalogNama] = useState("");
 
-  useEffect(() => {
-    api.adminCatalogs().then((res) => { if (res.success) setCatalogs(res.data); });
+  useLayoutEffect(() => {
+    void segar("katalog-admin", () => api.adminCatalogs(), (res: any) => { if (res.success) setCatalogs(res.data); });
   }, []);
 
   const jalankan = async (aksi: "reject" | "deactivate", unit: HubUnit, judul: string, pesan: string) => {
@@ -342,27 +343,30 @@ export function SyncStatusScreen() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const muatUnits = async () => {
-    const res = await api.adminHubUnits();
-    if (res.success && res.data) setUnits(res.data);
+    await segar("perangkat-unit", () => api.adminHubUnits(), (res: any) => { if (res.success && res.data) setUnits(res.data); });
   };
 
   const muatKeuangan = async () => {
-    const res = await api.adminKeuanganInstallations();
-    if (res.success && res.data) setKeuangan(res.data);
+    await segar("perangkat-keuangan", () => api.adminKeuanganInstallations(), (res: any) => { if (res.success && res.data) setKeuangan(res.data); });
   };
 
   const muatKiosk = async () => {
-    const res = await api.adminKioskDevices();
-    if (res.success && res.data) {
-      setKiosk(res.data);
-      setKioskMeta({ tokenLamaAktif: !!res.tokenLamaAktif, tokenLamaAda: !!res.tokenLamaAda, tokenLamaTerakhirDipakai: res.tokenLamaTerakhirDipakai ?? null });
-    }
+    await segar("perangkat-kiosk", () => api.adminKioskDevices(), (res: any) => {
+      if (res.success && res.data) {
+        setKiosk(res.data);
+        setKioskMeta({ tokenLamaAktif: !!res.tokenLamaAktif, tokenLamaAda: !!res.tokenLamaAda, tokenLamaTerakhirDipakai: res.tokenLamaTerakhirDipakai ?? null });
+      }
+    });
   };
 
+  // Jam "terakhir dicek" dan galat hanya berasal dari jawaban server, bukan dari simpanan.
   const poll = async () => {
-    const res = await api.adminSyncStatus();
-    if (!res.success || !res.data) { setError("Gagal memuat status sinkronisasi."); return; }
-    setError(""); setData(res.data); setLastCheck(new Date().toLocaleTimeString("id-ID"));
+    await segar("sinkron-status", async () => {
+      const res: any = await api.adminSyncStatus();
+      if (!res.success || !res.data) setError("Gagal memuat status sinkronisasi.");
+      else { setError(""); setLastCheck(new Date().toLocaleTimeString("id-ID")); }
+      return res;
+    }, (res: any) => { if (res.success && res.data) setData(res.data); });
   };
 
   // Permintaan izin Keuangan ikut disegarkan tiap siklus polling.
@@ -372,7 +376,7 @@ export function SyncStatusScreen() {
     await muatKiosk();
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     poll();
     muatUnits();
     muatKeuangan();

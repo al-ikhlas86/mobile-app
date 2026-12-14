@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -8,6 +8,7 @@ import { Button } from "../ui/Button";
 import { SimplePicker } from "../ui/SimplePicker";
 import { api, ROLE_MAP } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Kapasitas Tambahan (2026-09-04) - lihat catatan lengkap di webview
 // KapasitasTambahanScreen.tsx. Model PER-CAPABILITY (pilih 1 sistem, kelola
@@ -44,26 +45,30 @@ export function KapasitasTambahanScreen() {
   const [results, setResults] = useState<Holder[]>([]);
   const [searching, setSearching] = useState(false);
 
-  useEffect(() => {
-    api.adminRoleDefinitions().then((res) => {
-      if (res.success) {
-        setRoleDefinitions(res.data);
-        if (res.data.length > 0) setRoleDefinitionId((prev) => prev ?? res.data[0].id);
-        else setLoading(false);
-      }
+  useLayoutEffect(() => {
+    void segar("role-definisi", () => api.adminRoleDefinitions(), (res: any) => {
+      if (!res.success) return;
+      const daftar = res.data as RoleDefinition[];
+      setRoleDefinitions(daftar);
+      if (daftar.length > 0) setRoleDefinitionId((prev) => (prev != null && daftar.some((d) => d.id === prev) ? prev : daftar[0].id));
+      else setLoading(false);
     });
   }, []);
 
   const activeDef = roleDefinitions.find((d) => d.id === roleDefinitionId) ?? null;
 
+  const defDiminta = useRef<number | null>(null);
   const loadHolders = async (defId: number) => {
+    defDiminta.current = defId;
     setLoading(true); setError("");
-    const res = await api.adminRoleDefinitionHolders(defId);
-    setLoading(false);
-    if (res.success) setHolders(res.data); else setError(res.message ?? "Gagal memuat daftar pemegang role.");
+    await segar(`role-pemegang:${defId}`, () => api.adminRoleDefinitionHolders(defId), (res: any) => {
+      if (defDiminta.current !== defId) return;
+      setLoading(false);
+      if (res.success) setHolders(res.data); else setError(res.message ?? "Gagal memuat daftar pemegang role.");
+    });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (roleDefinitionId != null) loadHolders(roleDefinitionId);
     setShowSearch(false); setQuery(""); setResults([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps

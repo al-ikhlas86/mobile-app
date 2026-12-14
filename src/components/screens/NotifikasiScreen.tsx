@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useLayoutEffect, useRef } from "react";
 import { View, Text, FlatList, Pressable, RefreshControl, ActivityIndicator, Alert } from "react-native";
 import { Sela8 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,6 +9,7 @@ import { getLinkedParentAccount, getActiveSession } from "../../services/authSer
 import { resolveNavScreen, tujuanNotifikasi } from "../../utils/navAlias";
 import { useThemeColors } from "../../context/ThemeContext";
 import { PanelGeser, TabRata } from "../ui/PanelGeser";
+import { segar, tandaiAsal, ubahSimpanan } from "../../services/simpananData";
 
 export interface NotifItem {
   id: number; type: string; title: string; message: string; is_read: 0 | 1;
@@ -60,8 +61,9 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
   const [openLetter, setOpenLetter] = useState<NotifItem | null>(null);
 
   const load = useCallback(async () => {
-    const res = await api.notifications();
-    if (res.success) {
+    await segar("notifikasi", async () => {
+      const res = await api.notifications();
+      if (!res.success) return res;
       // Satu daftar: notifikasi akun Orang Tua tertaut (nomor HP sama) digabung & diberi label. ID notifikasi unik
       // se-tabel, jadi tidak bertabrakan. Gagal mengambil sisi anak TIDAK boleh menggagalkan notifikasi utama.
       let data: NotifItem[] = res.data ?? [];
@@ -73,12 +75,22 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
           data = [...data, ...anak.filter((n) => !sudah.has(n.id))].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
         }
       }
-      setItems(data);
-    }
-    setLoading(false);
+      const hasil = { success: true, data };
+      tandaiAsal(hasil, "/api/notifications");
+      return hasil;
+    }, (res: any) => {
+      if (res.success) setItems(res.data);
+      setLoading(false);
+    });
     setRefreshing(false);
   }, []);
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  // Pemuatan pertama sebelum layar digambar (tanpa kedipan "memuat"); berikutnya tiap layar difokuskan lagi.
+  const sudahFokus = useRef(false);
+  useLayoutEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => {
+    if (!sudahFokus.current) { sudahFokus.current = true; return; }
+    load();
+  }, [load]));
 
   const pemberitahuan = items.filter((n) => n.type !== "pengumuman");
   const pengumuman = items.filter((n) => n.type === "pengumuman");
@@ -90,6 +102,7 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
   const markRead = (item: NotifItem) => {
     setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, is_read: 1 } : n)));
     api.markNotificationRead(item.id, item.sumber === "anak").catch(() => {});
+    ubahSimpanan<{ data: NotifItem[] }>("notifikasi", (s) => ({ ...s, data: s.data.map((n) => (n.id === item.id ? { ...n, is_read: 1 } : n)) }));
   };
   const handleOpen = (item: NotifItem) => {
     if (!item.is_read) markRead(item);

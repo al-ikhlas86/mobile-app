@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -8,6 +8,7 @@ import { Button } from "../ui/Button";
 import { SimplePicker } from "../ui/SimplePicker";
 import { api, ROLE_MAP } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 interface Catalog { id: number; kode: string; nama: string; }
 
@@ -32,12 +33,11 @@ export function BuatPengumumanScreen() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  useEffect(() => {
-    api.adminCatalogs().then((res) => {
-      if (res.success) {
-        setCatalogs(res.data);
-        if (res.data.length > 0) setCatalogId((prev) => prev ?? res.data[0].id);
-      }
+  useLayoutEffect(() => {
+    void segar("katalog-admin", () => api.adminCatalogs(), (res: any) => {
+      if (!res.success) return;
+      setCatalogs(res.data);
+      if (res.data.length > 0) setCatalogId((prev) => prev ?? res.data[0].id);
     });
   }, []);
 

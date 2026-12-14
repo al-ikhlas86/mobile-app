@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, Alert, Pressable, ActivityIndicator, Switch } from "react-native";
 import { ArrowLeft, UserPlus, Search } from "lucide-react-native";
 import { Button } from "../../ui/Button";
@@ -7,6 +7,7 @@ import { api } from "../../../services/api";
 import { bukaBerkas } from "../../../services/bukaBerkas";
 import { useThemeColors } from "../../../context/ThemeContext";
 import { Isian, Kolom, Lencana, LABEL_STATUS, JENIS_JADWAL, rupiah, waktuLengkap, type FieldForm, type GelombangDetail, type Res, type StatusPendaftar } from "./mShared";
+import { segar, ikutiServer } from "../../../services/simpananData";
 
 // Tab Pendaftar (HP): daftar + cari + filter, detail (jawaban, foto berkas, tagihan, status, catatan, riwayat), dan pencatatan teks oleh staf.
 // Berkas PDF dan unggah berkas dilakukan lewat versi web.
@@ -48,12 +49,17 @@ function DaftarPendaftar({ g, onBuka, onCatat, onChanged }: { g: GelombangDetail
   const tunda = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => { if (tunda.current) clearTimeout(tunda.current); tunda.current = setTimeout(() => { setQAktif(q.trim()); setHalaman(1); }, 350); return () => { if (tunda.current) clearTimeout(tunda.current); }; }, [q]);
+  const urutanMuat = useRef(0);
   const muat = useCallback(async () => {
     setGalat("");
-    const res = (await api.psbPendaftarList(g.id, { status: status || undefined, kelompok: kelompok || undefined, kelas: kelas || undefined, q: qAktif || undefined, halaman })) as Res<Ringkas[]> & { totalHalaman: number; total: number; kelasTersedia: string[] };
-    if (res.success && res.data) setD({ data: res.data, totalHalaman: res.totalHalaman, total: res.total, kelasTersedia: res.kelasTersedia ?? [] }); else setGalat(res.message || "Gagal memuat pendaftar.");
+    const n = ++urutanMuat.current; // saringan bisa berganti cepat: hanya jawaban terakhir yang dipakai
+    await segar(`psb-pendaftar:${g.id}:${status}:${kelompok}:${kelas}:${qAktif}:${halaman}`, () => api.psbPendaftarList(g.id, { status: status || undefined, kelompok: kelompok || undefined, kelas: kelas || undefined, q: qAktif || undefined, halaman }), (jawab: any) => {
+      if (n !== urutanMuat.current) return;
+      const res = jawab as Res<Ringkas[]> & { totalHalaman: number; total: number; kelasTersedia?: string[] };
+      if (res.success && res.data) setD({ data: res.data, totalHalaman: res.totalHalaman, total: res.total, kelasTersedia: res.kelasTersedia ?? [] }); else setGalat(res.message || "Gagal memuat pendaftar.");
+    });
   }, [g.id, status, kelompok, kelas, qAktif, halaman]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const jalankanMassal = async (ke: StatusPendaftar, teks: string) => {
     setMassal(true);
@@ -115,11 +121,19 @@ function DetailPendaftar({ id, onKembali }: { id: number; onKembali: () => void 
   const [referensi, setReferensi] = useState("");
   const [keyBaru, setKeyBaru] = useState<{ kodeAkses: string; emailTerkirim: boolean } | null>(null);
 
+  const benihCatatan = useRef<string | undefined>(undefined);
   const muat = useCallback(async () => {
-    const res = (await api.psbPendaftar(id)) as Res<Detail>;
-    if (res.success && res.data) { setP(res.data); setCatatan(res.data.catatanInternal ?? ""); } else setGalat(res.message || "Gagal memuat pendaftar.");
+    await segar(`psb-pendaftar-detail:${id}`, () => api.psbPendaftar(id), (jawab: any) => {
+      const res = jawab as Res<Detail>;
+      if (!res.success || !res.data) { setGalat(res.message || "Gagal memuat pendaftar."); return; }
+      setP(res.data);
+      const baru = res.data.catatanInternal ?? "";
+      const lama = benihCatatan.current;
+      benihCatatan.current = baru;
+      setCatatan((ketik) => ikutiServer(ketik, lama, baru)); // catatan yang sedang diketik tidak ditimpa
+    });
   }, [id]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const jalankan = async (fn: () => Promise<unknown>, sukses?: string) => {
     setSibuk(true);

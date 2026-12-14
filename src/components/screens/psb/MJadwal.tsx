@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Alert, Pressable, ActivityIndicator } from "react-native";
 import { Plus, Trash2, Users, Check } from "lucide-react-native";
 import { Button } from "../../ui/Button";
@@ -7,6 +7,7 @@ import { api } from "../../../services/api";
 import { useThemeColors } from "../../../context/ThemeContext";
 import { KirimEmail, type RingkasanEmail } from "./MKirimEmail";
 import { Isian, Kolom, JENIS_JADWAL, LABEL_STATUS, waktuLengkap, type GelombangDetail, type Res, type StatusPendaftar } from "./mShared";
+import { segar } from "../../../services/simpananData";
 
 // Tab Jadwal (HP): daftar, buat, hapus, dan atur peserta. Tanggal TTTT-BB-HH dan jam JJ:MM (zona waktu perangkat).
 interface Jadwal { id: number; judul: string; jenis: string; mulai: string; selesai: string | null; lokasi: string | null; catatan: string | null; kuota: number | null; peserta: number; email: RingkasanEmail }
@@ -21,10 +22,12 @@ export function TabJadwal({ g }: { g: GelombangDetail }) {
   const [peserta, setPeserta] = useState<Jadwal | null>(null);
 
   const muat = useCallback(async () => {
-    const res = (await api.psbJadwalList(g.id)) as Res<Jadwal[]>;
-    if (res.success && res.data) setDaftar(res.data); else setGalat(res.message || "Gagal memuat jadwal.");
+    await segar(`psb-jadwal:${g.id}`, () => api.psbJadwalList(g.id), (jawab: any) => {
+      const res = jawab as Res<Jadwal[]>;
+      if (res.success && res.data) setDaftar(res.data); else setGalat(res.message || "Gagal memuat jadwal.");
+    });
   }, [g.id]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   if (peserta) return <PanelPeserta g={g} j={peserta} onTutup={() => { setPeserta(null); void muat(); }} />;
   if (baru) return <FormJadwal g={g} onBatal={() => setBaru(false)} onSelesai={() => { setBaru(false); void muat(); }} />;
@@ -95,10 +98,12 @@ function PanelPeserta({ g, j, onTutup }: { g: GelombangDetail; j: Jadwal; onTutu
   const [galat, setGalat] = useState("");
   const [sibuk, setSibuk] = useState(false);
   const muat = useCallback(async () => {
-    const res = (await api.psbPeserta(j.id)) as Res<Peserta[]>;
-    if (res.success && res.data) setPeserta(res.data); else setGalat(res.message || "Gagal memuat peserta.");
+    await segar(`psb-peserta:${j.id}`, () => api.psbPeserta(j.id), (jawab: any) => {
+      const res = jawab as Res<Peserta[]>;
+      if (res.success && res.data) setPeserta(res.data); else setGalat(res.message || "Gagal memuat peserta.");
+    });
   }, [j.id]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
   useEffect(() => {
     if (!g.bisaKelola) return undefined;
     let batal = false;

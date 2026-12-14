@@ -6,7 +6,7 @@
 // Aturan izin SESUNGGUHNYA ada di server (services/websiteContent.js); layar ini hanya mengunci/menyembunyikan.
 // Tampilan untuk orang awam: satu bagian per layar, penjelasan bahasa biasa, tombol "Warnai kata", ringkasan perubahan.
 // ============================================================
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, Pressable, Image, ActivityIndicator, Alert, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -17,6 +17,7 @@ import { api } from "../../services/api";
 import { SimplePicker } from "../ui/SimplePicker";
 import { KelolaTourPanel, type TitikTourData } from "./KelolaTourPanel";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 interface Kartu { id: string; title: string; subtitle: string; description: string; detail: string; katalog: string }
 interface Jenjang extends Kartu { shortTitle: string; image: string }
@@ -354,21 +355,30 @@ export function KelolaWebsiteScreen() {
   const [previewLokal, setPreviewLokal] = useState<Record<string, string>>({});
   const penayanganRef = useRef(0);
   const [antrian, setAntrian] = useState<Antrian[] | null>(null);
-  const muatAntrian = useCallback(async () => { const res = await api.profilTimAntrian(); setAntrian(res.success ? (res.data as Antrian[]) : []); }, []);
-
-  const muat = useCallback(async () => {
-    setFase("muat");
-    const res = await api.websiteGet();
-    if (!res.success) { setGalat(res.message || "Gagal memuat isi website."); setFase("gagal"); return; }
-    const d = res.data as { isi: Isi; sha: string; izin: Izin; semuaKatalog: KatalogInfo[]; urlSitus: string };
-    setAsli(d.isi); setDraft(JSON.parse(JSON.stringify(d.isi))); setSha(d.sha); setIzin(d.izin); setSemuaKatalog(d.semuaKatalog); setUrlSitus(d.urlSitus);
-    setFase("ok");
+  const muatAntrian = useCallback(async () => {
+    await segar("website-antrian", () => api.profilTimAntrian(), (res: any) => { setAntrian(res.success ? (res.data as Antrian[]) : []); });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+
+  const kotorRef = useRef(false);
+  const muat = useCallback(async () => {
+    setFase("muat"); // bila ada simpanan, langsung diganti "ok" sebelum layar digambar
+    let kedua = false;
+    await segar("website-isi", () => api.websiteGet(), (res: any) => {
+      if (!res.success) { setGalat(res.message || "Gagal memuat isi website."); setFase("gagal"); return; }
+      // Suntingan yang belum diterbitkan tidak ditimpa jawaban server yang datang belakangan.
+      if (kedua && kotorRef.current) return;
+      kedua = true;
+      const d = res.data as { isi: Isi; sha: string; izin: Izin; semuaKatalog: KatalogInfo[]; urlSitus: string };
+      setAsli(d.isi); setDraft(JSON.parse(JSON.stringify(d.isi))); setSha(d.sha); setIzin(d.izin); setSemuaKatalog(d.semuaKatalog); setUrlSitus(d.urlSitus);
+      setFase("ok");
+    });
+  }, []);
+  useLayoutEffect(() => { void muat(); }, [muat]);
   useEffect(() => { void muatAntrian(); }, [muatAntrian]);
   useEffect(() => () => { penayanganRef.current += 1; }, []);
 
   const dirty = useMemo(() => draft !== null && asli !== null && JSON.stringify(draft) !== JSON.stringify(asli), [draft, asli]);
+  kotorRef.current = dirty;
   const daftarUbah = useMemo(() => (dirty && draft && asli ? ringkasanPerubahan(asli, draft) : []), [dirty, draft, asli]);
 
   const ubah = (fn: (d: Isi) => void) => setDraft((d) => { if (!d) return d; const c = JSON.parse(JSON.stringify(d)) as Isi; fn(c); return c; });
@@ -484,8 +494,7 @@ export function KelolaWebsiteScreen() {
   const batal = async () => { if (asli && (await konfirmasi("Buang perubahan", "Buang semua perubahan yang belum disimpan?", "Buang"))) setDraft(JSON.parse(JSON.stringify(asli))); };
 
   const muatRiwayat = async () => {
-    const res = await api.websiteRiwayat();
-    setRiwayat(res.success ? (res.data as Riwayat[]) : []);
+    await segar("website-riwayat", () => api.websiteRiwayat(), (res: any) => { setRiwayat(res.success ? (res.data as Riwayat[]) : []); });
   };
   const kembalikan = async (r: Riwayat) => {
     if (!r.commit || !(await konfirmasi("Kembalikan versi", `Kembalikan isi website ke versi hasil perubahan ${waktuLokal(r.waktu)} oleh ${r.nama}? Perubahan sesudahnya akan ditimpa (tetap tercatat, bisa dikembalikan lagi).`, "Kembalikan"))) return;

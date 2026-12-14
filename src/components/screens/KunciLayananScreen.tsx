@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RefreshCw, AlertTriangle, KeyRound } from "lucide-react-native";
@@ -6,6 +6,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Pusat Kunci Layanan (Admin IT): padanan layar web KunciLayananScreen. Nilai rahasia tidak pernah dikirim server; hanya status, sidik jari
 // pendek, hasil uji sambungan, tanggal kedaluwarsa, dan petunjuk rotasi.
@@ -34,11 +35,15 @@ export function KunciLayananScreen() {
 
   const muat = useCallback(async (segarkan = false) => {
     setMemuat(true); setGalat("");
-    const res = await api.adminKunciLayanan(segarkan);
-    if (res.success && res.data) setData(res.data as KunciLayanan[]); else setGalat(res.message || "Gagal memuat kunci layanan.");
+    const pakai = (res: any) => {
+      if (res.success && res.data) setData(res.data as KunciLayanan[]); else setGalat(res.message || "Gagal memuat kunci layanan.");
+    };
+    // "Periksa ulang" = minta server memeriksa lagi, tidak memakai simpanan.
+    if (segarkan) pakai(await api.adminKunciLayanan(true));
+    else await segar("kunci-layanan", () => api.adminKunciLayanan(false), pakai);
     setMemuat(false);
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const perlu = (data ?? []).filter((k) => ["bermasalah", "lemah", "segera"].includes(k.status)).length;
 

@@ -87,16 +87,18 @@ setMateriList(tandai); setAllMateri(tandai);
 void api.tugasDibuka(bukaId);
   }, [bukaId, loading, materiList]); // eslint-disable-line react-hooks/exhaustive-deps
   const colors = useThemeColors();
+  const urutanSaring = useRef(0);
 
   useLayoutEffect(() => {
 (async () => {
   setLoading(true);
   setError("");
   setMapelFilter("all");
+  const n = ++urutanSaring.current;
   await segar(`materi:${studentCacheId}`, () => api.tugasAnak(studentCacheId, { jenis: "materi" }), (res: any) => {
   if (res.success) {
 setAllMateri(res.data);
-setMateriList(res.data);
+if (n === urutanSaring.current) setMateriList(res.data); // saringan sudah diganti: daftar tersaring yang dipakai
   } else {
 setError(res.message ?? "Gagal memuat materi.");
   }
@@ -106,14 +108,17 @@ setError(res.message ?? "Gagal memuat materi.");
   }, [studentCacheId]);
 
   async function handleFilterChange(v: string) {
-setMapelFilter(v);
-setLoading(true);
-setError("");
-const mataPelajaranSourceId = v === "all" ? undefined : v === "null" ? null : Number(v);
-const res = await api.tugasAnak(studentCacheId, { jenis: "materi", mataPelajaranSourceId });
-if (res.success) setMateriList(res.data);
-else setError(res.message ?? "Gagal memuat materi.");
-setLoading(false);
+    setMapelFilter(v);
+    setLoading(true);
+    setError("");
+    const n = ++urutanSaring.current;
+    const mataPelajaranSourceId = v === "all" ? undefined : v === "null" ? null : Number(v);
+    await segar(v === "all" ? `materi:${studentCacheId}` : `materi:${studentCacheId}:${v}`, () => api.tugasAnak(studentCacheId, { jenis: "materi", mataPelajaranSourceId }), (res: any) => {
+      if (n !== urutanSaring.current) return;
+      setLoading(false);
+      if (res.success) setMateriList(res.data);
+      else setError(res.message ?? "Gagal memuat materi.");
+    });
   }
 
   // Pasangan unik {source_id, nama} dari data TANPA filter - source_id null

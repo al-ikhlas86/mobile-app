@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, TextInput, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -7,6 +7,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { useThemeColors } from "../../context/ThemeContext";
 import { api } from "../../services/api";
+import { segar, ikutiServer } from "../../services/simpananData";
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -44,21 +45,26 @@ export function PengaturanJamKeterlambatanScreen() {
   const [error, setError] = useState("");
   const [savedId, setSavedId] = useState<number | null>(null);
 
+  const benih = useRef<Record<string, unknown>>({});
   async function muat() {
-    setLoading(true);
     setError("");
-    const res = await api.lateCutoffGet();
-    setLoading(false);
-    if (!res.success) {
-      setError(res.message ?? "Gagal memuat pengaturan.");
-      return;
-    }
-    const data: CutoffCatalog[] = res.data ?? [];
-    setCatalogs(data);
-    setDraft(Object.fromEntries(data.map((c) => [c.catalogId, { siswa: toInputValue(c.siswa), guru: toInputValue(c.guru), pegawai: toInputValue(c.pegawai) }])));
+    await segar("jam-terlambat", () => api.lateCutoffGet(), (res: any) => {
+      setLoading(false);
+      if (!res.success) {
+        setError(res.message ?? "Gagal memuat pengaturan.");
+        return;
+      }
+      const data: CutoffCatalog[] = res.data ?? [];
+      setCatalogs(data);
+      const baru = Object.fromEntries(data.map((c) => [c.catalogId, { siswa: toInputValue(c.siswa), guru: toInputValue(c.guru), pegawai: toInputValue(c.pegawai) }]));
+      // Jam yang sedang diketik (belum disimpan) tidak ditimpa jawaban server.
+      const lama = benih.current;
+      benih.current = baru;
+      setDraft((d) => Object.fromEntries(Object.entries(baru).map(([id, v]) => [id, ikutiServer<unknown>((d as any)[id], (d as any)[id] === undefined ? undefined : lama[id], v)])) as typeof d);
+    });
   }
 
-  useEffect(() => { muat(); }, []);
+  useLayoutEffect(() => { muat(); }, []);
 
   function ubahDraft(catalogId: number, role: RoleKey, value: string) {
     setDraft((prev) => ({ ...prev, [catalogId]: { ...prev[catalogId], [role]: value } }));

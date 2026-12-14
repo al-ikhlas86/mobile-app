@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text } from "react-native";
 import { Users, CreditCard, FileText, User, GraduationCap, UserCog, RefreshCw, TrendingUp, AlertCircle, BarChart2, History, ArrowUpCircle, ArrowDownCircle } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
@@ -10,6 +10,7 @@ import { api } from "../../../services/api";
 import { DashboardLayout } from "../../DashboardLayout";
 import { useAksesWebsite, dgnMenuWebsite } from "../../MenuKelolaWebsite";
 import { rapikanKategori } from "../../../utils/kategoriMenu";
+import { segar } from "../../../services/simpananData";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; }
 interface Stats { totalSiswaAktif: number; totalPenggunaAktif: number; totalPegawaiAktif: number; lastSyncAt: string | null; }
@@ -31,13 +32,11 @@ export function SupervisorDashboard({ onNavigate }: Props) {
   useBackWhen(showAllMenu && isFocused, () => setShowAllMenu(false));
   const today = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const res = await api.stats();
+  useLayoutEffect(() => {
+    void segar("statistik", () => api.stats(), (res: any) => {
       if (res.success) setStats(res.data);
       setLoading(false);
-    })();
+    });
   }, []);
 
   const menuDasar: MenuCategory[] = [

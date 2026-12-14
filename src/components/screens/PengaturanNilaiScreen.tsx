@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, Pressable, Switch, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -13,6 +13,7 @@ import { useTheme, useThemeColors } from "../../context/ThemeContext";
 import { konfirmasi } from "../../utils/konfirmasi";
 import type { KomponenNilai } from "../../utils/nilaiRaport";
 import { GayaRata } from "../ui/GayaRata";
+import { segar, gabung } from "../../services/simpananData";
 
 // Pengaturan Nilai (2026-10-02) - port native dari webview PengaturanNilaiScreen.tsx.
 // Admin TU/Admin IT mengatur komponen nilai, bobot, dan KKM per mata pelajaran (atau bawaan
@@ -40,16 +41,21 @@ export function PengaturanNilaiScreen() {
   const [menyimpan, setMenyimpan] = useState(false);
   const [pesan, setPesan] = useState<{ ok: boolean; teks: string } | null>(null);
 
+  const urutanMuat = useRef(0);
   const muat = useCallback(async (u?: number) => {
     setMemuat(true);
     setError("");
-    const [st, res]: any[] = await Promise.all([api.raportStatus(), api.raportKonfigurasi(u)]);
-    if (st?.success) { setAktif(st.data.aktif); setBisaMengatur(st.data.bisaMengatur); }
-    if (!res?.success) { setError(res?.message ?? "Gagal memuat pengaturan."); setMemuat(false); return; }
-    setData(res.data);
-    setMemuat(false);
+    const n = ++urutanMuat.current; // unit bisa diganti cepat: hanya jawaban terakhir yang dipakai
+    await segar(`raport-konfig:${u ?? 0}`, () => gabung(api.raportStatus(), api.raportKonfigurasi(u)), ({ bagian: [st, res] }: any) => {
+      if (n !== urutanMuat.current) return;
+      if (st?.success) { setAktif(st.data.aktif); setBisaMengatur(st.data.bisaMengatur); }
+      setMemuat(false);
+      if (!res?.success) { setError(res?.message ?? "Gagal memuat pengaturan."); return; }
+      setError("");
+      setData(res.data);
+    });
   }, []);
-  useEffect(() => { muat(); }, [muat]);
+  useLayoutEffect(() => { muat(); }, [muat]);
 
   async function gantiSaklar(nilai: boolean) {
     if (!(await konfirmasi(

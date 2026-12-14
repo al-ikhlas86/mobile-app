@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, Pressable, Share, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, AlertTriangle } from "lucide-react-native";
@@ -14,6 +14,7 @@ import { TabJadwal } from "./MJadwal";
 import { TabPengumuman } from "./MPengumuman";
 import { PanelGeser, TabRata, Halaman } from "../../ui/PanelGeser";
 import { GayaRata } from "../../ui/GayaRata";
+import { segar } from "../../../services/simpananData";
 
 // Detail satu gelombang di HP: tab Pendaftar, Formulir, Jadwal, Pengumuman, Pengaturan.
 type Tab = "pendaftar" | "formulir" | "jadwal" | "pengumuman" | "pengaturan";
@@ -165,10 +166,12 @@ export function PsbGelombang({ id, izin, onKembali }: { id: number; izin?: Izin;
 
   const muat = useCallback(async () => {
     setGalat("");
-    const res = (await api.psbGelombang(id)) as Res<GelombangDetail>;
-    if (res.success && res.data) setG(res.data); else setGalat(res.message || "Gagal memuat gelombang.");
+    await segar(`psb-gelombang:${id}`, () => api.psbGelombang(id), (jawab: any) => {
+      const res = jawab as Res<GelombangDetail>;
+      if (res.success && res.data) setG(res.data); else setGalat(res.message || "Gagal memuat gelombang.");
+    });
   }, [id]);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   if (galat) {
     return (

@@ -306,8 +306,8 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
     if (res.success) {
       // Muat ulang rekap tugas ini saja supaya nilai tersimpan terlihat apa
       // adanya dari server, bukan cuma dari draf lokal.
-      const segar = await api.tugasRekap(tugasId);
-      if (segar.success) setRekapByTugas((prev) => ({ ...prev, [tugasId]: segar.data.siswa }));
+      const terbaru = await api.tugasRekap(tugasId);
+      if (terbaru.success) setRekapByTugas((prev) => ({ ...prev, [tugasId]: terbaru.data.siswa }));
       loadList();
     } else {
       setMessage({ text: res.message ?? "Gagal menyimpan nilai.", ok: false });

@@ -68,15 +68,14 @@ function RingkasanSekolah({ role, year, month }: { role: RoleName; year: number;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!canPickUnit) return;
-    (async () => {
-      const res = await api.ringkasanUnits();
+    void segar("ringkasan-unit", () => api.ringkasanUnits(), (res: any) => {
       if (res.success) {
         setUnits(res.data);
         if (res.data.length) setUnitId((prev) => prev ?? res.data[0].id);
       }
-    })();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, TextInput, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ShieldCheck, AlertTriangle, LogOut } from "lucide-react-native";
@@ -6,6 +6,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Pusat Keamanan (Admin IT): padanan layar web KeamananScreen (routes/keamanan.js, tanpa nilai rahasia).
 interface Ringkasan {
@@ -39,10 +40,11 @@ export function KeamananScreen() {
 
   const muat = useCallback(async () => {
     setGalat("");
-    const res = await api.adminKeamananRingkasan();
-    if (res.success && res.data) setR(res.data as Ringkasan); else setGalat(res.message || "Gagal memuat ringkasan keamanan.");
+    await segar("keamanan-ringkasan", () => api.adminKeamananRingkasan(), (res: any) => {
+      if (res.success && res.data) setR(res.data as Ringkasan); else setGalat(res.message || "Gagal memuat ringkasan keamanan.");
+    });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   useEffect(() => {
     if (tunda.current) clearTimeout(tunda.current);

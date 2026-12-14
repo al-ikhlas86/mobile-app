@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Linking, Share, Alert, Pressable } from "react-native";
 import BerkasNative from "../../../modules/berkas-native";
 import { bukaBerkas, ekstensiDari, jenisDari } from "../../services/bukaBerkas";
@@ -8,6 +8,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Menu Admin IT "Infrastruktur": panduan pemasangan + tautan unduh. Isi diambil dari endpoint PUBLIK /api/public/unduhan (satu sumber dengan halaman
 // unduh yang bisa dibuka siapa pun tanpa login), jadi tidak ada salinan panduan yang bisa tertinggal. Tombol Unduh selalu mengarah ke rilis TERBARU
@@ -49,11 +50,12 @@ export function InfrastrukturScreen() {
 
   const muat = useCallback(async () => {
     setGalat("");
-    const res = await api.publikUnduhan();
-    if (res.success && res.data) setData(res.data as Data);
-    else setGalat(res.message || "Gagal memuat panduan.");
+    await segar("unduhan-publik", () => api.publikUnduhan(), (res: any) => {
+      if (res.success && res.data) setData(res.data as Data);
+      else setGalat(res.message || "Gagal memuat panduan.");
+    });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   // Berkas (PDF/gambar) tampil di dalam aplikasi; halaman web dan video tetap dibuka di luar.
   const buka = (url: string) => {

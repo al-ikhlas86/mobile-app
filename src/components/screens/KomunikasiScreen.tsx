@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, Linking, AppState, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "../ui/Card";
@@ -7,6 +7,7 @@ import { SimplePicker } from "../ui/SimplePicker";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { Isian, Kolom, Lencana, type Res } from "./psb/mShared";
+import { segar, ikutiServer } from "../../services/simpananData";
 
 // Email & Kontak (Admin IT) di HP: padanan layar web. Rahasia tidak pernah dikirim balik oleh server; kolom kosong = tidak diubah.
 interface StatusEmail {
@@ -23,10 +24,12 @@ export function KomunikasiScreen() {
   const [st, setSt] = useState<StatusEmail | null>(null);
   const [galat, setGalat] = useState("");
   const muat = useCallback(async () => {
-    const res = (await api.komunikasiEmail()) as Res<StatusEmail>;
-    if (res.success && res.data) { setSt(res.data); setGalat(""); } else setGalat(res.message || "Gagal memuat pengaturan email.");
+    await segar("email-status", () => api.komunikasiEmail(), (jawab: any) => {
+      const res = jawab as Res<StatusEmail>;
+      if (res.success && res.data) { setSt(res.data); setGalat(""); } else setGalat(res.message || "Gagal memuat pengaturan email.");
+    });
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     void muat();
     const sub = AppState.addEventListener("change", (s) => { if (s === "active") void muat(); });
     return () => sub.remove();
@@ -52,6 +55,11 @@ function KartuEmail({ st, onUbah, onMuat }: { st: StatusEmail; onUbah: (s: Statu
   const [ke, setKe] = useState("");
   const [jenis, setJenis] = useState(st.mode === "smtp" ? "smtp" : "gmail");
   const [lanjutan, setLanjutan] = useState(false);
+  // Isian ikut berubah hanya bila nilai di server berubah (mis. simpanan lama diganti jawaban terbaru).
+  useEffect(() => { setNama(st.nama); }, [st.nama]);
+  useEffect(() => { setClientId(st.gmail.clientId); }, [st.gmail.clientId]);
+  useEffect(() => { setSmtp((s) => ({ ...s, host: st.smtp.host, port: String(st.smtp.port), user: st.smtp.user, from: st.smtp.from })); }, [st.smtp.host, st.smtp.port, st.smtp.user, st.smtp.from]);
+  useEffect(() => { setJenis(st.mode === "smtp" ? "smtp" : "gmail"); }, [st.mode]);
 
   const jalankan = async (fn: () => Promise<unknown>, ok?: string) => {
     setSibuk(true); setPesan(null);
@@ -158,14 +166,24 @@ function KartuKontak() {
   const [sibuk, setSibuk] = useState<number | "b" | "u" | null>(null);
   const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
 
+  const benih = useRef<{ isi?: Record<number, IsiKatalog>; bawaan?: string }>({});
   const muat = useCallback(async () => {
-    const res = (await api.komunikasiKontak()) as Res<{ bawaan: string; urutanProfil: "pengurus" | "pendidik"; katalog: KatalogAdmin[] }>;
-    if (res.success && res.data) {
-      setData(res.data); setBawaan(res.data.bawaan);
-      setIsi(Object.fromEntries(res.data.katalog.map((k) => [k.id, { label: k.label || `Admin ${k.kode}`, nomor: k.nomor, email: k.email, tampil: k.tampilAtur === null ? "auto" : k.tampilAtur ? "ya" : "tidak", jenis: k.jenisAtur ?? "auto", urutan: String(k.urutan) }])));
-    } else setPesan({ ok: false, t: res.message || "Gagal memuat katalog." });
+    let kedua = false;
+    await segar("email-kontak", () => api.komunikasiKontak(), (jawab: any) => {
+      const res = jawab as Res<{ bawaan: string; urutanProfil: "pengurus" | "pendidik"; katalog: KatalogAdmin[] }>;
+      if (!res.success || !res.data) { setPesan({ ok: false, t: res.message || "Gagal memuat katalog." }); return; }
+      const baru = Object.fromEntries(res.data.katalog.map((k) => [k.id, { label: k.label || `Admin ${k.kode}`, nomor: k.nomor, email: k.email, tampil: k.tampilAtur === null ? "auto" : k.tampilAtur ? "ya" : "tidak", jenis: k.jenisAtur ?? "auto", urutan: String(k.urutan) }]));
+      const bawaanBaru = res.data.bawaan;
+      // Saat simpanan lalu diikuti jawaban server, isian yang sedang diketik tidak ditimpa.
+      const lama = kedua ? benih.current : {};
+      kedua = true;
+      benih.current = { isi: baru, bawaan: bawaanBaru };
+      setData(res.data);
+      setIsi((ketik) => ikutiServer(ketik, lama.isi, baru));
+      setBawaan((ketik) => ikutiServer(ketik, lama.bawaan, bawaanBaru));
+    });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const ubah = (id: number, k: keyof IsiKatalog, v: string) => setIsi((s) => ({ ...s, [id]: { ...s[id], [k]: v } }));
   const simpan = async (k: KatalogAdmin) => {

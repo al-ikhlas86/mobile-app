@@ -10,7 +10,7 @@
 // perintah pertama selalu "tengok ke kanan" (kanan LAYAR); gerak horizontal jelas pertama yang bertahan dua pembacaan menentukan tanda yaw (`tandaYaw`), lalu dikirim ke
 // server sebagai `cermin_foto` agar verifikasi server memakai tanda yang sama. Kamera sudah dikalibrasi = diingat sampai aplikasi ditutup.
 // ============================================================
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Animated, Vibration, Pressable } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -27,6 +27,7 @@ import {
   ARAH, JUMLAH_ARAH, MAG_MIN, MAG_MAKS, PITCH_REF, YAW_REF, TIK_PER_SEKTOR, TOTAL_TIK, PelacakArah, AntreanKirim, TOTAL_FOTO_SESI, nilaiKetampakan, petunjukArah, hampir, poseMentah, sektorUntukTik, sudutTik, vektorKepala,
   type Acuan, type HasilKirim,
 } from "../../utils/cincinWajah";
+import { segar } from "../../services/simpananData";
 
 interface Props {
   onNavigate: (screen: string, params?: Record<string, unknown>) => void;
@@ -139,34 +140,39 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   }, []);
 
   // senyap = ganti anak: layar TIDAK diganti "Memuat..." (itu yang bikin tampilan kedip/geser); isi lama tetap tampil (agak pudar) sampai status anak baru tiba.
+  const urutanStatus = useRef(0);
   const loadStatus = async (childId?: number, senyap = false) => {
     if (senyap) setGantiAnak(true); else setLoading(true);
-    const res = isChild ? await api.faceChildStatus(childId) : await api.faceStatus();
-    setLoading(false);
-    setGantiAnak(false);
-    if (res.success && res.data) {
-      setComplete(res.data.complete);
-      setAdaSampel((res.data.samples as string[]).length > 0);
-    } else {
-      setError(res.message ?? "Gagal memuat status.");
-    }
+    const n = ++urutanStatus.current; // anak bisa diganti cepat: hanya jawaban terakhir yang dipakai
+    await segar(`wajah-status:${childId ?? "saya"}`, () => (isChild ? api.faceChildStatus(childId) : api.faceStatus()), (res: any) => {
+      if (n !== urutanStatus.current) return;
+      setLoading(false);
+      setGantiAnak(false);
+      if (res.success && res.data) {
+        setComplete(res.data.complete);
+        setAdaSampel((res.data.samples as string[]).length > 0);
+      } else {
+        setError(res.message ?? "Gagal memuat status.");
+      }
+    });
   };
 
-  useEffect(() => {
-    (async () => {
-      if (isChild) {
-        const childrenRes = await api.myChildren();
-        if (childrenRes.success) {
-          setChildren(childrenRes.data);
-          const firstId = pilihAnak(childrenRes.data, null);
-          setActiveChildId(firstId);
-          if (firstId) await loadStatus(firstId);
-          else setLoading(false);
-          return;
-        }
+  useLayoutEffect(() => {
+    if (!isChild) { void loadStatus(); return; }
+    let dipilih = false;
+    void segar("anak", () => api.myChildren(), (childrenRes: any) => {
+      if (!childrenRes.success) {
+        if (!dipilih) { dipilih = true; void loadStatus(); }
+        return;
       }
-      await loadStatus();
-    })();
+      setChildren(childrenRes.data);
+      if (dipilih) return; // pilihan anak tidak diubah oleh penyegaran
+      const firstId = pilihAnak(childrenRes.data, null);
+      setActiveChildId(firstId);
+      if (!firstId) { setLoading(false); return; }
+      dipilih = true;
+      void loadStatus(firstId);
+    });
   }, []);
   useEffect(() => () => {
     if (intervalRef.current) clearInterval(intervalRef.current);

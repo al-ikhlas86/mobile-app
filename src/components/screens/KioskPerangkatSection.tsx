@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Alert, TextInput, Share, Pressable } from "react-native";
 import { Ban, Check, Trash2, Plus, Pencil, UserPlus, ShieldOff, ShieldCheck, CheckSquare, Square, Tablet, Share2, KeyRound } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 // Tab "Absensi" (perangkat kiosk Presensi) - khusus Admin IT; padanan layar web KioskPerangkatSection.tsx. Alur sama dengan Keuangan:
 // aplikasi Presensi yang baru dipasang/diperbarui meminta izin lewat POST /api/kiosk/register, muncul di "Menunggu persetujuan", Admin IT
@@ -60,8 +61,8 @@ export function KioskPerangkatSection({ devices, meta, onChanged }: { devices: K
   const [creating, setCreating] = useState(false);
   const [tokenBaru, setTokenBaru] = useState<{ nama: string; token: string } | null>(null);
 
-  useEffect(() => {
-    api.adminCatalogs().then((res: { success: boolean; data: Catalog[] }) => { if (res.success) setCatalogs(res.data); });
+  useLayoutEffect(() => {
+    void segar("katalog-admin", () => api.adminCatalogs(), (res: any) => { if (res.success) setCatalogs(res.data); });
   }, []);
 
   const diblokir = devices.filter((d) => !!d.is_blocked);

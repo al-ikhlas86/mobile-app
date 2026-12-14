@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text } from "react-native";
 import { QrCode, Mail, Users, Shield, HardDrive, FileText, CreditCard, Clock, RefreshCw, GraduationCap, UserCog, MessageCircle, Megaphone, Ban, Activity, History, BarChart3, MessageSquareWarning, MapPin, Users2, Server, Award, Globe, Download, KeyRound, ShieldCheck, UserPlus, Presentation } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
@@ -8,6 +8,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { useBackWhen } from "../../../hooks/useBackWhen";
 import { api } from "../../../services/api";
 import { DashboardLayout } from "../../DashboardLayout";
+import { segar } from "../../../services/simpananData";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; }
 interface Stats { totalSiswaAktif: number; totalPenggunaAktif: number; totalPegawaiAktif: number; lastSyncAt: string | null; }
@@ -33,13 +34,11 @@ export function AdminITDashboard({ onNavigate }: Props) {
   const isFocused = useIsFocused();
   useBackWhen(showAllMenu && isFocused, () => setShowAllMenu(false));
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const res = await api.stats();
+  useLayoutEffect(() => {
+    void segar("statistik", () => api.stats(), (res: any) => {
       if (res.success) setStats(res.data);
       setLoading(false);
-    })();
+    });
   }, []);
 
   const today = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });

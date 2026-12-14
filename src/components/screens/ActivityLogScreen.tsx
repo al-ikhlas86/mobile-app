@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft, ChevronRight, AlertTriangle, History } from "lucide-react-native";
@@ -6,6 +6,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 const ACTION_LABELS: Record<string, string> = {
   buat_akun: "Buat Akun", edit_akun: "Edit Akun", ganti_role: "Ganti Role", hapus_akun: "Hapus Akun",
@@ -24,14 +25,16 @@ export function ActivityLogScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true); setError("");
-      const res = await api.adminActivityLogs(page);
+  useLayoutEffect(() => {
+    let batal = false;
+    setLoading(true); setError("");
+    void segar(`log-aktivitas:${page}`, () => api.adminActivityLogs(page), (res: any) => {
+      if (batal) return;
       if (!res.success || !res.data) setError("Gagal memuat riwayat aktivitas.");
-      else { setItems(res.data); setTotalPages(res.totalPages); }
+      else { setError(""); setItems(res.data); setTotalPages(res.totalPages); }
       setLoading(false);
-    })();
+    });
+    return () => { batal = true; };
   }, [page]);
 
   return (

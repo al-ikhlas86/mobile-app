@@ -168,8 +168,8 @@ export function PresensiAdminTU({ onNavigate }: Props = {}) {
   }, []);
 
   const bolehPilihKelas = akses?.siswa === "semua" || akses?.siswa === "unit";
-  useEffect(() => {
-    if (bolehPilihKelas) api.attendanceClasses().then((res) => { if (res.success) setClassOptions(res.data); });
+  useLayoutEffect(() => {
+    if (bolehPilihKelas) void segar("kelas-presensi", () => api.attendanceClasses(), (res: any) => { if (res.success) setClassOptions(res.data); });
   }, [bolehPilihKelas]);
 
   if (aksesError) {

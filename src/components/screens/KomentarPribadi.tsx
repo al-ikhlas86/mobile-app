@@ -79,13 +79,12 @@ export function KomentarGuruToggle({ tugasId }: { tugasId: number }) {
   const [buka, setBuka] = useState(false);
   const [ringkas, setRingkas] = useState<{ studentCacheId: number; nama: string; jumlah: number; dariOrtu: number }[] | null>(null);
   const [pilih, setPilih] = useState<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!buka) return;
     let batal = false;
-    (async () => {
-      const res = await api.komentarTugasRingkas(tugasId);
+    void segar(`komentar-ringkas:${tugasId}`, () => api.komentarTugasRingkas(tugasId), (res: any) => {
       if (!batal) setRingkas(res.success ? res.data : []);
-    })();
+    });
     return () => { batal = true; };
   }, [buka, tugasId, pilih]);
   return (

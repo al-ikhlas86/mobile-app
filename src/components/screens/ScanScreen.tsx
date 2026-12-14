@@ -15,6 +15,7 @@ import { Card } from "../ui/Card";
 import { api, type ScanLokasi } from "../../services/api";
 import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 type Mode = "qr" | "wajah";
 interface Hasil { ok: boolean; teks: string; sejak: number }
@@ -65,8 +66,9 @@ export function ScanScreen() {
   }, [fokus]);
 
   const muatRiwayat = useCallback(async () => {
-    const r = await api.scanRiwayat();
-    if (r.success && Array.isArray(r.data)) setRiwayat((r.data as Riwayat[]).slice(0, 6));
+    await segar("scan-riwayat", () => api.scanRiwayat(), (r: any) => {
+      if (r.success && Array.isArray(r.data)) setRiwayat((r.data as Riwayat[]).slice(0, 6));
+    });
   }, []);
   useEffect(() => { if (fokus) void muatRiwayat(); }, [fokus, muatRiwayat]);
 

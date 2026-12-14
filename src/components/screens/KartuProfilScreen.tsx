@@ -2,7 +2,7 @@
 // KARTU PROFIL WEBSITE (2026-10-26) - port native dari webview. Guru/pegawai mengelola kartunya sendiri untuk halaman
 // Profil Yayasan website. Tampil HANYA bila dicentang DAN disetujui Pengelola Website. Nomor HP/NIP tidak pernah tampil.
 // ============================================================
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect, useRef } from "react";
 import { View, Text, TextInput, Pressable, Image, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -11,6 +11,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import { AlertTriangle, CheckCircle, CheckSquare, Clock, ImageIcon, Save, Square, Trash2, Upload } from "lucide-react-native";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 interface Kartu {
   boleh: boolean; nama?: string; status?: string[]; mapelOtomatis?: string[];
@@ -34,14 +35,21 @@ export function KartuProfilScreen() {
   const [pesan, setPesan] = useState<{ jenis: "ok" | "galat"; teks: string } | null>(null);
 
   const isi = (d: Kartu) => { setK(d); setTampil(Boolean(d.pengajuan?.tampil)); setDeskripsi(d.pengajuan?.deskripsi ?? ""); setMapel(d.pengajuan?.mapel ?? ""); };
+  const kotorRef = useRef(false);
   const muat = useCallback(async () => {
-    const res = await api.profilTimSaya();
-    if (!res.success) { setGalat(res.message || "Gagal memuat kartu."); setFase("gagal"); return; }
-    isi(res.data as Kartu); setFase("ok");
+    let kedua = false;
+    await segar("kartu-profil", () => api.profilTimSaya(), (res: any) => {
+      if (!res.success) { setGalat(res.message || "Gagal memuat kartu."); setFase("gagal"); return; }
+      // Jawaban server yang datang belakangan tidak menimpa isian yang sedang diketik.
+      if (kedua && kotorRef.current) setK(res.data as Kartu); else isi(res.data as Kartu);
+      kedua = true;
+      setFase("ok");
+    });
   }, []);
-  useEffect(() => { void muat(); }, [muat]);
+  useLayoutEffect(() => { void muat(); }, [muat]);
 
   const berubah = k?.pengajuan && (tampil !== k.pengajuan.tampil || deskripsi !== k.pengajuan.deskripsi || mapel !== k.pengajuan.mapel);
+  kotorRef.current = Boolean(berubah);
 
   const simpan = async () => {
     setSibuk(true); setPesan(null);

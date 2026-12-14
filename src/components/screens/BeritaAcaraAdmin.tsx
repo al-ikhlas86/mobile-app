@@ -3,7 +3,7 @@
 // (galeri HP), bukan <input type=file> web. Select kategori/unit pakai
 // SimplePicker (RN tidak punya <select>).
 // ============================================================
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { View, Text, ScrollView, TextInput, Pressable, Image, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -20,6 +20,7 @@ import { GayaRata } from "../ui/GayaRata";
 import { PemilihFokus } from "../PemilihFokus";
 import { GambarFokus } from "../ui/GambarFokus";
 import { bacaFokus, type Fokus } from "../../utils/fokusGambar";
+import { segar } from "../../services/simpananData";
 
 // Sistem Katalog (2026-09-14) - katalog data dari api.adminCatalogs().
 // Server (routes/beritaAcara.js) TETAP jadi gerbang asli (menolak 403 kalau
@@ -104,17 +105,21 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
   const [uploadingThumb, setUploadingThumb] = useState(false);
   const [uploadingActivity, setUploadingActivity] = useState(false);
 
-  const load = async () => { setLoading(true); const res = await api.beritaAcaraList(); if (res.success) setItems(res.data); setLoading(false); };
-  useEffect(() => {
-    load();
-    api.beritaAcaraAkses().then((res) => {
+  const load = async () => {
+    await segar("berita", () => api.beritaAcaraList(), (res: any) => { if (res.success) setItems(res.data); setLoading(false); });
+  };
+  useLayoutEffect(() => {
+    void load();
+    void segar("berita-akses", () => api.beritaAcaraAkses(), (res: any) => {
       if (!res.success) return;
       setAkses(res.data);
       if (!res.data.acara && res.data.keuangan) setKategori("keuangan"); // hanya boleh menulis berita keuangan
     });
   }, []);
   // Katalog yang boleh dipilih bergantung pada kategori (Admin Media: katalog medianya; Keuangan/Supervisor: katalog keuangannya).
-  useEffect(() => { api.beritaAcaraCatalogs(kategori).then((res) => { if (res.success) setCatalogs(res.data); }); }, [kategori]);
+  useLayoutEffect(() => {
+    void segar(`berita-katalog:${kategori}`, () => api.beritaAcaraCatalogs(kategori), (res: any) => { if (res.success) setCatalogs(res.data); });
+  }, [kategori]);
 
   function resetForm() {
     setEditingId(null); setEditingMedia([]); setEditingLinks([]); setNewLinkUrl("");

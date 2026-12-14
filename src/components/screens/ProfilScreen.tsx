@@ -1,4 +1,4 @@
-import { segar } from "../../services/simpananData";
+import { segar, tandaiAsal } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,6 +6,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper, BookOpen, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
+import { KartuDataTersimpan } from "../KartuDataTersimpan";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
@@ -69,7 +70,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
   useLayoutEffect(() => {
     (async () => {
       void segar("pref-notif", () => api.notificationPreferences(), (prefRes: any) => { if (prefRes.success) setNotifPrefs(prefRes.data); });
-      await segar("profil", () => api.me().then((r: any) => ({ success: r.success, offline: r.offline, user: r.user })), (res: any) => {
+      await segar("profil", () => api.me().then((r: any) => { const hasil = { success: r.success, offline: r.offline, user: r.user }; tandaiAsal(hasil, "/api/auth/me"); return hasil; }), (res: any) => {
         if (res.success) {
           setPhone(res.user.phone);
           setEmail(res.user.email);
@@ -256,6 +257,8 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
           <ActivityIndicator color={colors.primary} />
         )}
       </Card>
+
+      <KartuDataTersimpan adminIt={role === "Admin IT"} />
 
       {STAFF_ROLES.includes(role) && (
         <Card padding="md">

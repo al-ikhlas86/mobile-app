@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -9,6 +9,7 @@ import { Badge } from "../ui/Badge";
 import { SimplePicker } from "../ui/SimplePicker";
 import { useThemeColors } from "../../context/ThemeContext";
 import { api } from "../../services/api";
+import { segar } from "../../services/simpananData";
 
 interface LocationRow {
   id: number;
@@ -59,20 +60,20 @@ export function PengaturanLokasiScreen() {
   const [editError, setEditError] = useState("");
 
   const load = async () => {
-    setLoading(true);
     setError("");
-    const res = await api.attendanceLocations();
-    setLoading(false);
-    if (res.success) {
-      setRows(res.data);
-      setCatalogs(res.catalogs ?? []);
-      setNewCatalogId((prev) => prev || (res.catalogs?.[0]?.id ? String(res.catalogs[0].id) : ""));
-    } else {
-      setError(res.message ?? "Gagal memuat daftar lokasi.");
-    }
+    await segar("lokasi-presensi", () => api.attendanceLocations(), (res: any) => {
+      setLoading(false);
+      if (res.success) {
+        setRows(res.data);
+        setCatalogs(res.catalogs ?? []);
+        setNewCatalogId((prev) => prev || (res.catalogs?.[0]?.id ? String(res.catalogs[0].id) : ""));
+      } else {
+        setError(res.message ?? "Gagal memuat daftar lokasi.");
+      }
+    });
   };
 
-  useEffect(() => { load(); }, []);
+  useLayoutEffect(() => { load(); }, []);
 
   const emptyCatalogs = catalogs.filter((c) => !rows.some((r) => r.catalog_id === c.id && r.is_active));
 

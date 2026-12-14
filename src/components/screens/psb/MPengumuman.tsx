@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Alert, ActivityIndicator, Switch } from "react-native";
 import { Plus, Trash2 } from "lucide-react-native";
 import { Button } from "../../ui/Button";
@@ -6,6 +6,7 @@ import { SimplePicker } from "../../ui/SimplePicker";
 import { api } from "../../../services/api";
 import { KirimEmail, type RingkasanEmail } from "./MKirimEmail";
 import { Isian, Kolom, Lencana, TARGET_PENGUMUMAN, waktuLengkap, type GelombangDetail, type Res } from "./mShared";
+import { segar } from "../../../services/simpananData";
 
 // Tab Pengumuman (HP): tampil di halaman status orang tua (nomor + kode akses) sesuai sasaran status. Draf tidak tampil.
 interface Pengumuman { id: number; judul: string; isi: string; target: string; terbitPada: string | null; email: RingkasanEmail }
@@ -20,14 +21,18 @@ export function TabPengumuman({ g }: { g: GelombangDetail }) {
   const [namaTemplate, setNamaTemplate] = useState<string | null>(null);
 
   const muatTemplate = useCallback(async () => {
-    const res = (await api.psbTemplateList(g.catalogId)) as Res<Template[]>;
-    if (res.success && res.data) setTemplates(res.data);
+    await segar(`psb-template:${g.catalogId}`, () => api.psbTemplateList(g.catalogId), (jawab: any) => {
+      const res = jawab as Res<Template[]>;
+      if (res.success && res.data) setTemplates(res.data);
+    });
   }, [g.catalogId]);
   const muat = useCallback(async () => {
-    const res = (await api.psbPengumumanList(g.id)) as Res<Pengumuman[]>;
-    if (res.success && res.data) setDaftar(res.data); else setGalat(res.message || "Gagal memuat pengumuman.");
+    await segar(`psb-pengumuman:${g.id}`, () => api.psbPengumumanList(g.id), (jawab: any) => {
+      const res = jawab as Res<Pengumuman[]>;
+      if (res.success && res.data) setDaftar(res.data); else setGalat(res.message || "Gagal memuat pengumuman.");
+    });
   }, [g.id]);
-  useEffect(() => { void muat(); void muatTemplate(); }, [muat, muatTemplate]);
+  useLayoutEffect(() => { void muat(); void muatTemplate(); }, [muat, muatTemplate]);
 
   const simpan = async () => {
     if (!form) return;

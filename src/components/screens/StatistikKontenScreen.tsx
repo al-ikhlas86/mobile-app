@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FileText, Heart, MessageCircle, Clock } from "lucide-react-native";
@@ -7,6 +7,7 @@ import { Badge } from "../ui/Badge";
 import { SummaryCard } from "../SummaryCard";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
+import { segar } from "../../services/simpananData";
 
 interface TopContent { id: number; title: string; status: string; activity_date: string | null; created_at: string; likes_count: number; comments_count: number; }
 interface StatsData { total_berita: number; total_published: number; total_pending: number; total_likes: number; total_comments: number; top_content: TopContent[]; }
@@ -19,14 +20,12 @@ export function StatistikKontenScreen({ onNavigate }: { onNavigate: (screen: str
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const res = await api.beritaAcaraStats();
-      if (res.success) setData(res.data);
+  useLayoutEffect(() => {
+    void segar("statistik-konten", () => api.beritaAcaraStats(), (res: any) => {
+      if (res.success) { setData(res.data); setError(""); }
       else setError(res.message ?? "Gagal memuat statistik.");
       setLoading(false);
-    })();
+    });
   }, []);
 
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
