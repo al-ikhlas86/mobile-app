@@ -1,9 +1,8 @@
 import React from "react";
-import { useLencana, lencanaLabel } from "../utils/lencana";
-import { Pressable, View, Text } from "react-native";
+import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Home, FileText, Clock, User, Sun, Moon } from "lucide-react-native";
+import { Sun, Moon } from "lucide-react-native";
 import { useTheme } from "../context/ThemeContext";
 import { DashboardScreen } from "../components/screens/DashboardScreen";
 import { BeritaAcaraScreen } from "../components/screens/BeritaAcaraScreen";
@@ -52,40 +51,6 @@ function PresensiTab({ role, onNavigate }: { role: RoleName; onNavigate: (screen
 }
 
 const Tab = createBottomTabNavigator();
-
-// Pill bulat+terangkat di belakang ikon tab aktif - meniru persis
-// BottomNav.tsx webview (lingkaran primary + "-translate-y-2" + shadow).
-// SEBELUMNYA cuma warna ikon yang berubah (tabBarActiveTintColor polos),
-// bedanya nyaris tidak kelihatan sekilas - user lapor "navbar belum ada
-// tandanya lagi di menu apa".
-function TabIcon({ IconCmp, focused, color, activeColor, isDark }: { IconCmp: React.ComponentType<{ color: string; size: number }>; focused: boolean; color: string; activeColor: string; isDark: boolean }) {
-  if (!focused) return <IconCmp color={color} size={22} />;
-  return (
-    <View
-      className="w-9 h-9 rounded-full items-center justify-center"
-      style={{ backgroundColor: activeColor, transform: [{ translateY: -8 }], shadowColor: activeColor, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}
-    >
-      {/* activeColor jadi emas (#D0AF68) di dark mode - ikon gelap wajib
-          disitu, putih di light mode dimana activeColor hijau (#356447). */}
-      <IconCmp color={isDark ? "#1A1710" : "#FFFFFF"} size={20} />
-    </View>
-  );
-}
-
-/** Ikon tab Berita dengan angka berita belum dibaca. */
-function IkonBerita(props: { focused: boolean; color: string; activeColor: string; isDark: boolean }) {
-  const angka = lencanaLabel("Berita", useLencana()) ?? 0;
-  return (
-    <View>
-      <TabIcon IconCmp={FileText} {...props} />
-      {angka > 0 ? (
-        <View className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 items-center justify-center" style={{ zIndex: 2, elevation: 5 }}>
-          <Text className="text-white text-[9px] font-bold">{angka > 9 ? "9+" : angka}</Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
 
 // Dideklarasikan DI LUAR MainTabs (sebelumnya didefinisikan di dalam): komponen yang dibuat ulang tiap render dianggap tipe baru oleh React,
 // sehingga tombol tema di header di-unmount lalu di-mount lagi pada setiap render MainTabs.
@@ -153,13 +118,13 @@ export function MainTabs({ role, onLogout, onAvatarChanged, onOpenSwitcher, onOp
     >
       <Tab.Screen
         name="dashboard"
-        options={{ title: "Beranda", headerShown: false, tabBarIcon: ({ color, focused }) => <TabIcon IconCmp={Home} focused={focused} color={color} activeColor={activeColor} isDark={isDark} /> }}
+        options={{ title: "Beranda", headerShown: false }}
       >
         {() => <DashboardScreen role={role} onNavigate={onNavigateStack} />}
       </Tab.Screen>
       <Tab.Screen
         name="berita-acara"
-        options={{ title: "Berita", tabBarIcon: ({ color, focused }) => <IkonBerita focused={focused} color={color} activeColor={activeColor} isDark={isDark} /> }}
+        options={{ title: "Berita" }}
       >
         {() => <BeritaAcaraScreen onNavigate={onNavigateStack} />}
       </Tab.Screen>
@@ -171,19 +136,14 @@ export function MainTabs({ role, onLogout, onAvatarChanged, onOpenSwitcher, onOp
       </Tab.Screen>
       <Tab.Screen
         name="presensi"
-        options={{ title: "Presensi", tabBarIcon: ({ color, focused }) => <TabIcon IconCmp={Clock} focused={focused} color={color} activeColor={activeColor} isDark={isDark} /> }}
+        options={{ title: "Presensi" }}
       >
         {() => <PresensiTab role={role} onNavigate={onNavigateStack} />}
       </Tab.Screen>
       <Tab.Screen
         name="profil"
-        options={{
-          title: "Profil",
-          tabBarIcon: ({ color, focused }) => <TabIcon IconCmp={User} focused={focused} color={color} activeColor={activeColor} isDark={isDark} />,
-          // Tekan lama ikon Profil di bottom nav = buka switch akun cepat,
-          // gaya Instagram (tap biasa tetap buka layar Profil spt biasa).
-          tabBarButton: (props) => <Pressable {...(props as any)} onLongPress={onOpenSwitcher} delayLongPress={350} />,
-        }}
+        // Tekan lama ikon Profil = ganti akun cepat: ditangani ScanTabBar (bar bawah buatan sendiri).
+        options={{ title: "Profil" }}
       >
         {() => (
           <ProfilScreen

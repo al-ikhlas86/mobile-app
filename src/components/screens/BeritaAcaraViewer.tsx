@@ -100,13 +100,16 @@ interface AksiKomentar { kunci: string; label: string; Ikon: React.ComponentType
 function LembarBawah({ judul, onTutup, children }: { judul: string; onTutup: () => void; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <Pressable className="absolute inset-0 bg-black/50 justify-end" style={{ zIndex: 60, elevation: 60 }} onPress={onTutup}>
-      <Pressable onPress={() => {}} className="bg-card rounded-t-2xl" style={{ paddingBottom: 8 + insets.bottom }}>
-        <View className="self-center mt-2 h-1 w-10 rounded-full bg-border" />
-        <Text className="px-5 pt-3 pb-1 text-center text-xs text-muted-foreground">{judul}</Text>
-        {children}
+    // elevation HANYA di pembungkus transparan: Android menggambar bayangan elevation sebagai kotak yang tembus lewat latar tembus pandang.
+    <View className="absolute inset-0" style={{ zIndex: 60, elevation: 60 }}>
+      <Pressable className="flex-1 bg-black/50 justify-end" onPress={onTutup}>
+        <Pressable onPress={() => {}} className="bg-card rounded-t-2xl" style={{ paddingBottom: 8 + insets.bottom }}>
+          <View className="self-center mt-2 h-1 w-10 rounded-full bg-border" />
+          <Text className="px-5 pt-3 pb-1 text-center text-xs text-muted-foreground">{judul}</Text>
+          {children}
+        </Pressable>
       </Pressable>
-    </Pressable>
+    </View>
   );
 }
 

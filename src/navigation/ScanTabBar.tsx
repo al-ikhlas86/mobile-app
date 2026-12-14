@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Home, FileText, Clock, User, ScanLine } from "lucide-react-native";
 import { useTheme } from "../context/ThemeContext";
+import { useLencana, lencanaLabel } from "../utils/lencana";
 
 // Bar bawah lima tombol (2026-11-27), port dari BottomNav.tsx webview: dua kiri, SCAN di tengah (lebih besar, menonjol dari lekuk bar), dua kanan.
 // Tombol Scan berada DI DALAM area tinggi bar (ada ruang transparan di atas bar) karena di Android sentuhan di luar batas induk tidak sampai ke anak.
@@ -18,7 +19,7 @@ const LEKUK_DALAM = 41;
 const SUDUT = 24;
 const BAYANG = 8;
 
-const ITEM: Record<string, { label: string; Icon: React.ComponentType<{ size: number; color: string }> }> = {
+const ITEM: Record<string, { label: string; Icon: React.ComponentType<{ size: number; color: string; strokeWidth?: number }> }> = {
   dashboard: { label: "Beranda", Icon: Home },
   "berita-acara": { label: "Berita", Icon: FileText },
   presensi: { label: "Presensi", Icon: Clock },
@@ -35,6 +36,9 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
   const [lebar, setLebar] = useState(0);
   const [ditekan, setDitekan] = useState(false);
   const aktifWarna = isDark ? "#D0AF68" : "#356447";
+  // Latar pil tab aktif (seperti WhatsApp): warna aktif yang tipis, tanpa elevation.
+  const pilWarna = isDark ? "rgba(208,175,104,0.24)" : "rgba(53,100,71,0.17)";
+  const angkaBerita = lencanaLabel("Berita", useLencana()) ?? 0;
   const pasifWarna = isDark ? "#A3A3AA" : "#6E776F";
   const bg = isDark ? "#212127" : "#FFFFFF";
   const garis = isDark ? "rgba(255,255,255,0.1)" : "rgba(33,57,41,0.1)";
@@ -65,12 +69,18 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
         delayLongPress={350}
         accessibilityRole="button"
         accessibilityState={fokus ? { selected: true } : {}}
-        accessibilityLabel={info.label}
+        accessibilityLabel={route.name === "berita-acara" && angkaBerita > 0 ? `${info.label}, ${angkaBerita} berita baru` : info.label}
         style={{ flex: 1, alignItems: "center", justifyContent: "center", height: TINGGI_BAR, gap: 4 }}
       >
-        <info.Icon size={22} color={warna} />
-        <Text style={{ fontSize: 10, color: warna, fontWeight: fokus ? "700" : "500" }}>{info.label}</Text>
-        <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: fokus ? aktifWarna : "transparent" }} />
+        <View style={{ width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: fokus ? pilWarna : "transparent" }}>
+          <info.Icon size={22} color={warna} strokeWidth={fokus ? 2.5 : 2} />
+          {route.name === "berita-acara" && angkaBerita > 0 ? (
+            <View style={{ position: "absolute", top: -3, right: 6, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", backgroundColor: "#EF4444" }}>
+              <Text style={{ fontSize: 9, fontWeight: "700", color: "#FFFFFF" }}>{angkaBerita > 9 ? "9+" : angkaBerita}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Text style={{ fontSize: 11, color: warna, fontWeight: fokus ? "800" : "500" }}>{info.label}</Text>
       </Pressable>
     );
   };

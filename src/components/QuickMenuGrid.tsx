@@ -114,7 +114,8 @@ export const MENU_BG_COLORS: Record<string, string> = {
 // Tombol menu BESAR gaya referensi (2026-10-04): ubin ikon 72dp + label di bawah, 3 kolom (tiap tombol = 1/3 lebar baris).
 // flex-1 pada kartu: Pressable di baris yang sama otomatis setinggi kartu tertinggi (label 2 baris), kartu ikut memenuhinya, jadi semua kotak sebaris sama tinggi seperti di web.
 // Tiap menu berupa kartu berbatas + bayangan tipis (2026-11-27): sebelumnya ubin menyatu dengan latar halaman. Sama dengan QuickMenuGrid web.
-const KARTU_MENU = { paddingVertical: 10, paddingHorizontal: 2, shadowColor: "#122518", shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 } as const;
+// boxShadow, BUKAN elevation: elevation Android menembus saat tombol meredup (active:opacity) dan tampak sebagai kotak di dalam ubin.
+const KARTU_MENU = { paddingVertical: 10, paddingHorizontal: 2, boxShadow: "0 1px 3px rgba(18,37,24,0.14)" } as const;
 
 /** Ikon sebuah menu (gambar bila ada, kalau tidak ikon berwarna) - dipakai di editor Atur Menu. */
 export function IkonMenu({ item, ukuran }: { item: QuickMenuItem; ukuran: number }) {
