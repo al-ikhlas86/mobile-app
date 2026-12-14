@@ -121,7 +121,7 @@ export function IkonMenu({ item, ukuran }: { item: QuickMenuItem; ukuran: number
   const sumber = iconSourceUntukLabel(item.label);
   const cadangan = React.isValidElement(item.icon) ? React.cloneElement(item.icon as React.ReactElement<{ size?: number }>, { size: Math.round(ukuran * 0.45) }) : item.icon;
   return (
-    <View className={`rounded-2xl items-center justify-center ${sumber ? "bg-muted" : MENU_BG_COLORS[item.colorScheme]}`} style={{ width: ukuran, height: ukuran }}>
+    <View className="rounded-2xl items-center justify-center" style={{ width: ukuran, height: ukuran }}>
       {sumber ? <Image source={sumber} style={{ width: ukuran * 0.8, height: ukuran * 0.8 }} resizeMode="contain" /> : cadangan}
     </View>
   );
@@ -144,11 +144,11 @@ export function QuickMenuButton({ item }: { item: QuickMenuItem }) {
      <View className="flex-1 items-center rounded-2xl border border-border bg-card" style={KARTU_MENU}>
       <View className="relative">
         {iconSource ? (
-          <View className="w-[72px] h-[72px] rounded-2xl items-center justify-center bg-muted">
+          <View className="w-[72px] h-[72px] items-center justify-center">
             <Image source={iconSource} style={{ width: 58, height: 58 }} resizeMode="contain" />
           </View>
         ) : (
-          <View className={`w-[72px] h-[72px] rounded-2xl items-center justify-center ${MENU_BG_COLORS[item.colorScheme]}`}>
+          <View className="w-[72px] h-[72px] items-center justify-center">
             {ikonCadangan}
           </View>
         )}
@@ -178,7 +178,7 @@ export function QuickMenuGrid({ items, onSeeAll }: { items: QuickMenuItem[]; onS
       ))}
       <Pressable onPress={onSeeAll} className="active:opacity-70" style={{ width: "33.3333%", padding: 4 }}>
        <View className="flex-1 items-center rounded-2xl border border-border bg-card" style={KARTU_MENU}>
-        <View className="w-[72px] h-[72px] rounded-2xl items-center justify-center bg-secondary border border-dashed border-primary/40">
+        <View className="w-[72px] h-[72px] rounded-2xl items-center justify-center border border-dashed border-primary/40">
           <Grid3x3 size={30} color={colors.primary} />
         </View>
         <Text className="mt-1.5 text-center text-[11.5px] font-medium text-foreground">Semua Menu</Text>
