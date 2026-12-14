@@ -1,0 +1,45 @@
+name: Listing Play Store
+
+# Manual only. aksi=lihat is read-only. aksi=terapkan changes the public store page (screenshots, icon, optional title)
+# and is only run after the owner says so in chat. Needs konfirmasi = TERAPKAN.
+on:
+  workflow_dispatch:
+    inputs:
+      aksi:
+        type: choice
+        options: [lihat, terapkan]
+        default: lihat
+      ganti_judul:
+        description: "Ganti judul toko sesuai play-listing/listing.json"
+        type: boolean
+        default: false
+      konfirmasi:
+        description: "Isi TERAPKAN untuk aksi terapkan"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: listing-play
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pengaman
+        if: ${{ inputs.aksi == 'terapkan' && inputs.konfirmasi != 'TERAPKAN' }}
+        run: echo "aksi terapkan butuh konfirmasi = TERAPKAN" && exit 1
+      - name: Jalankan
+        env:
+          KUNCI: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PKG: com.alikhlas86.mobileapp
+        run: |
+          pip install -q google-auth requests
+          if [ "${{ inputs.aksi }}" = "lihat" ]; then
+            python3 .github/scripts/play_listing.py lihat
+          else
+            python3 .github/scripts/play_listing.py terapkan "${{ inputs.ganti_judul && '1' || '0' }}"
+          fi
