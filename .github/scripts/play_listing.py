@@ -72,7 +72,7 @@ if cfg.get("ikon"):
     d = open(os.path.join(DIR, cfg["ikon"]), "rb").read()
     cek(requests.post(f"{UP}/edits/{eid}/listings/{bhs}/icon?uploadType=media", headers={**H, "Content-Type": "image/png"}, data=d), "upload ikon")
     print("ikon diunggah")
-if sys.argv[2:] and sys.argv[2] == "1":
+if sys.argv[2:] and sys.argv[2] == "1" and cfg.get("judul"):
     isi = {k: listing.get(k, "") for k in ("fullDescription", "shortDescription", "video")}
     isi["title"] = cfg["judul"]
     cek(requests.put(f"{API}/edits/{eid}/listings/{bhs}", headers=H, json={"language": bhs, **isi}), "listings.update")
