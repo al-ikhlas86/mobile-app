@@ -1,0 +1,50 @@
+name: Uji Perangkat (Firebase Test Lab)
+
+# Manual only. Runs the published APK on a real device in Firebase Test Lab (free Spark quota: 5 physical tests/day).
+# Step 1 (default, free): list available devices. Step 2: set `model` + `versi` and `jalankan` = true.
+on:
+  workflow_dispatch:
+    inputs:
+      jalankan:
+        description: "Jalankan uji sungguhan (memakai kuota harian)"
+        type: boolean
+        default: false
+      model:
+        description: "ID model perangkat (lihat daftar dari run sebelumnya)"
+        type: string
+        default: ""
+      versi:
+        description: "Versi Android (API level), mis. 26"
+        type: string
+        default: ""
+      apk_url:
+        description: "Alamat APK"
+        type: string
+        default: "https://app.yayasanalikhlas86.sch.id/al-ikhlas-86.apk"
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Daftar perangkat fisik
+        run: |
+          gcloud firebase test android models list --filter="form=PHYSICAL" --format="table(MODEL_ID,MODEL_NAME,MAKE,VERSION_IDS,RESOLUTION)" --project=al-ikhlas-86 | tee models.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; head -60 models.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Unduh APK
+        if: ${{ inputs.jalankan }}
+        run: curl -fsSL -o app.apk "${{ inputs.apk_url }}" && ls -l app.apk
+      - name: Uji Robo di perangkat
+        if: ${{ inputs.jalankan }}
+        run: |
+          gcloud firebase test android run --type robo --app app.apk \
+            --device "model=${{ inputs.model }},version=${{ inputs.versi }},locale=id,orientation=portrait" \
+            --timeout 4m --project=al-ikhlas-86 2>&1 | tee hasil.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -25 hasil.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
