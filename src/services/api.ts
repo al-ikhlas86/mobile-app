@@ -7,6 +7,7 @@
 import { hapusSimpanan } from "./simpananData";
 import { DeviceEventEmitter } from "react-native";
 import Constants from "expo-constants";
+import { File as BerkasFs } from "expo-file-system";
 import {
   saveSession, addLinkedAccount, getSavedAccounts, updateAccountTokens, getActiveToken, getLinkedParentAccount, logout,
   refreshActiveSessionCapabilities, getRealActiveSession,
@@ -333,8 +334,14 @@ async function authedUpload(path: string, formData: FormData, method: string = "
 }
 
 // Utk upload dari expo-image-picker (uri lokal), bukan File Web API.
+// Expo SDK 58: fetch global = expo/fetch (winter). Ia TIDAK mendukung bagian FormData bentuk {uri,name,type}
+// ("Unsupported FormDataPart implementation"); ia butuh objek ber-`bytes()`. Jadi isi berkas dibaca lewat
+// expo-file-system dan diberikan sebagai bytes. `uri` dipertahankan untuk kompatibilitas.
 export function fileFromUri(uri: string, name: string, mimeType: string) {
-  return { uri, name, type: mimeType } as unknown as Blob;
+  return {
+    uri, name, type: mimeType,
+    bytes: () => new BerkasFs(uri).bytes(),
+  } as unknown as Blob;
 }
 
 // Refresh sesi dari server (2026-09-04) - PINDAH dari App.tsx (root) ke sini
