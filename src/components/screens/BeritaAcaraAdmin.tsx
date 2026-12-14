@@ -17,6 +17,9 @@ import { getActiveSession, type RoleName } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
+import { PemilihFokus } from "../PemilihFokus";
+import { GambarFokus } from "../ui/GambarFokus";
+import { bacaFokus, type Fokus } from "../../utils/fokusGambar";
 
 // Sistem Katalog (2026-09-14) - katalog data dari api.adminCatalogs().
 // Server (routes/beritaAcara.js) TETAP jadi gerbang asli (menolak 403 kalau
@@ -42,7 +45,7 @@ type Status = "draft" | "terkirim" | "disetujui";
 // Dua kategori: acara (kegiatan, Admin Media) dan keuangan (info pembayaran/kenaikan/VA/seragam, Keuangan + Supervisor). Server menjaga haknya per katalog.
 type Kategori = "acara" | "keuangan";
 const NAMA_KATEGORI: Record<Kategori, string> = { acara: "Berita Acara", keuangan: "Berita Keuangan" };
-interface Media { id: number; media_type: "thumbnail" | "activity"; filename: string; url: string; }
+interface Media { id: number; media_type: "thumbnail" | "activity"; filename: string; url: string; fokus_x?: number | null; fokus_y?: number | null; }
 interface LinkItem { id: number; url: string; }
 interface BeritaItem {
   id: number; title: string; category: string | null; description: string | null; author_name: string | null;
@@ -232,6 +235,20 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
     if (type === "thumbnail") setUploadingThumb(false); else setUploadingActivity(false);
   }
 
+  // Simpan titik fokus thumbnail: tampilan langsung berubah (optimis), dikembalikan bila server menolak.
+  async function ubahFokusThumbnail(f: Fokus) {
+    const t = editingMedia.find((m) => m.media_type === "thumbnail");
+    if (!editingId || !t) return;
+    const lama = { fokus_x: t.fokus_x, fokus_y: t.fokus_y };
+    const pasang = (v: { fokus_x?: number | null; fokus_y?: number | null }) => setEditingMedia((prev) => prev.map((m) => (m.id === t.id ? { ...m, ...v } : m)));
+    pasang({ fokus_x: f.x, fokus_y: f.y });
+    const res = await api.beritaAcaraUbahFokus(editingId, t.id, f);
+    if (!res.success) {
+      pasang(lama);
+      setFormMessage(res.message ?? "Gagal menyimpan bagian gambar yang tampil. Coba lagi.");
+    }
+  }
+
   async function handleRemoveMedia(mediaId: number) {
     if (!editingId) return;
     const res = await api.beritaAcaraDeleteMedia(editingId, mediaId);
@@ -351,8 +368,10 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
             <Text className="text-xs text-muted-foreground mb-2">Thumbnail (1 gambar sampul)</Text>
             {thumbnail ? (
               <View className="mb-2">
-                <Image source={{ uri: mediaUrl(thumbnail) }} className="w-full h-32 rounded-md" resizeMode="cover" />
-                <Pressable onPress={() => handleRemoveMedia(thumbnail.id)} className="absolute top-1.5 right-1.5 bg-black/60 rounded-full p-1"><X size={12} color="#fff" /></Pressable>
+                <PemilihFokus uri={mediaUrl(thumbnail) ?? ""} fokus={bacaFokus(thumbnail)} onSelesai={ubahFokusThumbnail} disabled={uploadingThumb || formSaving}>
+                  <Pressable onPress={() => handleRemoveMedia(thumbnail.id)} className="absolute top-1.5 right-1.5 bg-black/60 rounded-full p-1"><X size={12} color="#fff" /></Pressable>
+                </PemilihFokus>
+                <Text className="text-xs text-muted-foreground mt-1.5">Foto lanskap (16:9) paling pas. Geser gambar untuk memilih bagian yang tampil di daftar berita; saat dibuka, gambar tampil utuh.</Text>
               </View>
             ) : null}
             <Pressable onPress={() => pickAndUpload("thumbnail")} disabled={uploadingThumb || formSaving} className="flex-row items-center gap-2">
@@ -439,7 +458,7 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
                   <Text numberOfLines={2} className="font-semibold text-foreground text-sm">{item.title}</Text>
                   <Text className="text-xs text-muted-foreground mt-1">{item.approved_at ? `Terbit: ${formatDate(item.approved_at)}` : `Dibuat: ${formatDate(item.created_at)}`}</Text>
                 </View>
-                {thumb ? <Image source={{ uri: mediaUrl(thumb) }} className="w-16 h-16 rounded-md" /> : null}
+                {thumb ? <GambarFokus uri={mediaUrl(thumb) ?? ""} fokus={bacaFokus(thumb)} className="w-16 h-16 rounded-md" /> : null}
               </View>
               <View className="flex-row gap-3 flex-wrap items-center">
                 <Pressable onPress={() => openEdit(item)} className="flex-row items-center gap-1"><Edit2 size={12} color={colors.primary} /><Text className="text-xs text-primary font-medium">Edit</Text></Pressable>

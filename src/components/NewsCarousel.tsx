@@ -4,6 +4,8 @@ import { View, Text, Image, Pressable, ScrollView } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { Newspaper } from "lucide-react-native";
 import { api, resolveAvatarUrl } from "../services/api";
+import { GambarFokus } from "./ui/GambarFokus";
+import { bacaFokus } from "../utils/fokusGambar";
 import { useThemeColors } from "../context/ThemeContext";
 import { useImageReloadGeneration } from "../services/networkService";
 
@@ -13,7 +15,7 @@ export interface NewsItem {
   category: string | null;
   approved_at: string | null;
   likes_count: number;
-  media: { media_type: "thumbnail" | "activity"; url: string }[];
+  media: { media_type: "thumbnail" | "activity"; url: string; fokus_x?: number | null; fokus_y?: number | null }[];
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -83,7 +85,7 @@ function NewsSlide({ news, onPress }: { news: NewsItem; onPress: () => void }) {
     <Pressable onPress={onPress} className="rounded-3xl overflow-hidden bg-card border border-border mr-3" style={{ width: 260 }}>
       <View className="h-32 items-center justify-center overflow-hidden" style={{ backgroundColor: thumbnail ? undefined : bgColor + "22" }}>
         {thumbnail ? (
-          <Image key={reloadGen} source={{ uri: resolveAvatarUrl(`${thumbnail.url}?w=800`) ?? undefined }} className="w-full h-full" resizeMode="cover" resizeMethod="resize" />
+          <GambarFokus key={reloadGen} uri={resolveAvatarUrl(`${thumbnail.url}?w=800`) ?? ""} fokus={bacaFokus(thumbnail)} className="w-full h-full" />
         ) : (
           <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: bgColor }}>
             <Text className="text-white font-bold text-xl">{initial}</Text>

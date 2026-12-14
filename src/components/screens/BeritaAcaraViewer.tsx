@@ -14,11 +14,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Calendar, User, ImageIcon, Tag, Link2, X, Heart, MessageCircle, Send, Ban, Reply, Copy, Flag, EyeOff, Trash2, Pencil, ChevronDown, Check } from "lucide-react-native";
 import { api, resolveAvatarUrl } from "../../services/api";
+import { GambarFokus } from "../ui/GambarFokus";
+import { bacaFokus } from "../../utils/fokusGambar";
 import { getActiveSession, getLinkedParentAccount, getLinkedStaffAccount, getSavedAccounts, jenisAkun, type SavedAccount } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useImageReloadGeneration } from "../../services/networkService";
 
-interface Media { id: number; media_type: "thumbnail" | "activity"; url: string; }
+interface Media { id: number; media_type: "thumbnail" | "activity"; url: string; fokus_x?: number | null; fokus_y?: number | null; }
 interface LinkItem { id: number; url: string; thumbnail_url: string | null; }
 interface BeritaDetail {
   id: number; title: string; category: string | null; description: string | null; author_name: string | null;
@@ -295,7 +297,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
     <KeyboardAwareScrollView className="flex-1 bg-card" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} bottomOffset={20}>
       {thumbnail ? (
         <Pressable onPress={() => setLightbox(resolveAvatarUrl(thumbnail.url))}>
-          <Image key={reloadGen} source={{ uri: resolveAvatarUrl(thumbnail.url) ?? undefined }} className="w-full h-52" resizeMode="cover" />
+          <GambarFokus key={reloadGen} uri={resolveAvatarUrl(thumbnail.url) ?? ""} fokus={bacaFokus(thumbnail)} className="w-full h-52" />
         </Pressable>
       ) : (
         <View className="w-full h-40 bg-primary/10 items-center justify-center"><ImageIcon size={40} color={colors.primary} /></View>

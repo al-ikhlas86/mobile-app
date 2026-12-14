@@ -5,10 +5,12 @@ import { Sela4 } from "../ui/Sela";
 import { Search, FileText, Heart, MessageCircle, Share2 } from "lucide-react-native";
 import { Input } from "../ui/Input";
 import { api, resolveAvatarUrl } from "../../services/api";
+import { GambarFokus } from "../ui/GambarFokus";
+import { bacaFokus } from "../../utils/fokusGambar";
 import { useThemeColors } from "../../context/ThemeContext";
 import { useImageReloadGeneration } from "../../services/networkService";
 
-interface Media { media_type: "thumbnail" | "activity"; url: string; }
+interface Media { media_type: "thumbnail" | "activity"; url: string; fokus_x?: number | null; fokus_y?: number | null; }
 interface BeritaItem {
   id: number;
   title: string;
@@ -181,7 +183,7 @@ export function BeritaAcaraScreen({ onNavigate }: { onNavigate: (screen: string,
 
                     <Pressable onPress={() => onNavigate("berita-acara-viewer", { newsId: item.id })} className="h-56 bg-muted items-center justify-center mt-2">
                       {thumb ? (
-                        <Image key={reloadGen} source={{ uri: resolveAvatarUrl(`${thumb.url}?w=800`) ?? undefined }} className="w-full h-full" resizeMode="cover" resizeMethod="resize" />
+                        <GambarFokus key={reloadGen} uri={resolveAvatarUrl(`${thumb.url}?w=800`) ?? ""} fokus={bacaFokus(thumb)} className="w-full h-full" />
                       ) : (
                         <FileText size={24} color={colors.mutedForeground} />
                       )}

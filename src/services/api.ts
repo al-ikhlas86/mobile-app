@@ -939,6 +939,9 @@ export const api = {
     return authedUpload(`/api/berita-acara/${id}/media`, form);
   },
   beritaAcaraDeleteMedia: (id: number, mediaId: number) => authedFetch(`/api/berita-acara/${id}/media/${mediaId}`, { method: "DELETE" }),
+  // Titik fokus thumbnail (persen 0-100): bagian gambar yang tetap terlihat di kartu berita.
+  beritaAcaraUbahFokus: (id: number, mediaId: number, fokus: { x: number; y: number }) =>
+    authedFetch(`/api/berita-acara/${id}/media/${mediaId}/fokus`, { method: "PATCH", body: JSON.stringify({ fokus_x: fokus.x, fokus_y: fokus.y }) }),
   beritaAcaraAddLink: (id: number, url: string) => authedFetch(`/api/berita-acara/${id}/links`, { method: "POST", body: JSON.stringify({ url }) }),
   beritaAcaraDeleteLink: (id: number, linkId: number) => authedFetch(`/api/berita-acara/${id}/links/${linkId}`, { method: "DELETE" }),
   beritaAcaraToggleLike: (id: number, ortu: boolean | string = false) => authedFetch(`/api/berita-acara/${id}/like`, { method: "POST" }, FETCH_TIMEOUT_MS, ortu),
