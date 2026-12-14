@@ -19,6 +19,7 @@ import {
   formatWaktuDb, defaultJadwalTerbit, warnaPredikat,
 } from "../../utils/nilaiRaport";
 import { segar, tandaiAsal } from "../../services/simpananData";
+import TahanGeser from "../../../modules/geser-native";
 
 // Nilai Raport - layar guru / wali kelas / admin (2026-10-02). Port native dari webview
 // NilaiGuruScreen.tsx. SEMUA aturan (siapa boleh isi, nilai akhir, terkunci setelah terbit)
@@ -592,32 +593,34 @@ function LembarNilai({ kelasId, mapelSourceId, semester }: { kelasId: number; ma
               ))}
             </View>
             {/* kolom nilai - bisa digeser ke samping bila tidak muat */}
-            <ScrollView horizontal nestedScrollEnabled keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator style={{ flex: 1 }}>
-              <View>
-                <View style={{ height: HEAD_H, flexDirection: "row", alignItems: "center" }} className="bg-muted">
-                  {komponen.map((k) => (
-                    <View key={k.kode} style={{ width: KOLOM_W, alignItems: "center", paddingHorizontal: 2 }}>
-                      <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{k.nama}</Text>
-                      <Text className="text-[10px] text-muted-foreground">{k.bobot}%</Text>
+            <TahanGeser style={{ flex: 1 }}>
+              <ScrollView horizontal nestedScrollEnabled keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator>
+                <View>
+                  <View style={{ height: HEAD_H, flexDirection: "row", alignItems: "center" }} className="bg-muted">
+                    {komponen.map((k) => (
+                      <View key={k.kode} style={{ width: KOLOM_W, alignItems: "center", paddingHorizontal: 2 }}>
+                        <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{k.nama}</Text>
+                        <Text className="text-[10px] text-muted-foreground">{k.bobot}%</Text>
+                      </View>
+                    ))}
+                    <View style={{ width: AKHIR_W, alignItems: "center" }}>
+                      <Text className="text-xs font-medium text-muted-foreground">Akhir</Text>
                     </View>
-                  ))}
-                  <View style={{ width: AKHIR_W, alignItems: "center" }}>
-                    <Text className="text-xs font-medium text-muted-foreground">Akhir</Text>
                   </View>
+                  {siswa.map((s, r) => {
+                    let kodeSalah = ",";
+                    for (const k of komponen) if (galat[`${s.id}|${k.kode}`]) kodeSalah += `${k.kode},`;
+                    return (
+                      <BarisNilai
+                        key={s.id} r={r} siswaId={s.id} komponen={komponen} teksBaris={teks[s.id]} kodeSalah={kodeSalah}
+                        akhirServer={akhirServer[s.id]?.nilaiAkhir ?? null} kkm={data.kkm} bisaIsi={akses.isi}
+                        inputRefs={inputRefs} onUbah={onUbah} onSubmit={onSubmit} onFokus={onFokus}
+                      />
+                    );
+                  })}
                 </View>
-                {siswa.map((s, r) => {
-                  let kodeSalah = ",";
-                  for (const k of komponen) if (galat[`${s.id}|${k.kode}`]) kodeSalah += `${k.kode},`;
-                  return (
-                    <BarisNilai
-                      key={s.id} r={r} siswaId={s.id} komponen={komponen} teksBaris={teks[s.id]} kodeSalah={kodeSalah}
-                      akhirServer={akhirServer[s.id]?.nilaiAkhir ?? null} kkm={data.kkm} bisaIsi={akses.isi}
-                      inputRefs={inputRefs} onUbah={onUbah} onSubmit={onSubmit} onFokus={onFokus}
-                    />
-                  );
-                })}
-              </View>
-            </ScrollView>
+              </ScrollView>
+            </TahanGeser>
           </View>
         )}
         {jumlahGalat > 0 && (
