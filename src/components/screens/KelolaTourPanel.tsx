@@ -1,6 +1,6 @@
 // Panel Virtual Tour di Kelola Website mobile (2026-11-30) - padanan src/app/components/screens/KelolaTourPanel.tsx di webview.
 // Frame diunggah satu per satu ke penampungan sementara server, lalu "Terbitkan" = SATU commit ke repo website. Izin & batas ada di server.
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, Image, ActivityIndicator, Alert, ScrollView } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -49,6 +49,12 @@ export function KelolaTourPanel({ tour, urlSitus, boleh, unggahFrame, terbitkan,
 
   const sebagaiData = (d: TitikLokal[]): TitikTourData[] => d.map((t) => ({ id: t.id, judul: t.judul, subjudul: t.subjudul, frames: t.frames.map((f) => f.ref) }));
   const berubah = useMemo(() => JSON.stringify(sebagaiData(daftar)) !== awal, [daftar, awal]);
+  // The saved copy is shown first and the server answer may differ: follow it while nothing was edited here.
+  const capTour = JSON.stringify(tour);
+  useLayoutEffect(() => {
+    if (berubah || capTour === awal) return;
+    setDaftar((d) => dariServer(tour, urlSitus, d)); setAwal(capTour);
+  }, [capTour]);
   const geser = <T,>(arr: T[], i: number, arah: number) => { const j = i + arah; if (j < 0 || j >= arr.length) return arr; const c = [...arr]; [c[i], c[j]] = [c[j], c[i]]; return c; };
   const ubahTitik = (id: string, fn: (t: TitikLokal) => TitikLokal) => setDaftar((d) => d.map((t) => (t.id === id ? fn(t) : t)));
 

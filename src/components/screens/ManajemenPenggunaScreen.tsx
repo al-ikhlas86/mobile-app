@@ -1,4 +1,4 @@
-import React, { useState, useLayoutEffect } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -13,6 +13,7 @@ import { useThemeColors } from "../../context/ThemeContext";
 import { PanelGeser, TabRata, useIsiHalaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
 import { segar } from "../../services/simpananData";
+import { useBertahap } from "../ui/useBertahap";
 
 interface Props { onNavigate: (screen: string, params?: Record<string, unknown>) => void; }
 interface AdminUser { id: number; username: string; phone: string | null; full_name: string; role: string; is_active: 0 | 1; employee_cache_id: number | null; }
@@ -51,6 +52,48 @@ const TABS: Tab[] = ["Akun Admin", "Kelola Katalog", "Tambah Role"];
 
 function initials(name: string) { return name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join(""); }
 
+type AksiPengguna = React.MutableRefObject<{ hapus: (id: number) => void; ubahRole: (id: number, role: string) => void }>;
+
+// Memoised so typing in the add-account form does not redraw every account card.
+const KartuPengguna = React.memo(function KartuPengguna({ u, sendiri, konfirmasi, menyimpan, aksi }: { u: AdminUser; sendiri: boolean; konfirmasi: boolean; menyimpan: boolean; aksi: AksiPengguna }) {
+  const colors = useThemeColors();
+  return (
+    <Card padding="md">
+      <View className="flex-row items-center gap-3">
+        <View className={`w-10 h-10 rounded-full items-center justify-center ${u.is_active ? "bg-primary" : "bg-muted"}`}>
+          <Text className={`text-sm font-bold ${u.is_active ? "text-white" : "text-muted-foreground"}`}>{initials(u.full_name)}</Text>
+        </View>
+        <View className="flex-1">
+          <Text className="text-sm font-semibold text-foreground">{u.full_name}</Text>
+          <View className="flex-row items-center gap-1"><Phone size={11} color={colors.mutedForeground} /><Text className="text-xs text-muted-foreground">{u.phone ?? u.username}</Text></View>
+        </View>
+        {!u.is_active && <Badge variant="muted">Nonaktif</Badge>}
+        {sendiri ? (
+          <Text className="text-[10px] text-muted-foreground px-1.5">Ini kamu</Text>
+        ) : (
+          <Pressable onPress={() => aksi.current.hapus(u.id)} className={`p-1.5 rounded-full ${konfirmasi ? "bg-red-100 dark:bg-red-900/20" : ""}`}>
+            <Trash2 size={15} color={konfirmasi ? "#ef4444" : colors.mutedForeground} />
+          </Pressable>
+        )}
+      </View>
+      {konfirmasi && (
+        <Text className="text-xs text-red-500 mt-1">{u.employee_cache_id ? "Akun ini tertaut pegawai aktif - akan dibuat ulang otomatis saat sync berikutnya. " : ""}Ketuk ikon hapus sekali lagi untuk konfirmasi.</Text>
+      )}
+      <View className="mt-3">
+        {menyimpan ? (
+          <View className="px-3 py-2.5 rounded-md bg-muted"><Text className="text-sm text-muted-foreground">Menyimpan...</Text></View>
+        ) : (
+          <SimplePicker
+            value={u.role}
+            options={CREATABLE_ROLE_OPTIONS.some((o) => o.value === u.role) ? CREATABLE_ROLE_OPTIONS : [{ value: u.role, label: ROLE_MAP[u.role] ?? u.role }, ...CREATABLE_ROLE_OPTIONS]}
+            onChange={(role) => { if (role !== u.role) aksi.current.ubahRole(u.id, role); }}
+          />
+        )}
+      </View>
+    </Card>
+  );
+});
+
 export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -71,6 +114,8 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
   const [addSaving, setAddSaving] = useState(false);
   const [addError, setAddError] = useState("");
   const currentUserId = Number(getActiveSession()?.accountId?.replace(/^USR/, "")) || null;
+  const batas = useBertahap(users.length);
+  const aksi: AksiPengguna = useRef({ hapus: (_id: number) => {}, ubahRole: (_id: number, _role: string) => {} });
 
   // Kelola Katalog (2026-09-14, Sistem Katalog) - satu2nya tempat Admin IT
   // mendaftarkan unit sekolah baru (SD/TK/dst) - PENGGANTI env var
@@ -314,6 +359,8 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
     else setAddError(res.message ?? "Gagal menambah akun.");
   };
 
+  aksi.current = { hapus: (id) => void handleDelete(id), ubahRole: (id, role) => void handleChangeRole(id, role) };
+
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
@@ -387,40 +434,8 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
 
           {users.length === 0 && !error ? <Text className="text-sm text-muted-foreground text-center py-8">Belum ada akun pegawai.</Text> : null}
 
-          {users.map((u) => (
-            <Card key={u.id} padding="md">
-              <View className="flex-row items-center gap-3">
-                <View className={`w-10 h-10 rounded-full items-center justify-center ${u.is_active ? "bg-primary" : "bg-muted"}`}>
-                  <Text className={`text-sm font-bold ${u.is_active ? "text-white" : "text-muted-foreground"}`}>{initials(u.full_name)}</Text>
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">{u.full_name}</Text>
-                  <View className="flex-row items-center gap-1"><Phone size={11} color={colors.mutedForeground} /><Text className="text-xs text-muted-foreground">{u.phone ?? u.username}</Text></View>
-                </View>
-                {!u.is_active && <Badge variant="muted">Nonaktif</Badge>}
-                {u.id === currentUserId ? (
-                  <Text className="text-[10px] text-muted-foreground px-1.5">Ini kamu</Text>
-                ) : (
-                  <Pressable onPress={() => handleDelete(u.id)} className={`p-1.5 rounded-full ${confirmDeleteId === u.id ? "bg-red-100 dark:bg-red-900/20" : ""}`}>
-                    <Trash2 size={15} color={confirmDeleteId === u.id ? "#ef4444" : colors.mutedForeground} />
-                  </Pressable>
-                )}
-              </View>
-              {confirmDeleteId === u.id && (
-                <Text className="text-xs text-red-500 mt-1">{u.employee_cache_id ? "Akun ini tertaut pegawai aktif - akan dibuat ulang otomatis saat sync berikutnya. " : ""}Ketuk ikon hapus sekali lagi untuk konfirmasi.</Text>
-              )}
-              <View className="mt-3">
-                {savingId === u.id ? (
-                  <View className="px-3 py-2.5 rounded-md bg-muted"><Text className="text-sm text-muted-foreground">Menyimpan...</Text></View>
-                ) : (
-                  <SimplePicker
-                    value={u.role}
-                    options={CREATABLE_ROLE_OPTIONS.some((o) => o.value === u.role) ? CREATABLE_ROLE_OPTIONS : [{ value: u.role, label: ROLE_MAP[u.role] ?? u.role }, ...CREATABLE_ROLE_OPTIONS]}
-                    onChange={(role) => { if (role !== u.role) handleChangeRole(u.id, role); }}
-                  />
-                )}
-              </View>
-            </Card>
+          {users.slice(0, batas).map((u) => (
+            <KartuPengguna key={u.id} u={u} sendiri={u.id === currentUserId} konfirmasi={confirmDeleteId === u.id} menyimpan={savingId === u.id} aksi={aksi} />
           ))}
         </>
         </KeyboardAwareScrollView>,

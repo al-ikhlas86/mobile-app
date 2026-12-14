@@ -1,4 +1,5 @@
 import { segar } from "../../services/simpananData";
+import { useBertahap } from "../ui/useBertahap";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, Alert } from "react-native";
 import { bukaBerkas } from "../../services/bukaBerkas";
@@ -85,6 +86,7 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
 
   const [pengajaranOptions, setPengajaranOptions] = useState<PengajaranOption[]>([]);
   const [materiList, setMateriList] = useState<MateriRow[]>([]);
+  const batas = useBertahap(materiList.length);
   const [loading, setLoading] = useState(true);
   const [listLoading, setListLoading] = useState(false);
 
@@ -315,7 +317,7 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
           <Text className="text-sm text-muted-foreground text-center py-4">Belum ada materi yang dibuat.</Text>
         ) : (
           <View className="gap-2">
-            {materiList.map((m) => (
+            {materiList.slice(0, batas).map((m) => (
               <Card key={m.id} padding="sm">
                 <View className="flex-row items-start justify-between gap-2">
                   <View className="flex-1">

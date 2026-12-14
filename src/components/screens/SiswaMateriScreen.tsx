@@ -1,4 +1,5 @@
 import { segar } from "../../services/simpananData";
+import { useBertahap } from "../ui/useBertahap";
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { bukaBerkas } from "../../services/bukaBerkas";
@@ -59,6 +60,7 @@ export function SiswaMateriScreen({ studentCacheId, studentNama, kelasNama, kunc
   // materiList = data yang benar2 ditampilkan, hasil fetch dgn filter aktif.
   const [allMateri, setAllMateri] = useState<MateriRow[]>([]);
   const [materiList, setMateriList] = useState<MateriRow[]>([]);
+  const batas = useBertahap(materiList.length);
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu materi (seperti Google Classroom).
   const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
@@ -170,7 +172,7 @@ Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
 <Text className="text-sm text-muted-foreground text-center py-8">Belum ada materi untuk kelas ini.</Text>
   ) : kunci && bukaId === null ? (
 <View className="rounded-2xl bg-card border border-border overflow-hidden px-3">
-  {materiList.map((m) => (
+  {materiList.slice(0, batas).map((m) => (
 <Pressable key={m.id} onPress={() => setBukaId(m.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
   <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><BookOpen size={18} color={colors.primaryForeground} /></View>
   <View className="flex-1">
@@ -188,7 +190,7 @@ Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
   <ArrowLeft size={15} color={colors.primary} /><Text className="text-sm font-medium text-primary">Kembali ke daftar</Text>
 </Pressable>
   ) : null}
-  {(kunci && bukaId !== null ? materiList.filter((x) => x.id === bukaId) : materiList).map((m) => (
+  {(kunci && bukaId !== null ? materiList.filter((x) => x.id === bukaId) : materiList.slice(0, batas)).map((m) => (
 <React.Fragment key={m.id}>
 <Card padding="md">
   <View className="flex-row items-center gap-1.5 mb-1">

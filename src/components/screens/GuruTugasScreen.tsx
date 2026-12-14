@@ -1,4 +1,5 @@
 import { segar } from "../../services/simpananData";
+import { useBertahap } from "../ui/useBertahap";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, Alert } from "react-native";
 import { bukaBerkas } from "../../services/bukaBerkas";
@@ -109,6 +110,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
 
   const [pengajaranOptions, setPengajaranOptions] = useState<PengajaranOption[]>([]);
   const [tugasList, setTugasList] = useState<TugasRow[]>([]);
+  const batas = useBertahap(tugasList.length);
   const [loading, setLoading] = useState(true);
   const [listLoading, setListLoading] = useState(false);
 
@@ -432,7 +434,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
           <Text className="text-sm text-muted-foreground text-center py-4">Belum ada tugas yang dibuat.</Text>
         ) : (
           <View className="gap-2">
-            {tugasList.map((t) => (
+            {tugasList.slice(0, batas).map((t) => (
               <Card key={t.id} padding="sm">
                 <View className="flex-row items-start justify-between gap-2">
                   <View className="flex-1">

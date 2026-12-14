@@ -1,4 +1,5 @@
 import { segar } from "../../services/simpananData";
+import { useBertahap } from "../ui/useBertahap";
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { bukaBerkas } from "../../services/bukaBerkas";
@@ -83,6 +84,7 @@ export function SiswaTugasScreen({ studentCacheId, studentNama, kelasNama, kunci
   // tugasList = data yang benar2 ditampilkan, hasil fetch dgn filter aktif.
   const [allTugas, setAllTugas] = useState<TugasRow[]>([]);
   const [tugasList, setTugasList] = useState<TugasRow[]>([]);
+  const batas = useBertahap(tugasList.length);
   const [mapelFilter, setMapelFilter] = useState(kunci ? kunciMapelFilter(kunci) : "all");
   // Di dalam halaman kelas: daftar ringkas yang bisa diklik -> halaman detail satu tugas (seperti Google Classroom).
   const [bukaId, setBukaId] = useState<number | null>(bukaAwalId ?? null);
@@ -369,7 +371,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
 <Text className="text-sm text-muted-foreground text-center py-8">Belum ada tugas untuk kelas ini.</Text>
   ) : kunci && bukaId === null ? (
 <View className="rounded-2xl bg-card border border-border overflow-hidden px-3">
-  {tugasList.map((t) => (
+  {tugasList.slice(0, batas).map((t) => (
 <Pressable key={t.id} onPress={() => setBukaId(t.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
   <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><ClipboardList size={18} color={colors.primaryForeground} /></View>
   <View className="flex-1">
@@ -395,7 +397,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
   <ArrowLeft size={15} color={colors.primary} /><Text className="text-sm font-medium text-primary">Kembali ke daftar</Text>
 </Pressable>
   ) : null}
-  {(kunci && bukaId !== null ? tugasList.filter((x) => x.id === bukaId) : tugasList).map((t) => (
+  {(kunci && bukaId !== null ? tugasList.filter((x) => x.id === bukaId) : tugasList.slice(0, batas)).map((t) => (
 <React.Fragment key={t.id}>
 <Card padding="md">
   <View className="flex-row items-center gap-1.5 mb-1">
