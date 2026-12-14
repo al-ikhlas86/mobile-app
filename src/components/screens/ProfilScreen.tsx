@@ -305,8 +305,8 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
       </Card>
 
       {!showLogoutConfirm ? (
-        <Button variant="outline" size="lg" onPress={() => setShowLogoutConfirm(true)} className="border-red-200 dark:border-red-800">
-          <LogOut size={18} color={colors.destructive} />{"  "}<Text className="text-destructive font-semibold">Keluar</Text>
+        <Button variant="outline" size="lg" onPress={() => setShowLogoutConfirm(true)} className="border-red-400 bg-red-50 dark:bg-red-950/30 dark:border-red-700">
+          <LogOut size={18} color={colors.destructive} />{"  "}<Text className="text-red-700 dark:text-red-400 font-semibold">Keluar</Text>
         </Button>
       ) : (
         <Card padding="md" className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10">
