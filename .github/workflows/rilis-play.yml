@@ -1,0 +1,71 @@
+name: Rilis ke Play Store
+
+# Manual only. Triggered by the owner's "publish" approval. Uploads the AAB of a finished Build run to Google Play.
+# production needs konfirmasi = RILIS. Production defaults to a staged rollout; run again with aksi = naikkan to widen it.
+on:
+  workflow_dispatch:
+    inputs:
+      aksi:
+        description: "unggah = kirim AAB baru; naikkan = perbesar rollout yang sedang berjalan"
+        type: choice
+        options: [unggah, naikkan]
+        default: unggah
+      track:
+        description: "Jalur Play"
+        type: choice
+        options: [internal, production]
+        default: internal
+      rollout:
+        description: "Pecahan pengguna 0.01-1 (1 = semua)"
+        type: string
+        default: "0.2"
+      run_build:
+        description: "ID run Build Android yang AAB-nya dikirim (kosong = build sukses terbaru)"
+        type: string
+        default: ""
+      catatan:
+        description: "Catatan rilis (Indonesia, maks 500 karakter)"
+        type: string
+        default: ""
+      konfirmasi:
+        description: "Isi RILIS untuk jalur production"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency: rilis-play
+
+jobs:
+  rilis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pengaman produksi
+        if: ${{ inputs.track == 'production' && inputs.konfirmasi != 'RILIS' }}
+        run: echo "Jalur production butuh konfirmasi = RILIS" && exit 1
+      - name: Ambil AAB
+        if: ${{ inputs.aksi == 'unggah' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id="${{ inputs.run_build }}"
+          if [ -z "$id" ]; then id=$(gh run list --workflow build-android.yml --status success --branch main --limit 1 --json databaseId -q '.[0].databaseId'); fi
+          echo "Memakai build run $id"
+          gh run download "$id" -n al-ikhlas-86-aab -D aab
+          ls -l aab
+      - name: Kirim ke Play
+        env:
+          KUNCI: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PKG: com.alikhlas86.mobileapp
+          CATATAN: ${{ inputs.catatan }}
+        run: |
+          pip install -q google-auth requests
+          if [ "${{ inputs.aksi }}" = "unggah" ]; then
+            python3 .github/scripts/play_rilis.py unggah aab/app-release.aab "${{ inputs.track }}" "${{ inputs.rollout }}" "$CATATAN"
+          else
+            python3 .github/scripts/play_rilis.py naikkan "${{ inputs.track }}" "${{ inputs.rollout }}"
+          fi
