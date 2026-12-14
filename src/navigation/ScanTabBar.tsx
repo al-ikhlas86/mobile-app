@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Path, Rect } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Home, FileText, Clock, User, ScanLine } from "lucide-react-native";
@@ -18,6 +18,8 @@ const LEKUK_LEBAR = 92;
 const LEKUK_DALAM = 41;
 const SUDUT = 24;
 const BAYANG = 8;
+const PIL_LEBAR = 56;
+const PIL_TINGGI = 30;
 
 const ITEM: Record<string, { label: string; Icon: React.ComponentType<{ size: number; color: string; strokeWidth?: number }> }> = {
   dashboard: { label: "Beranda", Icon: Home },
@@ -72,7 +74,13 @@ export function ScanTabBar({ state, navigation, onOpenSwitcher }: Props) {
         accessibilityLabel={route.name === "berita-acara" && angkaBerita > 0 ? `${info.label}, ${angkaBerita} berita baru` : info.label}
         style={{ flex: 1, alignItems: "center", justifyContent: "center", height: TINGGI_BAR, gap: 4 }}
       >
-        <View style={{ width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: fokus ? pilWarna : "transparent" }}>
+        <View style={{ width: PIL_LEBAR, height: PIL_TINGGI, alignItems: "center", justifyContent: "center" }}>
+          {/* Pil digambar SVG: borderRadius + backgroundColor yang berganti tampil KOTAK di HP (laporan 2026-12-14). */}
+          {fokus ? (
+            <Svg width={PIL_LEBAR} height={PIL_TINGGI} style={{ position: "absolute", left: 0, top: 0 }}>
+              <Rect width={PIL_LEBAR} height={PIL_TINGGI} rx={PIL_TINGGI / 2} ry={PIL_TINGGI / 2} fill={pilWarna} />
+            </Svg>
+          ) : null}
           <info.Icon size={22} color={warna} strokeWidth={fokus ? 2.5 : 2} />
           {route.name === "berita-acara" && angkaBerita > 0 ? (
             <View style={{ position: "absolute", top: -3, right: 6, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", backgroundColor: "#EF4444" }}>

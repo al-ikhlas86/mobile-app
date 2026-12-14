@@ -1,13 +1,12 @@
 import { DeviceEventEmitter } from "react-native";
 
-// Membuka berkas (foto aduan/izin, lampiran tugas/materi, PDF rekap, berkas pendaftar) DI DALAM aplikasi, tidak dilempar ke browser
-// (2026-12-14). Gambar dan PDF tampil sebagai pratinjau dengan tombol Simpan/Cetak/Bagikan; jenis lain (Word, Excel, dll) muncul sebagai
-// kartu berkas. Penampilnya: components/PratinjauBerkas.tsx.
+// Membuka berkas (foto aduan/izin, lampiran tugas/materi, PDF rekap, berkas pendaftar) tanpa dilempar ke browser (2026-12-14).
+// Gambar tampil di dalam aplikasi; dokumen diunduh lalu dibuka dengan aplikasi di HP. Penampilnya: components/PratinjauBerkas.tsx.
 // Tautan situs (YouTube, Instagram, website), telepon, Play Store, dan izin Google TETAP lewat Linking: memang tujuannya di luar aplikasi.
 
 export const PERISTIWA_BUKA_BERKAS = "buka-berkas";
 
-export type JenisBerkas = "gambar" | "pdf" | "lain";
+export type JenisBerkas = "gambar" | "dokumen";
 
 export interface PermintaanBerkas {
   url: string;
@@ -44,8 +43,7 @@ export function namaAman(url: string, usulan?: string | null, ekstensi = ""): st
 }
 
 export function jenisDari(ekstensi: string): JenisBerkas {
-  if (EKSTENSI_GAMBAR.includes(ekstensi)) return "gambar";
-  return ekstensi === "pdf" ? "pdf" : "lain";
+  return EKSTENSI_GAMBAR.includes(ekstensi) ? "gambar" : "dokumen";
 }
 
 export function bukaBerkas(url: string, opsi: OpsiBuka = {}) {

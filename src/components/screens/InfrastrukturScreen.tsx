@@ -57,7 +57,8 @@ export function InfrastrukturScreen() {
 
   // Berkas (PDF/gambar) tampil di dalam aplikasi; halaman web dan video tetap dibuka di luar.
   const buka = (url: string) => {
-    if (jenisDari(ekstensiDari(url)) !== "lain") return bukaBerkas(url);
+    const eks = ekstensiDari(url);
+    if (eks === "pdf" || jenisDari(eks) === "gambar") return bukaBerkas(url);
     Linking.openURL(url).catch(() => Alert.alert("Gagal", "Tidak bisa membuka tautan. Coba bagikan tautannya lalu buka di peramban."));
   };
   // Pemasang komputer: diunduh ke folder Unduhan dengan notifikasi kemajuan. APK sengaja tetap lewat peramban (aturan Play Store:

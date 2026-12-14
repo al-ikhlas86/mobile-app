@@ -1,22 +1,18 @@
 package expo.modules.berkasnative
 
 import android.app.DownloadManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ActivityNotFoundException
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Color
-import android.graphics.pdf.PdfRenderer
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
-import android.os.CancellationSignal
 import android.os.Environment
-import android.os.ParcelFileDescriptor
-import android.print.PageRange
-import android.print.PrintAttributes
-import android.print.PrintDocumentAdapter
-import android.print.PrintDocumentInfo
-import android.print.PrintManager
 import android.provider.MediaStore
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Queues
@@ -24,13 +20,12 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
 
-// Berkas di dalam aplikasi (2026-12-14), hanya memakai API bawaan Android: render halaman PDF untuk pratinjau, simpan ke folder
-// Unduhan, cetak, dan unduhan lewat pengelola unduhan sistem. Semua berkas yang dibaca WAJIB berada di cache aplikasi.
+private const val KANAL_UNDUHAN = "unduhan"
+
+// Berkas dari aplikasi (2026-12-14), hanya memakai API bawaan Android: simpan ke folder Unduhan + notifikasi, buka dengan aplikasi
+// di HP (seperti WhatsApp), dan unduhan lewat pengelola unduhan sistem. Berkas yang disalin WAJIB berada di cache aplikasi.
 class BerkasNativeModule : Module() {
-  private val kunciPdf = Any()
-
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
@@ -43,59 +38,57 @@ class BerkasNativeModule : Module() {
     return berkas
   }
 
-  private fun <T> denganPdf(berkas: File, aksi: (PdfRenderer) -> T): T = synchronized(kunciPdf) {
-    ParcelFileDescriptor.open(berkas, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-      val renderer = PdfRenderer(fd)
-      try {
-        aksi(renderer)
-      } finally {
-        renderer.close()
+  private fun niatBuka(uri: Uri, mime: String) =
+    Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+  // Berkas yang isinya persis sama sudah pernah disimpan aplikasi ini: dipakai lagi, tidak menumpuk "nama (1)", "nama (2)".
+  private fun sudahAda(berkas: File): Uri? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    val resolver = context.contentResolver
+    val akar = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+    resolver.query(akar, arrayOf(MediaStore.Downloads._ID), "${MediaStore.Downloads.SIZE}=?", arrayOf(berkas.length().toString()), null)?.use { baris ->
+      val isi = berkas.readBytes()
+      while (baris.moveToNext()) {
+        val uri = ContentUris.withAppendedId(akar, baris.getLong(0))
+        val sama = runCatching { resolver.openInputStream(uri)?.use { it.readBytes().contentEquals(isi) } }.getOrNull()
+        if (sama == true) return uri
       }
     }
+    return null
+  }
+
+  // Notifikasi "unduhan selesai"; diketuk = berkas langsung terbuka. false bila notifikasi aplikasi dimatikan pengguna.
+  private fun beriTahu(uri: Uri, nama: String, mime: String): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val pengelola = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    if (!pengelola.areNotificationsEnabled()) return false
+    pengelola.createNotificationChannel(NotificationChannel(KANAL_UNDUHAN, "Unduhan", NotificationManager.IMPORTANCE_HIGH))
+    val ketuk = PendingIntent.getActivity(
+      context,
+      uri.hashCode(),
+      niatBuka(uri, mime).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+    val isi = Notification.Builder(context, KANAL_UNDUHAN)
+      .setSmallIcon(android.R.drawable.stat_sys_download_done)
+      .setContentTitle(nama)
+      .setContentText("Unduhan selesai. Ketuk untuk membuka.")
+      .setContentIntent(ketuk)
+      .setAutoCancel(true)
+      .build()
+    pengelola.notify(KANAL_UNDUHAN, uri.hashCode(), isi)
+    return true
   }
 
   override fun definition() = ModuleDefinition {
     Name("BerkasNative")
 
-    AsyncFunction("jumlahHalaman") { uri: String ->
-      denganPdf(berkasCache(uri)) { it.pageCount }
-    }
-
-    // Satu halaman menjadi PNG berlatar putih di cache; dipanggil per halaman saat akan ditampilkan.
-    AsyncFunction("renderHalaman") { uri: String, indeks: Int, lebar: Int ->
-      val berkas = berkasCache(uri)
-      val folder = File(context.cacheDir, "halaman-pdf").apply { mkdirs() }
-      val hasil = File(folder, "${berkas.name}-${berkas.lastModified()}-$indeks-$lebar.png")
-      if (!hasil.isFile) {
-        if ((folder.listFiles()?.size ?: 0) > 40) folder.listFiles()?.forEach { it.delete() }
-        denganPdf(berkas) { renderer ->
-          require(indeks >= 0 && indeks < renderer.pageCount) { "Halaman tidak ada" }
-          val halaman = renderer.openPage(indeks)
-          try {
-            var w = lebar.coerceIn(200, 2400)
-            var h = (w.toLong() * halaman.height / halaman.width).toInt()
-            // Halaman sangat tinggi diperkecil supaya tidak kehabisan memori.
-            if (h > 3400) {
-              w = (w.toLong() * 3400 / h).toInt()
-              h = 3400
-            }
-            val gambar = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-            gambar.eraseColor(Color.WHITE)
-            halaman.render(gambar, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            FileOutputStream(hasil).use { gambar.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            gambar.recycle()
-          } finally {
-            halaman.close()
-          }
-        }
-      }
-      Uri.fromFile(hasil).toString()
-    }
-
-    // Salin ke folder Unduhan publik. Android 10+ tanpa izin; versi lebih lama mengembalikan false (aplikasi menawarkan Bagikan).
+    // Salin ke folder Unduhan publik + notifikasi. Android 10+ tanpa izin; versi lebih lama mengembalikan null.
     AsyncFunction("simpanKeUnduhan") { uri: String, nama: String, mime: String ->
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@AsyncFunction false
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@AsyncFunction null
       val berkas = berkasCache(uri)
+      val lama = sudahAda(berkas)
+      if (lama != null) return@AsyncFunction mapOf("uri" to lama.toString(), "diberitahu" to false)
       val resolver = context.contentResolver
       val isian = ContentValues().apply {
         put(MediaStore.Downloads.DISPLAY_NAME, nama)
@@ -114,8 +107,19 @@ class BerkasNativeModule : Module() {
         resolver.delete(tujuan, null, null)
         throw e
       }
-      true
+      mapOf("uri" to tujuan.toString(), "diberitahu" to beriTahu(tujuan, nama, mime))
     }
+
+    // Buka dengan aplikasi di HP (muncul pilihan "Buka dengan" bila belum ada bawaan). false = tidak ada aplikasi yang cocok.
+    AsyncFunction("buka") { uri: String, mime: String ->
+      require(uri.startsWith("content://")) { "Hanya alamat content://" }
+      try {
+        appContext.throwingActivity.startActivity(niatBuka(Uri.parse(uri), mime))
+        true
+      } catch (e: ActivityNotFoundException) {
+        false
+      }
+    }.runOnQueue(Queues.MAIN)
 
     // Unduhan besar (pemasang komputer) lewat pengelola unduhan sistem: ada notifikasi kemajuan, tanpa browser.
     AsyncFunction("unduhLewatSistem") { url: String, nama: String ->
@@ -128,42 +132,5 @@ class BerkasNativeModule : Module() {
       (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(permintaan)
       true
     }
-
-    // Dialog cetak Android (printer atau "Simpan sebagai PDF").
-    AsyncFunction("cetakPdf") { uri: String, nama: String ->
-      val berkas = berkasCache(uri)
-      val pengelola = appContext.throwingActivity.getSystemService(Context.PRINT_SERVICE) as PrintManager
-      pengelola.print(nama, object : PrintDocumentAdapter() {
-        override fun onLayout(
-          lama: PrintAttributes?,
-          baru: PrintAttributes,
-          batal: CancellationSignal?,
-          hasil: LayoutResultCallback,
-          tambahan: Bundle?
-        ) {
-          if (batal?.isCanceled == true) {
-            hasil.onLayoutCancelled()
-            return
-          }
-          val info = PrintDocumentInfo.Builder(nama).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build()
-          hasil.onLayoutFinished(info, true)
-        }
-
-        override fun onWrite(
-          halaman: Array<out PageRange>,
-          tujuan: ParcelFileDescriptor,
-          batal: CancellationSignal?,
-          hasil: WriteResultCallback
-        ) {
-          try {
-            FileInputStream(berkas).use { masuk -> FileOutputStream(tujuan.fileDescriptor).use { masuk.copyTo(it) } }
-            hasil.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
-          } catch (e: Exception) {
-            hasil.onWriteFailed(e.message)
-          }
-        }
-      }, null)
-      Unit // print() mengembalikan PrintJob yang tidak bisa dikirim ke JavaScript
-    }.runOnQueue(Queues.MAIN)
   }
 }

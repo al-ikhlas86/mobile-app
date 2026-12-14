@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Animated, BackHandler, DeviceEventEmitter, Image, PanResponder, PixelRatio, Pressable, Text, View, useWindowDimensions, type ImageURISource } from "react-native";
+import { ActivityIndicator, Alert, Animated, BackHandler, DeviceEventEmitter, Image, PanResponder, Pressable, Text, View, type ImageURISource } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Directory, File, Paths } from "expo-file-system";
+import { getContentUriAsync } from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { ChevronLeft, ChevronRight, Download, ExternalLink, FileText, Printer, Share2, X } from "lucide-react-native";
+import { Download, Share2, X } from "lucide-react-native";
 import BerkasNative from "../../modules/berkas-native";
 import { PERISTIWA_BUKA_BERKAS, ekstensiDari, type PermintaanBerkas } from "../services/bukaBerkas";
 
-// Penampil berkas di dalam aplikasi (2026-12-14). Dipasang SEKALI di App.tsx, dipanggil lewat bukaBerkas(url).
-// - Gambar: layar penuh; cubit untuk memperbesar, geser saat diperbesar, ketuk dua kali untuk perbesar/kembali.
-// - PDF: pratinjau per halaman (dirender Android), bisa diperbesar sama seperti gambar, lalu Simpan / Cetak / Bagikan.
-// - Lainnya (Word, Excel, dll): kartu berkas dengan Buka (aplikasi dokumen di HP) / Simpan / Bagikan.
+// Penampil berkas (2026-12-14). Dipasang SEKALI di App.tsx, dipanggil lewat bukaBerkas(url). Polanya seperti WhatsApp:
+// - Gambar: tampil di dalam aplikasi; cubit untuk memperbesar, geser saat diperbesar, ketuk dua kali. Tombol Simpan / Bagikan.
+// - Dokumen (PDF, Word, Excel, dll): diunduh ke folder Unduhan (muncul notifikasi), lalu dibuka dengan aplikasi di HP.
+//   Berkas pribadi (diunduh dengan otorisasi, mis. KK/akta pendaftar) hanya dibuka, tidak ditumpuk di folder Unduhan.
 // Tidak ada yang dibuka lewat browser.
 
 const MIME: Record<string, string> = {
@@ -53,14 +54,25 @@ async function bagikan(berkas: File, nama: string) {
 
 async function simpan(berkas: File, nama: string) {
   try {
-    if (BerkasNative && (await BerkasNative.simpanKeUnduhan(berkas.uri, nama, mimeUntuk(nama)))) {
-      Alert.alert("Tersimpan", `${nama}\nada di folder Unduhan (Download).`);
-      return;
-    }
-    await bagikan(berkas, nama); // Android lama: pilih tempat simpan lewat menu bagikan.
+    const hasil = BerkasNative ? await BerkasNative.simpanKeUnduhan(berkas.uri, nama, mimeUntuk(nama)) : null;
+    if (!hasil) await bagikan(berkas, nama); // Android lama: pilih tempat simpan lewat menu bagikan.
+    else if (!hasil.diberitahu) Alert.alert("Tersimpan", `${nama}\nada di folder Unduhan (Download).`);
   } catch {
     Alert.alert("Gagal menyimpan", "Berkas tidak bisa disimpan. Coba tombol Bagikan.");
   }
+}
+
+async function bukaDenganAplikasiHp(berkas: File, p: PermintaanBerkas) {
+  if (!BerkasNative) return bagikan(berkas, p.nama);
+  const mime = mimeUntuk(p.nama);
+  const simpanan = p.headers ? null : await BerkasNative.simpanKeUnduhan(berkas.uri, p.nama, mime).catch(() => null);
+  const alamat = simpanan?.uri ?? (await getContentUriAsync(berkas.uri));
+  if (await BerkasNative.buka(alamat, mime)) return;
+  Alert.alert(
+    "Belum ada aplikasinya",
+    `Tidak ada aplikasi di HP ini yang bisa membuka ${p.nama}.${simpanan ? " Berkasnya sudah tersimpan di folder Unduhan." : ""}`,
+    [{ text: "Bagikan", onPress: () => void bagikan(berkas, p.nama) }, { text: "Tutup", style: "cancel" }],
+  );
 }
 
 export function PratinjauBerkas() {
@@ -84,11 +96,11 @@ export function PratinjauBerkas() {
   // elevation hanya di pembungkus transparan (lihat jebakan "kotak bayangan" Android).
   return (
     <View className="absolute inset-0" style={{ zIndex: 800, elevation: 800 }}>
-      <View className="flex-1 bg-black">
-        {permintaan.jenis === "gambar" ? <PenampilGambar p={permintaan} onTutup={tutup} />
-          : permintaan.jenis === "pdf" ? <PenampilPdf p={permintaan} onTutup={tutup} />
-            : <KartuBerkas p={permintaan} onTutup={tutup} />}
-      </View>
+      {permintaan.jenis === "gambar" ? (
+        <View className="flex-1 bg-black"><PenampilGambar p={permintaan} onTutup={tutup} /></View>
+      ) : (
+        <BukaDokumen p={permintaan} onTutup={tutup} />
+      )}
     </View>
   );
 }
@@ -114,26 +126,10 @@ function Kepala({ judul, onTutup, children }: { judul: string; onTutup: () => vo
   );
 }
 
-/** Unduhan milik satu penampil: berkas lokal dan status gagal. */
-function useUnduhan(p: PermintaanBerkas, aktif = true) {
-  const [berkas, setBerkas] = useState<File | null>(null);
-  const [gagal, setGagal] = useState(false);
-  const janji = useRef<Promise<File> | null>(null);
-  const ambil = useCallback(() => {
-    janji.current ??= unduh(p).catch((e) => { janji.current = null; throw e; });
-    return janji.current;
-  }, [p]);
-  useEffect(() => {
-    if (!aktif) return;
-    let hidup = true;
-    ambil().then((f) => { if (hidup) setBerkas(f); }).catch(() => { if (hidup) setGagal(true); });
-    return () => { hidup = false; };
-  }, [aktif, ambil]);
-  return { berkas, gagal, ambil };
-}
-
 function PenampilGambar({ p, onTutup }: PropPenampil) {
-  const { ambil } = useUnduhan(p, false); // tampil langsung dari server; diunduh hanya bila disimpan/dibagikan
+  // Tampil langsung dari server; diunduh (sekali) hanya bila disimpan/dibagikan.
+  const janji = useRef<Promise<File> | null>(null);
+  const ambil = () => (janji.current ??= unduh(p).catch((e) => { janji.current = null; throw e; }));
   const [memuat, setMemuat] = useState(true);
   const [gagal, setGagal] = useState(false);
   const lakukan = (aksi: (f: File, nama: string) => Promise<void>) => () => { ambil().then((f) => aksi(f, p.nama)).catch(gagalUnduh); };
@@ -150,124 +146,37 @@ function PenampilGambar({ p, onTutup }: PropPenampil) {
   );
 }
 
-function PenampilPdf({ p, onTutup }: PropPenampil) {
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const { berkas, gagal } = useUnduhan(p);
-  const [jumlah, setJumlah] = useState(0);
-  const [nomor, setNomor] = useState(0);
-  const [halaman, setHalaman] = useState<string | null>(null);
-  const [tanpaPratinjau, setTanpaPratinjau] = useState(!BerkasNative);
-  // Resolusi dua kali lebar layar (maks 2400 px) supaya tetap tajam saat diperbesar.
-  const lebarRender = Math.min(2400, Math.round(width * PixelRatio.get() * 2));
-
+/** Dokumen: kartu kecil "Mengunduh..." sebentar, lalu aplikasi di HP yang membukanya. Tombol kembali = batal. */
+function BukaDokumen({ p, onTutup }: PropPenampil) {
   useEffect(() => {
-    if (!berkas || !BerkasNative) return;
-    let hidup = true;
-    BerkasNative.jumlahHalaman(berkas.uri).then((n) => { if (hidup) setJumlah(n); }).catch(() => { if (hidup) setTanpaPratinjau(true); });
-    return () => { hidup = false; };
-  }, [berkas]);
-
-  useEffect(() => {
-    if (!berkas || !BerkasNative || jumlah < 1) return;
-    let hidup = true;
-    setHalaman(null);
-    BerkasNative.renderHalaman(berkas.uri, nomor, lebarRender).then((uri) => { if (hidup) setHalaman(uri); }).catch(() => { if (hidup) setTanpaPratinjau(true); });
-    return () => { hidup = false; };
-  }, [berkas, jumlah, nomor, lebarRender]);
-
-  // PDF rusak/terkunci atau modul tidak ada: tetap bisa dibuka, disimpan, dan dibagikan lewat kartu berkas.
-  if (tanpaPratinjau && berkas) return <KartuBerkas p={p} onTutup={onTutup} siap={berkas} />;
-
-  const cetak = () => {
-    if (berkas && BerkasNative) BerkasNative.cetakPdf(berkas.uri, p.nama).catch(() => Alert.alert("Gagal mencetak", "Dialog cetak tidak bisa dibuka. Simpan dulu lalu cetak dari folder Unduhan."));
-  };
+    let batal = false;
+    unduh(p)
+      .then((f) => (batal ? undefined : bukaDenganAplikasiHp(f, p)))
+      .catch(() => { if (!batal) gagalUnduh(); })
+      .finally(() => { if (!batal) onTutup(); });
+    return () => { batal = true; };
+  }, [p, onTutup]);
   return (
-    <>
-      <Kepala judul={p.nama} onTutup={onTutup}>
-        {berkas ? (
-          <>
-            <TombolBulat label="Simpan" onPress={() => void simpan(berkas, p.nama)}><Download size={18} color="#fff" /></TombolBulat>
-            <TombolBulat label="Cetak" onPress={cetak}><Printer size={18} color="#fff" /></TombolBulat>
-            <TombolBulat label="Bagikan" onPress={() => void bagikan(berkas, p.nama)}><Share2 size={18} color="#fff" /></TombolBulat>
-          </>
-        ) : null}
-      </Kepala>
-      {gagal ? (
-        <View className="flex-1 items-center justify-center px-8"><Text className="text-center text-sm text-white">Berkas tidak bisa diunduh. Periksa koneksi internet, tutup, lalu buka lagi.</Text></View>
-      ) : halaman ? (
-        <KanvasZoom key={halaman} source={{ uri: halaman }}
-          onKiri={nomor < jumlah - 1 ? () => setNomor(nomor + 1) : undefined}
-          onKanan={nomor > 0 ? () => setNomor(nomor - 1) : undefined} />
-      ) : (
-        <View className="flex-1 items-center justify-center gap-3"><ActivityIndicator color="#fff" /><Text className="text-xs text-white/80">Menyiapkan pratinjau...</Text></View>
-      )}
-      <View className="flex-row items-center justify-center gap-4 pt-2" style={{ paddingBottom: insets.bottom + 10, minHeight: insets.bottom + 56 }}>
-        {jumlah > 1 ? (
-          <>
-            <TombolBulat label="Halaman sebelumnya" onPress={() => setNomor(Math.max(0, nomor - 1))}><ChevronLeft size={20} color="#fff" /></TombolBulat>
-            <Text className="text-sm text-white">Halaman {nomor + 1} dari {jumlah}</Text>
-            <TombolBulat label="Halaman berikutnya" onPress={() => setNomor(Math.min(jumlah - 1, nomor + 1))}><ChevronRight size={20} color="#fff" /></TombolBulat>
-          </>
-        ) : jumlah === 1 ? <Text className="text-xs text-white/70">Cubit untuk memperbesar</Text> : null}
+    <View className="flex-1 items-center justify-center bg-black/50 px-8">
+      <View className="w-full max-w-xs items-center gap-3 rounded-2xl bg-card p-5">
+        <ActivityIndicator />
+        <Text numberOfLines={2} className="text-center text-sm font-semibold text-foreground">{p.nama}</Text>
+        <Text className="text-xs text-muted-foreground">Mengunduh...</Text>
+        <Pressable onPress={onTutup} accessibilityRole="button" className="px-6 py-2">
+          <Text className="text-sm font-semibold text-primary">Batal</Text>
+        </Pressable>
       </View>
-    </>
+    </View>
   );
 }
 
-function KartuBerkas({ p, onTutup, siap }: PropPenampil & { siap?: File }) {
-  const { berkas, gagal } = useUnduhan(p, !siap);
-  const f = siap ?? berkas;
-  const buka = async () => {
-    if (!f) return;
-    try {
-      await File.preview(f, { mimeType: mimeUntuk(p.nama) });
-    } catch {
-      Alert.alert("Belum ada aplikasinya", "Tidak ada aplikasi di HP ini yang bisa membuka jenis berkas ini. Simpan atau bagikan berkasnya.");
-    }
-  };
-  const Aksi = ({ label, onPress, Ikon }: { label: string; onPress: () => void; Ikon: typeof Download }) => (
-    <Pressable onPress={onPress} accessibilityRole="button" className="flex-row items-center justify-center gap-2 rounded-xl border border-border py-3">
-      <Ikon size={16} color="#356447" />
-      <Text className="text-sm font-semibold text-foreground">{label}</Text>
-    </Pressable>
-  );
-  return (
-    <>
-      <Kepala judul="Berkas" onTutup={onTutup} />
-      <View className="flex-1 items-center justify-center px-6">
-        <View className="w-full max-w-sm rounded-2xl bg-card p-5 gap-3">
-          <View className="items-center gap-2">
-            <FileText size={36} color="#356447" />
-            <Text className="text-center text-sm font-semibold text-foreground">{p.nama}</Text>
-            {f ? <Text className="text-xs text-muted-foreground">{Math.max(1, Math.round((f.size ?? 0) / 1024))} KB</Text> : null}
-          </View>
-          {f ? (
-            <>
-              <Aksi label="Buka" Ikon={ExternalLink} onPress={() => void buka()} />
-              <Aksi label="Simpan ke Unduhan" Ikon={Download} onPress={() => void simpan(f, p.nama)} />
-              <Aksi label="Bagikan" Ikon={Share2} onPress={() => void bagikan(f, p.nama)} />
-            </>
-          ) : gagal ? (
-            <Text className="text-center text-sm text-destructive">Berkas tidak bisa diunduh. Periksa koneksi internet, tutup, lalu buka lagi.</Text>
-          ) : (
-            <View className="items-center gap-2 py-3"><ActivityIndicator /><Text className="text-xs text-muted-foreground">Mengunduh...</Text></View>
-          )}
-        </View>
-      </View>
-    </>
-  );
-}
-
-/** Gambar yang bisa dicubit/digeser. PanResponder + Animated (tanpa worklet). Geser mendatar saat tidak diperbesar = pindah halaman. */
-function KanvasZoom({ source, onSelesai, onGagal, onKiri, onKanan }: { source: ImageURISource; onSelesai?: () => void; onGagal?: () => void; onKiri?: () => void; onKanan?: () => void }) {
+/** Gambar yang bisa dicubit/digeser. PanResponder + Animated (tanpa worklet). */
+function KanvasZoom({ source, onSelesai, onGagal }: { source: ImageURISource; onSelesai?: () => void; onGagal?: () => void }) {
   const skala = useRef(new Animated.Value(1)).current;
   const geser = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const [ukuran, setUkuran] = useState({ width: 0, height: 0 });
   const wadah = useRef(ukuran);
   wadah.current = ukuran;
-  const pindah = useRef({ onKiri, onKanan });
-  pindah.current = { onKiri, onKanan };
   // Nilai terkini disimpan sendiri: Animated.Value tidak bisa dibaca langsung.
   const kini = useRef({ s: 1, x: 0, y: 0 });
   const awal = useRef({ s: 1, x: 0, y: 0, jarak: 0, dx: 0, dy: 0 });
@@ -309,10 +218,6 @@ function KanvasZoom({ source, onSelesai, onGagal, onKiri, onKanan }: { source: I
     },
     onPanResponderRelease: (_e, g) => {
       if (maksJari.current >= 2) return;
-      if (kini.current.s === 1 && Math.abs(g.dx) > 60 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5) {
-        (g.dx < 0 ? pindah.current.onKiri : pindah.current.onKanan)?.();
-        return;
-      }
       if (Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8) {
         const waktu = Date.now();
         if (waktu - ketukTerakhir.current < 300) {
