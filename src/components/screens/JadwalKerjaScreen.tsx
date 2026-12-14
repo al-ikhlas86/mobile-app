@@ -229,7 +229,8 @@ export function JadwalKerjaScreen() {
           AccountSwitcher.tsx (window Modal Android bikin nav bar HP tidak
           konsisten), pola sama persis popup surat di NotifikasiScreen.tsx. */}
       {dialogOpen && (
-        <Pressable className="absolute inset-0 bg-black/50 items-center justify-center p-6" style={{ zIndex: 50, elevation: 50 }} onPress={() => setDialogOpen(false)}>
+        <View className="absolute inset-0" style={{ zIndex: 50, elevation: 50 }}>
+          <Pressable className="flex-1 bg-black/50 items-center justify-center p-6" onPress={() => setDialogOpen(false)}>
           <KeyboardAwareScrollView
             style={{ maxHeight: "85%", width: "100%" }}
             contentContainerStyle={{ flexGrow: 0 }}
@@ -294,6 +295,7 @@ export function JadwalKerjaScreen() {
             </Pressable>
           </KeyboardAwareScrollView>
         </Pressable>
+        </View>
       )}
     </View>
   );

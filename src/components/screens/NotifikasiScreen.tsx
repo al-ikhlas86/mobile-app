@@ -199,7 +199,8 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
           AccountSwitcher.tsx (window Modal Android bikin nav bar HP tidak
           konsisten). */}
       {!!openLetter && (
-        <Pressable className="absolute inset-0 bg-black/50 items-center justify-center p-6" style={{ zIndex: 50, elevation: 50 }} onPress={() => setOpenLetter(null)}>
+        <View className="absolute inset-0" style={{ zIndex: 50, elevation: 50 }}>
+          <Pressable className="flex-1 bg-black/50 items-center justify-center p-6" onPress={() => setOpenLetter(null)}>
           <Pressable className="bg-card rounded-md p-5 w-full" onPress={(e) => e.stopPropagation()}>
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center gap-2 flex-1">
@@ -212,6 +213,7 @@ export function NotifikasiScreen({ onNavigate }: { onNavigate: (screen: string, 
             <Text className="text-sm text-foreground">{openLetter?.message}</Text>
           </Pressable>
         </Pressable>
+        </View>
       )}
     </View>
   );

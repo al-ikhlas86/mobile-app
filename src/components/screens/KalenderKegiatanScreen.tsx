@@ -249,7 +249,8 @@ export function KalenderKegiatanScreen() {
       {/* SENGAJA overlay biasa, BUKAN <Modal> - lihat catatan panjang di
           JadwalKerjaScreen.tsx / AccountSwitcher.tsx. */}
       {dialogOpen && (
-        <Pressable className="absolute inset-0 bg-black/50 items-center justify-center p-6" style={{ zIndex: 50, elevation: 50 }} onPress={() => setDialogOpen(false)}>
+        <View className="absolute inset-0" style={{ zIndex: 50, elevation: 50 }}>
+          <Pressable className="flex-1 bg-black/50 items-center justify-center p-6" onPress={() => setDialogOpen(false)}>
           <KeyboardAwareScrollView
             style={{ maxHeight: "85%", width: "100%" }}
             contentContainerStyle={{ flexGrow: 0 }}
@@ -314,6 +315,7 @@ export function KalenderKegiatanScreen() {
             </Pressable>
           </KeyboardAwareScrollView>
         </Pressable>
+        </View>
       )}
     </View>
   );

@@ -455,10 +455,12 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
       </View>
     )}
     {!!lightbox && (
-      <Pressable className="absolute inset-0 bg-black/90 items-center justify-center p-4" style={{ zIndex: 50, elevation: 50 }} onPress={() => setLightbox(null)}>
+      <View className="absolute inset-0" style={{ zIndex: 50, elevation: 50 }}>
+        <Pressable className="flex-1 bg-black/90 items-center justify-center p-4" onPress={() => setLightbox(null)}>
         <Pressable className="absolute top-10 right-4" onPress={() => setLightbox(null)}><X size={28} color="#fff" /></Pressable>
         <Image key={reloadGen} source={{ uri: lightbox }} className="w-full h-2/3" resizeMode="contain" />
       </Pressable>
+      </View>
     )}
     </>
   );
