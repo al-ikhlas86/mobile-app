@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, Pressable, Linking } from "react-native";
+import { View, Text, Pressable } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { Printer, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { GayaRata } from "../ui/GayaRata";
 import { MatriksKehadiran, type MatrixRow } from "../MatriksKehadiran";
@@ -96,7 +97,7 @@ export function RekapitulasiKehadiranScreen(_props: { role?: RoleName }) {
     const res = await api.attendanceMonthlyMatrixDownloadLink(scope, { tingkat, kelas, bulan, tahun });
     setDownloading(false);
     if (res.success) {
-      Linking.openURL(`${API_URL}${res.path}`);
+      bukaBerkas(`${API_URL}${res.path}`, { nama: "rekap-kehadiran.pdf" });
     }
   }
 

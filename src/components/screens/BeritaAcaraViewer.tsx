@@ -15,6 +15,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Calendar, User, ImageIcon, Tag, Link2, X, Heart, MessageCircle, Send, Ban, Reply, Copy, Flag, EyeOff, Trash2, Pencil, ChevronDown, Check } from "lucide-react-native";
 import { api, resolveAvatarUrl } from "../../services/api";
 import { GambarFokus } from "../ui/GambarFokus";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { bacaFokus } from "../../utils/fokusGambar";
 import { getActiveSession, getLinkedParentAccount, getLinkedStaffAccount, getSavedAccounts, jenisAkun, type SavedAccount } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
@@ -130,7 +131,6 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
   const [post, setPost] = useState<BeritaDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [lightbox, setLightbox] = useState<string | null>(null);
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [newComment, setNewComment] = useState("");
   const [commentSaving, setCommentSaving] = useState(false);
@@ -299,7 +299,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
     <>
     <KeyboardAwareScrollView className="flex-1 bg-card" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} bottomOffset={20}>
       {thumbnail ? (
-        <Pressable onPress={() => setLightbox(resolveAvatarUrl(thumbnail.url))}>
+        <Pressable onPress={() => bukaBerkas(resolveAvatarUrl(thumbnail.url) ?? "")}>
           <GambarFokus key={reloadGen} uri={resolveAvatarUrl(thumbnail.url) ?? ""} fokus={bacaFokus(thumbnail)} className="w-full h-52" />
         </Pressable>
       ) : (
@@ -343,7 +343,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
             <View className="flex-row items-center gap-1.5"><ImageIcon size={14} color={colors.foreground} /><Text className="text-sm font-semibold text-foreground">Foto Kegiatan</Text></View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {activityImages.map((img) => (
-                <Pressable key={img.id} onPress={() => setLightbox(resolveAvatarUrl(img.url))} className="mr-2">
+                <Pressable key={img.id} onPress={() => bukaBerkas(resolveAvatarUrl(img.url) ?? "")} className="mr-2">
                   <Image key={reloadGen} source={{ uri: resolveAvatarUrl(img.url) ?? undefined }} className="w-40 h-40 rounded-md" resizeMode="cover" />
                 </Pressable>
               ))}
@@ -457,14 +457,6 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
       <View className="absolute left-4 right-4 flex-row items-center justify-between gap-3 rounded-md bg-foreground px-4 py-2.5" style={{ bottom: 96 + insets.bottom, zIndex: 70, elevation: 70 }}>
         <Text className="text-sm text-background flex-1">{toast.teks}</Text>
         {toast.urungkan && <Pressable onPress={toast.urungkan}><Text className="text-sm font-semibold text-background underline">Urungkan</Text></Pressable>}
-      </View>
-    )}
-    {!!lightbox && (
-      <View className="absolute inset-0" style={{ zIndex: 50, elevation: 50 }}>
-        <Pressable className="flex-1 bg-black/90 items-center justify-center p-4" onPress={() => setLightbox(null)}>
-        <Pressable className="absolute top-10 right-4" onPress={() => setLightbox(null)}><X size={28} color="#fff" /></Pressable>
-        <Image key={reloadGen} source={{ uri: lightbox }} className="w-full h-2/3" resizeMode="contain" />
-      </Pressable>
       </View>
     )}
     </>

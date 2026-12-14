@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, FlatList, Pressable, Linking } from "react-native";
+import { View, Text, FlatList, Pressable } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { Sela12 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckCircle, XCircle, Image as ImageIcon, ClipboardCheck } from "lucide-react-native";
@@ -94,7 +95,7 @@ export function PersetujuanIzinScreen() {
             </View>
             {!!item.keterangan && <Text className="text-sm text-foreground mb-2">{item.keterangan}</Text>}
             {!!item.bukti_foto_url && (
-              <Pressable onPress={() => Linking.openURL(item.bukti_foto_url!)} className="flex-row items-center gap-1.5 mb-3">
+              <Pressable onPress={() => bukaBerkas(item.bukti_foto_url!)} className="flex-row items-center gap-1.5 mb-3">
                 <ImageIcon size={14} color={colors.primary} />
                 <Text className="text-xs text-primary font-medium">Lihat bukti foto</Text>
               </Pressable>

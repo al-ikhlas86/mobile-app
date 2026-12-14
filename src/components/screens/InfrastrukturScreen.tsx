@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Linking, Share, Alert, Pressable } from "react-native";
+import BerkasNative from "../../../modules/berkas-native";
+import { bukaBerkas, ekstensiDari, jenisDari } from "../../services/bukaBerkas";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Download, Share2, ExternalLink, AlertTriangle, Smartphone, BookOpen } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -53,7 +55,22 @@ export function InfrastrukturScreen() {
   }, []);
   useEffect(() => { void muat(); }, [muat]);
 
-  const buka = (url: string) => { Linking.openURL(url).catch(() => Alert.alert("Gagal", "Tidak bisa membuka tautan. Coba bagikan tautannya lalu buka di peramban.")); };
+  // Berkas (PDF/gambar) tampil di dalam aplikasi; halaman web dan video tetap dibuka di luar.
+  const buka = (url: string) => {
+    if (jenisDari(ekstensiDari(url)) !== "lain") return bukaBerkas(url);
+    Linking.openURL(url).catch(() => Alert.alert("Gagal", "Tidak bisa membuka tautan. Coba bagikan tautannya lalu buka di peramban."));
+  };
+  // Pemasang komputer: diunduh ke folder Unduhan dengan notifikasi kemajuan. APK sengaja tetap lewat peramban (aturan Play Store:
+  // aplikasi tidak boleh mengunduh pembaruan dirinya sendiri).
+  const unduhPemasang = async (url: string, nama: string) => {
+    try {
+      if (BerkasNative && (await BerkasNative.unduhLewatSistem(url, nama))) {
+        Alert.alert("Unduhan dimulai", `${nama} disimpan ke folder Unduhan. Lihat kemajuannya di notifikasi.`);
+        return;
+      }
+    } catch { /* jatuh ke cara lama */ }
+    buka(url);
+  };
   const bagikan = async (url: string) => {
     try { await Share.share({ message: url }); } catch { Alert.alert("Gagal", "Tidak bisa membuka menu bagikan."); }
   };
@@ -94,12 +111,15 @@ export function InfrastrukturScreen() {
           <Text className="font-semibold text-sm text-foreground">{a.nama}</Text>
           <Text className="text-xs text-muted-foreground">{a.versi ? `Versi terbaru: v${a.versi}` : "Selalu versi terbaru"} · {a.berkas}</Text>
           <View className="flex-row flex-wrap gap-2 mt-2">
-            <Button size="sm" variant="primary" onPress={() => buka(a.urlUnduh)}><Download size={14} color="#fff" /> Unduh</Button>
+            <Button size="sm" variant="primary" onPress={() => void unduhPemasang(a.urlUnduh, a.berkas)}><Download size={14} color="#fff" /> Unduh</Button>
             <Button size="sm" variant="outline" onPress={() => void bagikan(a.urlUnduh)}><Share2 size={14} color={colors.foreground} /> Bagikan tautan</Button>
           </View>
           <Text className="text-sm text-foreground mt-2">{a.untuk}</Text>
           <Daftar judul="Persyaratan" butir={a.persyaratan} />
-          <Daftar judul="Cara memasang" butir={a.langkah.map((l) => (typeof l === "string" ? l : l.gambar ? `${l.teks} (ada gambar: lihat di halaman publik)` : l.teks))} bernomor />
+          <Daftar judul="Cara memasang" butir={a.langkah.map((l) => (typeof l === "string" ? l : l.teks))} bernomor />
+          {a.langkah.map((l, i) => (typeof l !== "string" && l.gambar ? (
+            <Pressable key={i} onPress={() => bukaBerkas(l.gambar as string)} accessibilityRole="button" className="mt-1"><Text className="text-sm text-primary underline">Lihat gambar langkah {i + 1}</Text></Pressable>
+          ) : null))}
           {a.catatan.length > 0 ? <Daftar judul="Catatan" butir={a.catatan} redup terbuka={false} /> : null}
           {[...(a.video ?? []), ...(a.lampiran ?? [])].length > 0 ? (
             <View className="mt-3 gap-1">

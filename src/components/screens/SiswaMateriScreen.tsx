@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
-import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native";
+import { View, Text, ActivityIndicator, Pressable } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { BookOpen, Paperclip, AlertCircle, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { SimplePicker } from "../ui/SimplePicker";
@@ -197,7 +198,7 @@ Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
 
   {m.lampiran_filename && (
 <Pressable
-  onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${m.lampiran_filename}`)}
+  onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${m.lampiran_filename}`, { nama: m.lampiran_nama_asli })}
   className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2 self-start"
 >
   <Paperclip size={14} color={colors.primary} />

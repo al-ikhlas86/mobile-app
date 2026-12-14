@@ -2,7 +2,8 @@
 // Google Classroom (tampilan orang tua): bilah atas (kembali), judul besar, info, "Tambahkan komentar kelas", deskripsi, lampiran,
 // panel "Tugas Anda" (tugas saja), lalu "Komentar kelas" dengan kolom tulis. Menggantikan seluruh tampilan kelas saat dibuka.
 import React from "react";
-import { View, Text, Pressable, Linking } from "react-native";
+import { View, Text, Pressable } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { ArrowLeft, BookOpen, ClipboardList, FileText } from "lucide-react-native";
 import { API_URL } from "../../services/api";
 import { KomentarKelas } from "./KomentarKelas";
@@ -48,7 +49,7 @@ export function ItemKelasHalaman({ item, studentCacheId, panelTugasAnda, onKemba
       {item.lampiran_filename ? (
         <View className="px-4 pb-4">
           <Text className="text-sm font-medium text-foreground mb-2">Lampiran</Text>
-          <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${item.lampiran_filename}`)} accessibilityRole="link" className="flex-row items-center gap-3 rounded-xl border border-border px-3 py-3">
+          <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${item.lampiran_filename}`, { nama: item.lampiran_nama_asli })} accessibilityRole="link" className="flex-row items-center gap-3 rounded-xl border border-border px-3 py-3">
             <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center"><FileText size={18} color={colors.primary} /></View>
             <View className="flex-1">
               <Text numberOfLines={1} className="text-sm text-foreground">{item.lampiran_nama_asli ?? "Lampiran"}</Text>

@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
-import { View, Text, ActivityIndicator, Pressable, Linking } from "react-native";
+import { View, Text, ActivityIndicator, Pressable } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import * as DocumentPicker from "expo-document-picker";
 import { ClipboardList, CheckCircle, Paperclip, AlertCircle, Award, FileText, X, Send, Pencil, ChevronRight, ArrowLeft } from "lucide-react-native";
 import { Card } from "../ui/Card";
@@ -278,7 +279,7 @@ const panelTugasAnda = (t: TugasRow) => (
 <Text className="text-[10px] font-semibold text-muted-foreground mb-1">Jawaban Anda</Text>
 {!!t.jawaban_teks && <Text className="text-xs text-foreground">{t.jawaban_teks}</Text>}
 {!!t.jawaban_lampiran_filename && (
-  <Pressable onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${t.jawaban_lampiran_filename}`)} className="flex-row items-center gap-1.5 mt-1 self-start">
+  <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${t.jawaban_lampiran_filename}`, { nama: t.jawaban_lampiran_nama_asli })} className="flex-row items-center gap-1.5 mt-1 self-start">
 <FileText size={13} color={colors.primary} />
 <Text className="text-xs font-medium text-primary underline" numberOfLines={1}>{t.jawaban_lampiran_nama_asli}</Text>
 {typeof t.jawaban_lampiran_ukuran === "number" && (
@@ -404,7 +405,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
 
   {t.lampiran_filename && (
 <Pressable
-  onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${t.lampiran_filename}`)}
+  onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${t.lampiran_filename}`, { nama: t.lampiran_nama_asli })}
   className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2 mb-3 self-start"
 >
   <Paperclip size={14} color={colors.primary} />
@@ -444,7 +445,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
 <Text className="text-[10px] font-semibold text-muted-foreground mb-1">Jawaban Anda</Text>
 {!!t.jawaban_teks && <Text className="text-xs text-foreground">{t.jawaban_teks}</Text>}
 {!!t.jawaban_lampiran_filename && (
-  <Pressable onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${t.jawaban_lampiran_filename}`)} className="flex-row items-center gap-1.5 mt-1 self-start">
+  <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${t.jawaban_lampiran_filename}`, { nama: t.jawaban_lampiran_nama_asli })} className="flex-row items-center gap-1.5 mt-1 self-start">
 <FileText size={13} color={colors.primary} />
 <Text className="text-xs font-medium text-primary underline" numberOfLines={1}>{t.jawaban_lampiran_nama_asli}</Text>
 {typeof t.jawaban_lampiran_ukuran === "number" && (

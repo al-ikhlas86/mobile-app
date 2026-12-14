@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, Pressable, Alert, Linking } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as DocumentPicker from "expo-document-picker";
@@ -319,7 +320,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
     setDownloadingId(tugasId);
     const res = await api.tugasRekapDownloadLink(tugasId);
     setDownloadingId(null);
-    if (res.success) Linking.openURL(`${API_URL}${res.path}`);
+    if (res.success) bukaBerkas(`${API_URL}${res.path}`, { nama: "rekap-tugas.pdf" });
   }
 
   return (
@@ -445,7 +446,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
                     </Text>
                     {t.lampiran_filename && (
                       <Pressable
-                        onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${t.lampiran_filename}`)}
+                        onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${t.lampiran_filename}`, { nama: t.lampiran_nama_asli })}
                         className="flex-row items-center gap-1.5 mt-1 self-start"
                       >
                         <Paperclip size={11} color={colors.primary} />

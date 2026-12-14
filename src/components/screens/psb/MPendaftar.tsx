@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, Alert, Pressable, Image, ActivityIndicator, Switch } from "react-native";
+import { View, Text, Alert, Pressable, ActivityIndicator, Switch } from "react-native";
 import { ArrowLeft, UserPlus, Search } from "lucide-react-native";
 import { Button } from "../../ui/Button";
 import { SimplePicker } from "../../ui/SimplePicker";
 import { api } from "../../../services/api";
+import { bukaBerkas } from "../../../services/bukaBerkas";
 import { useThemeColors } from "../../../context/ThemeContext";
 import { Isian, Kolom, Lencana, LABEL_STATUS, JENIS_JADWAL, rupiah, waktuLengkap, type FieldForm, type GelombangDetail, type Res, type StatusPendaftar } from "./mShared";
 
@@ -112,7 +113,6 @@ function DetailPendaftar({ id, onKembali }: { id: number; onKembali: () => void 
   const [catatan, setCatatan] = useState("");
   const [metode, setMetode] = useState("Transfer");
   const [referensi, setReferensi] = useState("");
-  const [lihat, setLihat] = useState<number | null>(null);
   const [keyBaru, setKeyBaru] = useState<{ kodeAkses: string; emailTerkirim: boolean } | null>(null);
 
   const muat = useCallback(async () => {
@@ -187,9 +187,8 @@ function DetailPendaftar({ id, onKembali }: { id: number; onKembali: () => void 
           <View key={b.id} className="gap-1">
             <View className="flex-row items-center justify-between gap-2">
               <Text className="text-sm text-foreground flex-1">{p.fields.find((f) => f.kunci === b.kunci)?.label ?? b.kunci} <Text className="text-xs text-muted-foreground">({b.tipe === "pdf" ? "PDF" : "foto"}, {Math.round(b.ukuran / 1024)} KB)</Text></Text>
-              {b.tipe === "pdf" ? <Text className="text-xs text-muted-foreground">buka di web</Text> : <Button size="sm" variant="outline" onPress={() => setLihat(lihat === b.id ? null : b.id)}>{lihat === b.id ? "Tutup" : "Lihat"}</Button>}
+              <Button size="sm" variant="outline" onPress={() => { const s = api.psbBerkasSumber(p.id, b.id); bukaBerkas(s.uri, { nama: `${p.nomor}-${b.kunci}.${b.tipe}`, headers: s.headers }); }}>Lihat</Button>
             </View>
-            {lihat === b.id ? <Image source={api.psbBerkasSumber(p.id, b.id)} style={{ width: "100%", height: 320, borderRadius: 8 }} resizeMode="contain" accessibilityLabel="Pratinjau berkas" /> : null}
           </View>
         ))}
       </View>

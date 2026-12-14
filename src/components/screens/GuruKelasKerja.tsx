@@ -3,7 +3,8 @@
 // pribadi per siswa) + komentar kelas. Memakai ulang form buat di GuruTugasScreen/GuruMateriScreen (mode hanyaForm) dan api rekap/nilai/kunci/hapus.
 import { segar } from "../../services/simpananData";
 import React, { useCallback, useEffect, useMemo, useState, useLayoutEffect } from "react";
-import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator, Alert, Linking, Modal } from "react-native";
+import { View, Text, Pressable, ScrollView, TextInput, ActivityIndicator, Alert, Modal } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { ArrowLeft, BookOpen, CheckCircle, ClipboardList, FileText, Lock, Plus, Trash2, Unlock, X } from "lucide-react-native";
 import { api, API_URL } from "../../services/api";
 import { GuruTugasScreen } from "./GuruTugasScreen";
@@ -160,7 +161,7 @@ function ItemGuruHalaman({ item, onKembali, onBerubah }: { item: Baris; onKembal
           {item.lampiran_filename ? (
             <View className="px-4 pb-4">
               <Text className="text-sm font-medium text-foreground mb-2">Lampiran</Text>
-              <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${item.lampiran_filename}`)} accessibilityRole="link" className="flex-row items-center gap-3 rounded-md border border-border px-3 py-3">
+              <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${item.lampiran_filename}`, { nama: item.lampiran_nama_asli })} accessibilityRole="link" className="flex-row items-center gap-3 rounded-md border border-border px-3 py-3">
                 <View className="w-9 h-9 rounded-md bg-primary/10 items-center justify-center"><FileText size={18} color={colors.primary} /></View>
                 <View className="flex-1"><Text numberOfLines={1} className="text-sm text-foreground">{item.lampiran_nama_asli ?? "Lampiran"}</Text>{typeof item.lampiran_ukuran === "number" ? <Text className="text-xs text-muted-foreground">{ukuran(item.lampiran_ukuran)}</Text> : null}</View>
               </Pressable>
@@ -228,7 +229,7 @@ function PekerjaanSiswa({ item }: { item: Baris }) {
               <View className="px-4 pb-4 gap-3">
                 {s.jawaban_teks ? <Text className="text-sm text-foreground bg-muted rounded-md px-3 py-2">{s.jawaban_teks}</Text> : null}
                 {s.jawaban_lampiran_filename ? (
-                  <Pressable onPress={() => void Linking.openURL(`${API_URL}/uploads/tugas/${s.jawaban_lampiran_filename}`)} className="flex-row items-center gap-3 rounded-md border border-border px-3 py-2.5">
+                  <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${s.jawaban_lampiran_filename}`, { nama: s.jawaban_lampiran_nama_asli })} className="flex-row items-center gap-3 rounded-md border border-border px-3 py-2.5">
                     <FileText size={18} color={colors.primary} />
                     <View className="flex-1"><Text numberOfLines={1} className="text-sm text-foreground">{s.jawaban_lampiran_nama_asli ?? "Lampiran jawaban"}</Text>{typeof s.jawaban_lampiran_ukuran === "number" ? <Text className="text-xs text-muted-foreground">{ukuran(s.jawaban_lampiran_ukuran)}</Text> : null}</View>
                   </Pressable>

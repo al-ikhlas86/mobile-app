@@ -1,6 +1,7 @@
 import { segar } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, Pressable, Alert, Linking } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as DocumentPicker from "expo-document-picker";
@@ -327,7 +328,7 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
                     </Text>
                     {m.lampiran_filename && (
                       <Pressable
-                        onPress={() => Linking.openURL(`${API_URL}/uploads/tugas/${m.lampiran_filename}`)}
+                        onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${m.lampiran_filename}`, { nama: m.lampiran_nama_asli })}
                         className="flex-row items-center gap-1.5 mt-1 self-start"
                       >
                         <Paperclip size={11} color={colors.primary} />

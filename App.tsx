@@ -8,6 +8,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { PembaruanAplikasi } from "./src/components/PembaruanAplikasi";
+import { PratinjauBerkas } from "./src/components/PratinjauBerkas";
 import { loadAuthState } from "./src/services/authService";
 import { loadDemoState } from "./src/services/demoService";
 import { refreshSessionFromServer } from "./src/services/api";
@@ -46,6 +47,7 @@ function ThemedApp({ ready }: { ready: boolean }) {
     <View className={`flex-1 ${isDark ? "dark" : ""}`}>
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       {ready ? <RootNavigator /> : <Splash />}
+      {ready ? <PratinjauBerkas /> : null}
       {ready ? <PembaruanAplikasi /> : null}
     </View>
   );

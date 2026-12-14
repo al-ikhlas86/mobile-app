@@ -1,6 +1,7 @@
 import { segar, gabung } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, FlatList, Pressable, Linking } from "react-native";
+import { View, Text, FlatList, Pressable } from "react-native";
+import { bukaBerkas } from "../../services/bukaBerkas";
 import { Sela12 } from "../ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image as ImageIcon, CheckCircle, Inbox } from "lucide-react-native";
@@ -116,7 +117,7 @@ export function AduanMasukScreen() {
             <Text className="text-xs text-muted-foreground mb-1">Kategori: {KATEGORI_LABEL[item.kategori] ?? item.kategori}</Text>
             <Text className="text-sm text-foreground mb-2">{item.isi}</Text>
             {!!item.bukti_foto_path && (
-              <Pressable onPress={() => Linking.openURL(`${API_URL}${item.bukti_foto_path}`)} className="flex-row items-center gap-1.5 mb-2">
+              <Pressable onPress={() => bukaBerkas(`${API_URL}${item.bukti_foto_path}`)} className="flex-row items-center gap-1.5 mb-2">
                 <ImageIcon size={14} color={colors.primary} />
                 <Text className="text-xs text-primary font-medium">Lihat lampiran foto</Text>
               </Pressable>
