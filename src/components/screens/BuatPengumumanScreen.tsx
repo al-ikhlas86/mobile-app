@@ -63,10 +63,10 @@ export function BuatPengumumanScreen() {
   };
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       <Text className="text-xs text-muted-foreground">Pengumuman muncul di tab "Pengumuman" pada menu Notifikasi seluruh pengguna yang jadi target - terpisah dari notifikasi aktivitas biasa.</Text>
-      {success ? <View className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-xl px-4 py-3"><Text className="text-sm text-green-700 dark:text-green-400">Pengumuman berhasil dikirim.</Text></View> : null}
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {success ? <View className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-md px-4 py-3"><Text className="text-sm text-green-700 dark:text-green-400">Pengumuman berhasil dikirim.</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
 
       <Card padding="md">
         <View className="gap-3">
@@ -87,11 +87,11 @@ export function BuatPengumumanScreen() {
           )}
           <View>
             <Text className="text-xs font-medium text-muted-foreground mb-1">Judul</Text>
-            <TextInput value={title} onChangeText={setTitle} placeholder="Mis. Pemeliharaan Sistem Malam Ini" maxLength={200} className="w-full bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+            <TextInput value={title} onChangeText={setTitle} placeholder="Mis. Pemeliharaan Sistem Malam Ini" maxLength={200} className="w-full bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
           </View>
           <View>
             <Text className="text-xs font-medium text-muted-foreground mb-1">Isi Pengumuman</Text>
-            <TextInput value={message} onChangeText={setMessage} placeholder="Tulis isi pengumuman di sini..." maxLength={1000} multiline numberOfLines={5} textAlignVertical="top" className="w-full bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" style={{ minHeight: 100 }} />
+            <TextInput value={message} onChangeText={setMessage} placeholder="Tulis isi pengumuman di sini..." maxLength={1000} multiline numberOfLines={5} textAlignVertical="top" className="w-full bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" style={{ minHeight: 100 }} />
           </View>
           <Button onPress={handleSend} loading={saving} fullWidth>
             <Megaphone size={16} color={colors.primaryForeground} />{"  "}{saving ? "Mengirim..." : "Kirim Pengumuman"}

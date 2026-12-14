@@ -59,7 +59,7 @@ export function PerformaCariScreen() {
   }
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       <Text className="text-xs text-muted-foreground">Masukkan NIS siswa atau No HP guru/pegawai untuk melihat performa presensinya.</Text>
 
       <View className="gap-2.5">
@@ -67,7 +67,7 @@ export function PerformaCariScreen() {
           value={identifier}
           onChangeText={setIdentifier}
           placeholder="NIS atau No HP"
-          className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+          className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
           onSubmitEditing={handleSearch}
         />
         <SimplePicker
@@ -80,7 +80,7 @@ export function PerformaCariScreen() {
         </Button>
       </View>
 
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
 
       {data ? (
         <>
@@ -111,7 +111,7 @@ export function PerformaCariScreen() {
               <Text className="text-sm font-semibold text-foreground mb-2">Tanggal Terlambat ({data.tanggalTerlambat.length}x)</Text>
               <View className="flex-row flex-wrap gap-1.5">
                 {data.tanggalTerlambat.map((t) => (
-                  <View key={t} className="px-2 py-1 rounded-lg bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800">
+                  <View key={t} className="px-2 py-1 rounded-md bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800">
                     <Text className="text-xs text-orange-700 dark:text-orange-400">{t}</Text>
                   </View>
                 ))}
@@ -124,7 +124,7 @@ export function PerformaCariScreen() {
               <Text className="text-sm font-semibold text-foreground mb-2">Tanggal Tidak Hadir/Alfa ({data.tanggalTidakHadir.length}x)</Text>
               <View className="flex-row flex-wrap gap-1.5">
                 {data.tanggalTidakHadir.map((t) => (
-                  <View key={t} className="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800">
+                  <View key={t} className="px-2 py-1 rounded-md bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800">
                     <Text className="text-xs text-red-700 dark:text-red-400">{t}</Text>
                   </View>
                 ))}

@@ -135,19 +135,19 @@ export function ScanScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingHorizontal: 16, paddingTop: 12, gap: 12 }}>
       {bisaWajah && (
-        <View className="flex-row rounded-xl bg-muted" style={{ padding: 4 }}>
-          <Pressable onPress={() => setMode("qr")} className={`flex-1 flex-row items-center justify-center rounded-lg py-2 ${mode === "qr" ? "bg-card" : ""}`} style={{ gap: 6 }}>
+        <View className="flex-row rounded-md bg-muted" style={{ padding: 4 }}>
+          <Pressable onPress={() => setMode("qr")} className={`flex-1 flex-row items-center justify-center rounded-md py-2 ${mode === "qr" ? "bg-card" : ""}`} style={{ gap: 6 }}>
             <QrCode size={16} color={mode === "qr" ? colors.foreground : colors.mutedForeground} />
             <Text className={`text-sm font-medium ${mode === "qr" ? "text-foreground" : "text-muted-foreground"}`}>Scan QR</Text>
           </Pressable>
-          <Pressable onPress={() => setMode("wajah")} className={`flex-1 flex-row items-center justify-center rounded-lg py-2 ${mode === "wajah" ? "bg-card" : ""}`} style={{ gap: 6 }}>
+          <Pressable onPress={() => setMode("wajah")} className={`flex-1 flex-row items-center justify-center rounded-md py-2 ${mode === "wajah" ? "bg-card" : ""}`} style={{ gap: 6 }}>
             <ScanFace size={16} color={mode === "wajah" ? colors.foreground : colors.mutedForeground} />
             <Text className={`text-sm font-medium ${mode === "wajah" ? "text-foreground" : "text-muted-foreground"}`}>Wajah Siswa</Text>
           </Pressable>
         </View>
       )}
 
-      <View className="w-full self-center rounded-3xl overflow-hidden bg-black" style={{ maxWidth: 384, aspectRatio: 3 / 4 }}>
+      <View className="w-full self-center rounded-md overflow-hidden bg-black" style={{ maxWidth: 384, aspectRatio: 3 / 4 }}>
         {fokus && izin?.granted ? (
           <CameraView
             key={mode}
@@ -181,7 +181,7 @@ export function ScanScreen() {
           <View className="flex-row items-center" style={{ gap: 8 }}>
             <Text className="text-sm text-muted-foreground">Catat sebagai</Text>
             {(["masuk", "pulang"] as const).map((j) => (
-              <Pressable key={j} onPress={() => setJenisWajah(j)} className={`px-3 py-1 rounded-full ${jenisWajah === j ? "bg-primary" : "bg-muted"}`}>
+              <Pressable key={j} onPress={() => setJenisWajah(j)} className={`px-3 py-1 rounded-md ${jenisWajah === j ? "bg-primary" : "bg-muted"}`}>
                 <Text className={`text-sm ${jenisWajah === j ? "text-primary-foreground" : "text-foreground"}`}>{j === "masuk" ? "Masuk" : "Pulang"}</Text>
               </Pressable>
             ))}
@@ -190,7 +190,7 @@ export function ScanScreen() {
 
         <View style={{ minHeight: 52 }}>
           {hasil ? (
-            <View className={`flex-row items-start rounded-xl px-3 py-2.5 ${hasil.ok ? "bg-green-100 dark:bg-green-900/30" : "bg-amber-100 dark:bg-amber-900/30"}`} style={{ gap: 8 }}>
+            <View className={`flex-row items-start rounded-md px-3 py-2.5 ${hasil.ok ? "bg-green-100 dark:bg-green-900/30" : "bg-amber-100 dark:bg-amber-900/30"}`} style={{ gap: 8 }}>
               {hasil.ok ? <CheckCircle2 size={18} color="#16a34a" /> : <AlertCircle size={18} color="#d97706" />}
               <Text className={`flex-1 text-sm font-medium ${hasil.ok ? "text-green-800 dark:text-green-300" : "text-amber-800 dark:text-amber-300"}`}>{hasil.teks}</Text>
             </View>

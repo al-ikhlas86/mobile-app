@@ -153,9 +153,9 @@ export function KioskPerangkatSection({ devices, meta, onChanged }: { devices: K
   );
 
   const Panel = (d: KioskDevice) => (
-    <View className="gap-2 bg-card rounded-lg p-2.5 border border-border mt-2">
+    <View className="gap-2 bg-card rounded-md p-2.5 border border-border mt-2">
       <Text className="text-xs font-medium text-foreground">Nama perangkat (mis. ABSENSI GEDUNG A, PC TU SD)</Text>
-      <TextInput value={namaBaru} onChangeText={setNamaBaru} maxLength={100} accessibilityLabel="Nama perangkat" className="bg-input-background border border-border rounded-lg px-2.5 py-2 text-sm text-foreground" placeholderTextColor={colors.mutedForeground} />
+      <TextInput value={namaBaru} onChangeText={setNamaBaru} maxLength={100} accessibilityLabel="Nama perangkat" className="bg-input-background border border-border rounded-md px-2.5 py-2 text-sm text-foreground" placeholderTextColor={colors.mutedForeground} />
       <Text className="text-xs font-medium text-foreground mt-1">Perangkat ini melayani katalog mana? (boleh lebih dari 1)</Text>
       {PilihKatalog(picked, (id) => toggle(setPicked, id))}
       <View className="flex-row flex-wrap gap-2 mt-1">
@@ -176,10 +176,10 @@ export function KioskPerangkatSection({ devices, meta, onChanged }: { devices: K
       </Text>
 
       {tokenBaru ? (
-        <View className="rounded-xl border-2 border-amber-400 bg-amber-50 p-3 gap-2" accessibilityRole="alert">
+        <View className="rounded-md border-2 border-amber-400 bg-amber-50 p-3 gap-2" accessibilityRole="alert">
           <Text className="text-sm font-semibold text-gray-900">Token untuk "{tokenBaru.nama}"</Text>
           <Text className="text-xs font-semibold text-amber-700">Simpan sekarang, tidak akan ditampilkan lagi.</Text>
-          <Text selectable className="bg-white border border-gray-300 rounded-lg px-2.5 py-2 text-xs text-gray-900" style={{ fontFamily: "monospace" }}>{tokenBaru.token}</Text>
+          <Text selectable className="bg-white border border-gray-300 rounded-md px-2.5 py-2 text-xs text-gray-900" style={{ fontFamily: "monospace" }}>{tokenBaru.token}</Text>
           <View className="flex-row flex-wrap gap-2">
             <Button size="sm" variant="primary" onPress={bagikanToken}><Share2 size={14} color="#fff" /> Bagikan</Button>
             <Button size="sm" variant="outline" onPress={() => setTokenBaru(null)}>Tutup</Button>
@@ -195,7 +195,7 @@ export function KioskPerangkatSection({ devices, meta, onChanged }: { devices: K
           </View>
           <View className="gap-3">
             {menunggu.map((d) => (
-              <View key={d.id} className="border border-amber-300 bg-amber-50/60 rounded-xl p-3">
+              <View key={d.id} className="border border-amber-300 bg-amber-50/60 rounded-md p-3">
                 <Text className="text-sm font-medium text-foreground">{d.nama}</Text>
                 <Text className="text-xs text-muted-foreground mb-2">Meminta izin: {formatTanggal(d.created_at)}{d.app_version ? ` · versi ${d.app_version}` : ""}</Text>
                 {panelId !== d.id ? (
@@ -243,9 +243,9 @@ export function KioskPerangkatSection({ devices, meta, onChanged }: { devices: K
         </View>
 
         {formOpen ? (
-          <View className="gap-2 bg-card rounded-lg p-2.5 border border-border mb-3">
+          <View className="gap-2 bg-card rounded-md p-2.5 border border-border mb-3">
             <Text className="text-xs font-medium text-foreground">Buat token manual (untuk kiosk tanpa pembaruan otomatis)</Text>
-            <TextInput value={nama} onChangeText={setNama} maxLength={100} placeholder="Nama perangkat (mis. ABSENSI GEDUNG A)" placeholderTextColor={colors.mutedForeground} accessibilityLabel="Nama perangkat kiosk" className="bg-input-background border border-border rounded-lg px-2.5 py-2 text-sm text-foreground" />
+            <TextInput value={nama} onChangeText={setNama} maxLength={100} placeholder="Nama perangkat (mis. ABSENSI GEDUNG A)" placeholderTextColor={colors.mutedForeground} accessibilityLabel="Nama perangkat kiosk" className="bg-input-background border border-border rounded-md px-2.5 py-2 text-sm text-foreground" />
             <Text className="text-xs text-muted-foreground">Katalog (boleh lebih dari 1; kosongkan = semua katalog):</Text>
             {PilihKatalog(pickedBaru, (id) => toggle(setPickedBaru, id))}
             <View className="flex-row flex-wrap gap-2 mt-1">

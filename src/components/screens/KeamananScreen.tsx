@@ -79,7 +79,7 @@ export function KeamananScreen() {
 
   const s = r.sertifikat; const p = r.perangkat;
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} keyboardShouldPersistTaps="handled">
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} keyboardShouldPersistTaps="handled">
       <Card padding="lg">
         <View className="flex-row items-center gap-2 mb-1"><ShieldCheck size={18} color={colors.primary} /><Text className="font-semibold text-sm text-foreground">Kondisi saat ini</Text></View>
         <Baris label={`Sertifikat HTTPS (${s.host})`} nilai={s.galat ? s.galat : `${s.sisaHari} hari lagi`} perhatian={s.sisaHari === undefined || s.sisaHari <= 14} />
@@ -95,7 +95,7 @@ export function KeamananScreen() {
         <Text className="font-semibold text-sm text-foreground mb-1">Cabut sesi login pengguna</Text>
         <Text className="text-xs text-muted-foreground mb-3">Untuk HP hilang atau akun dicurigai. Semua perangkat akun itu langsung keluar. Kata sandi tidak diubah.</Text>
         <TextInput value={q} onChangeText={setQ} placeholder="Cari nama atau username (min. 2 huruf)" placeholderTextColor={colors.mutedForeground} maxLength={60} accessibilityLabel="Cari pengguna"
-          className="bg-input-background border border-border rounded-lg px-3 py-2 text-sm text-foreground" />
+          className="bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground" />
         {q.trim().length >= 2 && hasil.length === 0 ? <Text className="text-xs text-muted-foreground mt-2">Tidak ada pengguna yang cocok.</Text> : null}
         <View className="mt-2">
           {hasil.map((u) => (

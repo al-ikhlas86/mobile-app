@@ -473,7 +473,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
         {/* Kamera + lingkaran - mengisi seluruh sisa tinggi layar */}
         <View
-          className="flex-1 w-full self-center rounded-3xl overflow-hidden bg-black"
+          className="flex-1 w-full self-center rounded-md overflow-hidden bg-black"
           style={{ maxWidth: 384 }}
           onLayout={(e) => {
             const { width, height } = e.nativeEvent.layout;
@@ -524,7 +524,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
         {/* Petunjuk satu kalimat */}
         <View className="w-full self-center items-center" style={{ maxWidth: 384, gap: 8 }}>
-          <View className={`max-w-full px-3.5 py-1.5 rounded-full flex-row items-center ${CHIP[status.kind].box}`} style={{ gap: 6 }}>
+          <View className={`max-w-full px-3.5 py-1.5 rounded-md flex-row items-center ${CHIP[status.kind].box}`} style={{ gap: 6 }}>
             {status.kind === "ok" || status.kind === "busy"
               ? <CheckCircle2 size={14} color="#16a34a" />
               : status.kind === "idle" ? <ScanFace size={14} color={colors.mutedForeground} /> : <AlertCircle size={14} color={status.kind === "error" ? "#dc2626" : "#d97706"} />}
@@ -561,10 +561,10 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   // ============================ TAHAP 1 - MENU ============================
   return (
     <View className="flex-1 bg-background" style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 12 }}>
-      {isChild ? <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} /> : null}
+      {isChild ? <View className="-mx-4"><ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} /></View> : null}
 
       {error ? (
-        <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-3 py-2">
+        <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-3 py-2">
           <Text className="text-xs text-red-600 dark:text-red-400">{error}</Text>
         </View>
       ) : null}

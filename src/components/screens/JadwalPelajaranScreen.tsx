@@ -116,7 +116,7 @@ export function AcademicMonthCalendar({ hasSchedule, agendaByDate, selected, onS
             >
               {/* Indikator "tanggal yang di-tap" pakai BORDER (bukan backgroundColor - bentrok dgn warna libur/agenda/jadwal). Lebar bingkai SELALU 2
                   (transparan bila tidak dipilih) supaya ukuran/posisi isi sel tidak berubah saat dipilih. */}
-              <View className={`flex-1 items-center justify-center rounded-lg border-2 ${selected === cell.iso ? "border-primary" : cell.isToday ? "border-primary/50" : "border-transparent"} ${libur ? "bg-red-100 dark:bg-red-900/20" : adaAgenda ? "bg-amber-100 dark:bg-amber-900/20" : adaJadwal ? "bg-primary/10" : ""}`}>
+              <View className={`flex-1 items-center justify-center rounded-md border-2 ${selected === cell.iso ? "border-primary" : cell.isToday ? "border-primary/50" : "border-transparent"} ${libur ? "bg-red-100 dark:bg-red-900/20" : adaAgenda ? "bg-amber-100 dark:bg-amber-900/20" : adaJadwal ? "bg-primary/10" : ""}`}>
               <Text className={`text-xs ${libur ? "text-red-700 dark:text-red-400 font-semibold" : adaAgenda ? "text-amber-800 dark:text-amber-300 font-semibold" : adaJadwal ? "text-foreground font-semibold" : "text-muted-foreground"}`}>{cell.date}</Text>
               {adaJadwal && !libur && !adaAgenda && (
                 <View className="mt-0.5" style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} />
@@ -244,8 +244,8 @@ export function JadwalPelajaranScreen({ mode, tanpaPemilihAnak }: { mode: "guru"
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
-        {mode === "anak" && !tanpaPemilihAnak && <ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} />}
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
+        {mode === "anak" && !tanpaPemilihAnak && <View className="-mx-4"><ChildSwitcher children={children} activeId={activeChildId} onChange={handleSelectChild} /></View>}
 
         {mode === "anak" && child && children.length <= 1 && (
           <Card padding="sm" className="bg-primary border-0">
@@ -278,7 +278,7 @@ export function JadwalPelajaranScreen({ mode, tanpaPemilihAnak }: { mode: "guru"
               {isLibur ? (
                 <Card padding="md" className="bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800">
                   <View className="flex-row items-start gap-3">
-                    <View className="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-900/20 items-center justify-center"><PartyPopper size={18} color="#dc2626" /></View>
+                    <View className="w-9 h-9 rounded-md bg-red-100 dark:bg-red-900/20 items-center justify-center"><PartyPopper size={18} color="#dc2626" /></View>
                     <View className="flex-1">
                       <Text className="text-sm font-bold text-red-700 dark:text-red-400">Libur - tidak ada KBM</Text>
                       {selectedLiburItems.map((a, i) => (
@@ -302,7 +302,7 @@ export function JadwalPelajaranScreen({ mode, tanpaPemilihAnak }: { mode: "guru"
                     return (
                       <Card key={idx} padding="sm" className={kegiatan ? "opacity-80" : gayaKartu}>
                         <View className="flex-row items-center gap-3">
-                          <View className={`items-center justify-center rounded-lg px-2 py-1.5 ${kegiatan ? "bg-muted" : "bg-primary/10"}`} style={{ minWidth: 64 }}>
+                          <View className={`items-center justify-center rounded-md px-2 py-1.5 ${kegiatan ? "bg-muted" : "bg-primary/10"}`} style={{ minWidth: 64 }}>
                             <Text className={`text-[11px] font-semibold ${kegiatan ? "text-muted-foreground" : "text-primary"}`}>{jam(s.jam_mulai)}</Text>
                             <Text className="text-[10px] text-muted-foreground">s/d {jam(s.jam_selesai)}</Text>
                           </View>
@@ -312,7 +312,7 @@ export function JadwalPelajaranScreen({ mode, tanpaPemilihAnak }: { mode: "guru"
                               {kegiatan ? (s.jam_ke ? `Jam ke-${s.jam_ke}` : "") : [s.jam_ke ? `Jam ke-${s.jam_ke}` : null, mode === "guru" ? `Kelas ${s.kelas_nama}` : (s.guru_nama || "Tanpa guru tetap")].filter(Boolean).join(" · ")}
                             </Text>
                             {status && (
-                              <View className={`self-start mt-1.5 px-2 py-0.5 rounded-full ${warnaBadge.bg}`}>
+                              <View className={`self-start mt-1.5 px-2 py-0.5 rounded-md ${warnaBadge.bg}`}>
                                 <Text className="text-[10px] font-medium" style={{ color: warnaBadge.fg }}>{labelStatus}</Text>
                               </View>
                             )}

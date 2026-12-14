@@ -86,7 +86,7 @@ export function AduanMasukScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="px-4 pt-5 pb-2">
+      <View className="px-4 pt-3 pb-2">
         <View className="flex-row items-center gap-2">
           <Inbox size={18} color={colors.primary} />
           <Text className="text-sm font-semibold text-foreground">Aduan Masuk</Text>
@@ -94,8 +94,8 @@ export function AduanMasukScreen() {
       </View>
 
       <FlatList
-        className="flex-1 px-4"
-        contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 + insets.bottom }}
         ItemSeparatorComponent={Sela12}
         data={rows}
         keyExtractor={(item) => `${item.sumber}-${item.id}`}

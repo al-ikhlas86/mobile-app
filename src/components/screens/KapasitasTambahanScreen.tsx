@@ -133,7 +133,7 @@ export function KapasitasTambahanScreen() {
   }
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       <Text className="text-xs text-muted-foreground">
         Pilih 1 role yang sudah didaftarkan di bawah, lalu cari LANGSUNG nama guru/pegawai yang sudah ada di
         sistem sekolah (tidak perlu dibuat dulu di Manajemen Pengguna). Begitu ditambahkan, menu sistem itu
@@ -146,7 +146,7 @@ export function KapasitasTambahanScreen() {
         onChange={(v) => setRoleDefinitionId(Number(v))}
       />
 
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
 
       {!showSearch ? (
         <Button variant="outline" onPress={() => setShowSearch(true)}><Search size={16} color={colors.primary} />{"  "}Tambah Orang</Button>
@@ -162,7 +162,7 @@ export function KapasitasTambahanScreen() {
               onChangeText={setQuery}
               onSubmitEditing={handleSearch}
               placeholder="Cari nama..."
-              className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+              className="flex-1 bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
             />
             <Button onPress={handleSearch} loading={searching}>Cari</Button>
           </View>
@@ -171,7 +171,7 @@ export function KapasitasTambahanScreen() {
           ) : null}
           <View className="gap-2">
             {results.map((p) => (
-              <View key={p.id} className="flex-row items-center gap-3 border border-border rounded-xl p-2.5">
+              <View key={p.id} className="flex-row items-center gap-3 border border-border rounded-md p-2.5">
                 <View className="w-8 h-8 rounded-full bg-muted items-center justify-center">
                   <Text className="text-xs font-bold text-muted-foreground">{initials(p.full_name)}</Text>
                 </View>

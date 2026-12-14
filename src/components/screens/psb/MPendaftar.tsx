@@ -82,11 +82,11 @@ function DaftarPendaftar({ g, onBuka, onCatat, onChanged }: { g: GelombangDetail
       <SimplePicker value={status} options={[{ value: "", label: "Semua status" }, ...(Object.keys(LABEL_STATUS) as StatusPendaftar[]).map((s) => ({ value: s, label: LABEL_STATUS[s] }))]} onChange={(v) => { setStatus(v); setHalaman(1); }} placeholder="Semua status" />
       {(d?.kelasTersedia.length ?? 0) > 0 ? <SimplePicker value={kelas} options={[{ value: "", label: "Semua kelas" }, ...(d?.kelasTersedia ?? []).map((k) => ({ value: k, label: k }))]} onChange={(v) => { setKelas(v); setHalaman(1); }} placeholder="Semua kelas" /> : null}
       <View className="flex-row flex-wrap gap-1.5">{KELOMPOK.map((k) => (
-        <Pressable key={k.id} onPress={() => { setKelompok(k.id); setHalaman(1); }} accessibilityRole="tab" accessibilityState={{ selected: kelompok === k.id }} className={`px-3 py-1.5 rounded-full border ${kelompok === k.id ? "bg-primary border-primary" : "border-border"}`}><Text className={`text-xs font-medium ${kelompok === k.id ? "text-primary-foreground" : "text-foreground"}`}>{k.teks}</Text></Pressable>
+        <Pressable key={k.id} onPress={() => { setKelompok(k.id); setHalaman(1); }} accessibilityRole="tab" accessibilityState={{ selected: kelompok === k.id }} className={`px-3 py-1.5 rounded-md border ${kelompok === k.id ? "bg-primary border-primary" : "border-border"}`}><Text className={`text-xs font-medium ${kelompok === k.id ? "text-primary-foreground" : "text-foreground"}`}>{k.teks}</Text></Pressable>
       ))}</View>
       {g.bisaKelola ? <View className="flex-row"><Button size="sm" variant="primary" onPress={onCatat}><UserPlus size={14} color="#fff" /> Catat pendaftar</Button></View> : null}
       {g.bisaKelola && d && d.data.length > 0 ? (
-        <View className="gap-2 rounded-lg border border-border px-3 py-2">
+        <View className="gap-2 rounded-md border border-border px-3 py-2">
           <Text className="text-xs font-semibold text-foreground">Ubah status semua yang cocok filter ({d.total})</Text>
           <View className="flex-row flex-wrap gap-2">{AKSI_MASSAL.map((a) => <Button key={a.s} size="sm" variant={a.s === "diterima" ? "primary" : "outline"} disabled={massal} onPress={() => tanyaMassal(a.s, a.teks)}>{a.teks}</Button>)}</View>
         </View>
@@ -181,7 +181,7 @@ function DetailPendaftar({ id, onKembali }: { id: number; onKembali: () => void 
         <Text className="text-sm text-foreground">{p.namaOrtu !== p.nama ? `Orang tua: ${p.namaOrtu || "-"} · ` : ""}Email: {p.email || "-"} · WA: {p.noHp}</Text>
         {p.bisaKelola && p.bisaResetKey ? <View className="flex-row mt-1"><Button size="sm" variant="outline" disabled={sibuk} onPress={resetKey}>Buat ulang Key formulir</Button></View> : null}
         {keyBaru ? (
-          <View className="bg-muted rounded-lg px-3 py-2 mt-1 gap-1">
+          <View className="bg-muted rounded-md px-3 py-2 mt-1 gap-1">
             <Text selectable className="text-sm text-foreground">Key baru: <Text className="font-bold" style={{ fontFamily: "monospace" }}>{keyBaru.kodeAkses}</Text></Text>
             <Text className="text-xs text-muted-foreground">{keyBaru.emailTerkirim ? "Sudah dikirim ke email orang tua. " : "Email tidak terkirim (belum ada email atau SMTP belum dipasang): sampaikan lewat WhatsApp. "}Key tidak bisa ditampilkan lagi setelah layar ini ditutup.</Text>
           </View>
@@ -208,7 +208,7 @@ function DetailPendaftar({ id, onKembali }: { id: number; onKembali: () => void 
       </View>
 
       {p.status === "diterima" && (
-        <View className="gap-1 rounded-lg border border-border p-3">
+        <View className="gap-1 rounded-md border border-border p-3">
           <Text className="text-sm font-semibold text-foreground">Tagihan awal (Keuangan)</Text>
           {p.tagihanAwal ? (
             <View className="flex-row items-center gap-2 flex-wrap">

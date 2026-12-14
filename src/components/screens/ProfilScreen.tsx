@@ -140,7 +140,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
   if (!session) return null;
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Card padding="lg" className="bg-primary border-0 items-center">
         <View className="relative mb-3">
           <View className="w-24 h-24 rounded-full bg-white/15 items-center justify-center overflow-hidden">
@@ -163,14 +163,14 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
         <Badge variant="primary" className="mt-2 bg-white/15"><Text className="text-primary-foreground">{session.role}</Text></Badge>
         <Text className="text-xs text-primary-foreground mt-2">@{session.username}</Text>
         {avatarError && (
-          <Text className="text-xs text-red-100 bg-red-900/30 rounded-lg px-3 py-1.5 mt-3">{avatarError}</Text>
+          <Text className="text-xs text-red-100 bg-red-900/30 rounded-md px-3 py-1.5 mt-3">{avatarError}</Text>
         )}
       </Card>
 
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-4">Informasi Akun</Text>
         <View className="flex-row items-center gap-3 py-3 border-b border-border">
-          <View className="w-8 h-8 rounded-lg bg-muted items-center justify-center"><User size={18} color={colors.primary} /></View>
+          <View className="w-8 h-8 rounded-md bg-muted items-center justify-center"><User size={18} color={colors.primary} /></View>
           <View className="flex-1">
             <Text className="text-xs text-muted-foreground">Nama Lengkap</Text>
             {editingName ? (
@@ -199,7 +199,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
           { icon: <Phone size={18} color="#f59e0b" />, label: "Nomor HP", value: phone ?? "-" },
         ].map((item, idx, arr) => (
           <View key={idx} className={`flex-row items-center gap-3 py-3 ${idx !== arr.length - 1 ? "border-b border-border" : ""}`}>
-            <View className="w-8 h-8 rounded-lg bg-muted items-center justify-center">{item.icon}</View>
+            <View className="w-8 h-8 rounded-md bg-muted items-center justify-center">{item.icon}</View>
             <View className="flex-1">
               <Text className="text-xs text-muted-foreground">{item.label}</Text>
               <Text numberOfLines={1} className="text-sm font-medium text-foreground">{item.value}</Text>
@@ -213,7 +213,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-3">Tampilan</Text>
         <Pressable onPress={toggleTheme} className="flex-row items-center gap-3 py-1">
-          <View className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/10 items-center justify-center">
+          <View className="w-8 h-8 rounded-md bg-emerald-50 dark:bg-emerald-900/10 items-center justify-center">
             {isDark ? <Moon size={16} color={colors.primary} /> : <Sun size={16} color={colors.primary} />}
           </View>
           <View className="flex-1">
@@ -245,7 +245,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
                 onPress={() => toggleNotifPref(item.key)}
                 className={`flex-row items-center gap-3 py-2.5 ${idx !== arr.length - 1 ? "border-b border-border" : ""}`}
               >
-                <View className={`w-8 h-8 rounded-lg ${item.bg} items-center justify-center`}>{item.icon}</View>
+                <View className={`w-8 h-8 rounded-md ${item.bg} items-center justify-center`}>{item.icon}</View>
                 <Text className="text-sm font-medium text-foreground flex-1">{item.label}</Text>
                 <View className={`w-10 h-6 rounded-full px-0.5 justify-center ${enabled ? "bg-primary" : "bg-muted"}`}>
                   <View className={`w-5 h-5 rounded-full bg-white ${enabled ? "self-end" : "self-start"}`} />
@@ -264,7 +264,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
         <Card padding="md">
           <Text className="text-sm font-semibold text-foreground mb-3">Website</Text>
           <Pressable onPress={() => onNavigate("kartu-profil")} className="flex-row items-center gap-3 py-1">
-            <View className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/10 items-center justify-center"><Globe size={16} color="#0f766e" /></View>
+            <View className="w-8 h-8 rounded-md bg-teal-50 dark:bg-teal-900/10 items-center justify-center"><Globe size={16} color="#0f766e" /></View>
             <Text className="text-sm font-medium text-foreground flex-1">Kartu Profil di Website</Text>
             <ChevronRight size={16} color={colors.mutedForeground} />
           </Pressable>
@@ -276,20 +276,20 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-3">Akun</Text>
         <Pressable onPress={onOpenSwitcher} className="flex-row items-center gap-3 py-1">
-          <View className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/10 items-center justify-center"><Users size={16} color="#D0AF68" /></View>
+          <View className="w-8 h-8 rounded-md bg-amber-50 dark:bg-amber-900/10 items-center justify-center"><Users size={16} color="#D0AF68" /></View>
           <Text className="text-sm font-medium text-foreground flex-1">Ganti Akun</Text>
           <ChevronRight size={16} color={colors.mutedForeground} />
         </Pressable>
         {/* Ganti Tahun Ajaran (2026-09-04, Fase 4) - lihat catatan lengkap di
             versi webview soal desain popup + refresh sesi otomatis. */}
         <Pressable onPress={onOpenTahunAjaranSwitcher} className="flex-row items-center gap-3 py-1 mt-2">
-          <View className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/10 items-center justify-center"><CalendarClock size={16} color="#D0AF68" /></View>
+          <View className="w-8 h-8 rounded-md bg-amber-50 dark:bg-amber-900/10 items-center justify-center"><CalendarClock size={16} color="#D0AF68" /></View>
           <Text className="text-sm font-medium text-foreground flex-1">Ganti Tahun Ajaran</Text>
           <ChevronRight size={16} color={colors.mutedForeground} />
         </Pressable>
         {canUseDemoMode && (
           <Pressable onPress={onOpenDemoSwitcher} className="flex-row items-center gap-3 py-1 mt-2">
-            <View className={`w-8 h-8 rounded-lg items-center justify-center ${demoActive ? "bg-amber-500" : "bg-amber-50 dark:bg-amber-900/10"}`}>
+            <View className={`w-8 h-8 rounded-md items-center justify-center ${demoActive ? "bg-amber-500" : "bg-amber-50 dark:bg-amber-900/10"}`}>
               <FlaskConical size={16} color={demoActive ? "#fff" : "#D0AF68"} />
             </View>
             <Text className="text-sm font-medium text-foreground flex-1">Mode Demo</Text>
@@ -301,7 +301,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-3">Keamanan</Text>
         <Pressable onPress={() => onNavigate("ubah-password")} className="flex-row items-center gap-3 py-1">
-          <View className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-900/10 items-center justify-center"><Lock size={16} color="#7c3aed" /></View>
+          <View className="w-8 h-8 rounded-md bg-purple-50 dark:bg-purple-900/10 items-center justify-center"><Lock size={16} color="#7c3aed" /></View>
           <Text className="text-sm font-medium text-foreground flex-1">Ubah Kata Sandi</Text>
           <ChevronRight size={16} color={colors.mutedForeground} />
         </Pressable>

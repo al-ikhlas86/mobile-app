@@ -170,7 +170,7 @@ export function KeuanganInstallationsSection({ installations, onChanged }: { ins
   ]);
   const renderRename = (i: KeuanganInstallation) => (
     <View className="gap-2 mt-2">
-      <TextInput value={namaBaru} onChangeText={setNamaBaru} maxLength={150} accessibilityLabel="Nama instalasi" className="bg-input-background border border-border rounded-lg px-2.5 py-2 text-sm text-foreground" placeholderTextColor={colors.mutedForeground} />
+      <TextInput value={namaBaru} onChangeText={setNamaBaru} maxLength={150} accessibilityLabel="Nama instalasi" className="bg-input-background border border-border rounded-md px-2.5 py-2 text-sm text-foreground" placeholderTextColor={colors.mutedForeground} />
       <View className="flex-row gap-2">
         <Button size="sm" variant="primary" disabled={busyId === i.id || !namaBaru.trim()} onPress={() => void aksiBiasa(i, () => api.adminKeuanganRename(i.id, namaBaru.trim()))}>Simpan nama</Button>
         <Button size="sm" variant="outline" onPress={() => setRenameId(null)}>Batal</Button>
@@ -189,7 +189,7 @@ export function KeuanganInstallationsSection({ installations, onChanged }: { ins
   );
 
   const renderPanel = (inst: KeuanganInstallation) => (
-    <View className="gap-2 bg-card rounded-lg p-2.5 border border-border mt-2">
+    <View className="gap-2 bg-card rounded-md p-2.5 border border-border mt-2">
       <Text className="text-xs font-medium text-foreground">Ambil data dari katalog mana? (boleh lebih dari 1)</Text>
       <View className="gap-2">
         {catalogs.map((c) => {
@@ -230,7 +230,7 @@ export function KeuanganInstallationsSection({ installations, onChanged }: { ins
           </View>
           <View className="gap-3">
             {pending.map((i) => (
-              <View key={i.id} className="border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10 rounded-xl p-3">
+              <View key={i.id} className="border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10 rounded-md p-3">
                 <Text className="text-sm font-medium text-foreground">{i.label}</Text>
                 <Text className="text-xs text-muted-foreground mb-2">Meminta izin: {formatTanggal(i.created_at)}</Text>
                 {panelId !== i.id ? (

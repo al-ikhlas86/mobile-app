@@ -319,7 +319,7 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
           <TextInput value={formAuthorName} onChangeText={setFormAuthorName} placeholder="Kosongkan utk pakai nama akun ini" className="bg-input-background border border-border rounded-md px-4 py-3 text-foreground" />
         </View>
         {kategori === "keuangan" ? (
-          <View className="gap-2 border border-border rounded-md p-4">
+          <View className="-mx-4 gap-2 bg-card border-y border-border p-4">
             <Text className="text-sm font-medium text-foreground">Tujuan katalog</Text>
             <Pressable onPress={() => setFormSemuaKatalog((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: formSemuaKatalog }} className="flex-row items-center gap-2">
               <CheckCircle size={20} color={formSemuaKatalog ? "#16a34a" : "#9ca3af"} />
@@ -367,7 +367,7 @@ export function BeritaAcaraAdmin({ onNavigate }: { onNavigate: (screen: string, 
         </Pressable>
         ) : null}
 
-        <View className="border border-border rounded-md p-4 gap-3">
+        <View className="-mx-4 bg-card border-y border-border p-4 gap-3">
           <View className="flex-row items-center gap-1.5"><ImageIcon size={14} color={colors.foreground} /><Text className="text-sm font-semibold text-foreground">Media</Text></View>
           <View>
             <Text className="text-xs text-muted-foreground mb-2">Thumbnail (1 gambar sampul)</Text>

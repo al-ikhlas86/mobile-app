@@ -42,7 +42,7 @@ export function TabJadwal({ g }: { g: GelombangDetail }) {
       {!daftar && !galat ? <ActivityIndicator /> : null}
       {daftar?.length === 0 ? <Text className="text-sm text-muted-foreground">Belum ada jadwal.</Text> : null}
       {daftar?.map((j) => (
-        <View key={j.id} className="rounded-xl border border-border p-3 gap-1">
+        <View key={j.id} className="rounded-md border border-border p-3 gap-1">
           <Text className="text-sm font-semibold text-foreground">{j.judul} <Text className="text-xs font-normal text-muted-foreground">({JENIS_JADWAL[j.jenis] ?? j.jenis})</Text></Text>
           <Text className="text-xs text-muted-foreground">{waktuLengkap(j.mulai)}{j.selesai ? ` – ${waktuLengkap(j.selesai)}` : ""}{j.lokasi ? ` · ${j.lokasi}` : ""}</Text>
           <Text className="text-xs text-muted-foreground">{j.peserta} peserta{j.kuota ? ` / kuota ${j.kuota}` : ""}</Text>

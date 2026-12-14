@@ -81,7 +81,7 @@ export function SiswaNilaiScreen({ studentCacheId, studentNama }: { studentCache
   if (!hasil || !hasil.periode) {
     return (
       <View className="items-center justify-center gap-3 px-8 py-12">
-        <View className="w-16 h-16 rounded-2xl bg-primary/10 items-center justify-center"><Award size={30} color={colors.primary} /></View>
+        <View className="w-16 h-16 rounded-md bg-primary/10 items-center justify-center"><Award size={30} color={colors.primary} /></View>
         <Text className="text-base font-semibold text-foreground text-center">Belum Ada Nilai</Text>
         <Text className="text-sm text-muted-foreground text-center leading-5">
           Nilai {studentNama} akan muncul di sini setelah diterbitkan oleh guru atau wali kelas. Anda akan mendapat notifikasi.

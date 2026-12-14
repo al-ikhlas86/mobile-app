@@ -79,7 +79,7 @@ export function TabPengumuman({ g }: { g: GelombangDetail }) {
   }
   return (
     <View className="gap-3">
-      <Text className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2">Pengumuman memberi kabar ke pendaftar sesuai sasarannya (tampil di halaman pendaftaran dan bisa dikirim lewat email). Untuk menentukan diterima, cadangan, atau ditolak, ubah status di tab Pendaftar (buka pendaftar lalu tekan Jadikan ...); sasaran pengumuman mengikuti status itu.</Text>
+      <Text className="text-xs text-muted-foreground bg-muted rounded-md px-3 py-2">Pengumuman memberi kabar ke pendaftar sesuai sasarannya (tampil di halaman pendaftaran dan bisa dikirim lewat email). Untuk menentukan diterima, cadangan, atau ditolak, ubah status di tab Pendaftar (buka pendaftar lalu tekan Jadikan ...); sasaran pengumuman mengikuti status itu.</Text>
       {g.bisaKelola ? <View className="flex-row"><Button size="sm" variant="primary" onPress={() => setForm({ judul: "", isi: "", target: "semua", terbit: true })}><Plus size={14} color="#fff" /> Pengumuman baru</Button></View> : null}
       {galat ? <Text className="text-sm text-red-600">{galat}</Text> : null}
       {!daftar && !galat ? <ActivityIndicator /> : null}
@@ -90,7 +90,7 @@ export function TabPengumuman({ g }: { g: GelombangDetail }) {
       ) : null}
       {daftar?.length === 0 ? <Text className="text-sm text-muted-foreground">Belum ada pengumuman.</Text> : null}
       {daftar?.map((p) => (
-        <View key={p.id} className="rounded-xl border border-border p-3 gap-1">
+        <View key={p.id} className="rounded-md border border-border p-3 gap-1">
           <View className="flex-row items-start justify-between gap-2"><Text className="text-sm font-semibold text-foreground flex-1">{p.judul}</Text><View className="gap-1 items-end"><Lencana jenis={p.terbitPada ? "terbuka" : "draft"} teks={p.terbitPada ? "Terbit" : "Draf"} /><Lencana jenis="baru" teks={TARGET_PENGUMUMAN[p.target] ?? p.target} /></View></View>
           {p.terbitPada ? <Text className="text-xs text-muted-foreground">Terbit {waktuLengkap(p.terbitPada)}</Text> : null}
           <Text className="text-sm text-foreground">{p.isi}</Text>

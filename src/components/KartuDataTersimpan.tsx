@@ -29,7 +29,7 @@ export function KartuDataTersimpan({ adminIt }: { adminIt: boolean }) {
     <Card padding="md">
       <Text className="text-sm font-semibold text-foreground mb-3">Data Tersimpan</Text>
       <Pressable onPress={ganti} disabled={adminIt} className="flex-row items-center gap-3 py-1" accessibilityRole="switch" accessibilityState={{ checked: aktif, disabled: adminIt }}>
-        <View className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/10 items-center justify-center">
+        <View className="w-8 h-8 rounded-md bg-emerald-50 dark:bg-emerald-900/10 items-center justify-center">
           <HardDrive size={16} color={colors.primary} />
         </View>
         <View className="flex-1">

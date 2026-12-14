@@ -151,7 +151,7 @@ export function KalenderKegiatanScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1 px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
         <Card padding="md" className="bg-primary/5 border-primary/20">
           <View className="flex-row items-center gap-1.5 mb-2.5">
             <Sparkles size={14} color={colors.primary} />
@@ -177,7 +177,7 @@ export function KalenderKegiatanScreen() {
           {selectedLiburItems.length > 0 && (
             <Card padding="md" className="bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800 mb-2">
               <View className="flex-row items-start gap-3">
-                <View className="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-900/20 items-center justify-center"><PartyPopper size={18} color="#dc2626" /></View>
+                <View className="w-9 h-9 rounded-md bg-red-100 dark:bg-red-900/20 items-center justify-center"><PartyPopper size={18} color="#dc2626" /></View>
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-red-700 dark:text-red-400">Libur</Text>
                   {selectedLiburItems.map((a, i) => (
@@ -227,7 +227,7 @@ export function KalenderKegiatanScreen() {
               {selectedCatatan.map((c) => (
                 <Card key={c.id} padding="sm">
                   <View className="flex-row items-start gap-2.5">
-                    <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center mt-0.5">
+                    <View className="w-8 h-8 rounded-md bg-primary/10 items-center justify-center mt-0.5">
                       {c.notifikasi_aktif ? <Bell size={14} color={colors.primary} /> : <BellOff size={14} color={colors.mutedForeground} />}
                     </View>
                     <View className="flex-1">
@@ -256,7 +256,7 @@ export function KalenderKegiatanScreen() {
             contentContainerStyle={{ flexGrow: 0 }}
             bottomOffset={20}
           >
-            <Pressable className="bg-card rounded-2xl p-5 w-full gap-3" onPress={(e) => e.stopPropagation()}>
+            <Pressable className="bg-card rounded-md p-5 w-full gap-3" onPress={(e) => e.stopPropagation()}>
               <View className="flex-row items-center justify-between">
                 <Text className="text-base font-bold text-foreground">{editingCatatan ? "Ubah Catatan" : "Tambah Catatan"}</Text>
                 <Pressable onPress={() => setDialogOpen(false)}><X size={18} color={colors.mutedForeground} /></Pressable>
@@ -268,7 +268,7 @@ export function KalenderKegiatanScreen() {
                   value={formTanggal}
                   onChangeText={setFormTanggal}
                   placeholder="2026-09-15"
-                  className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+                  className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
                 />
               </View>
               <View>
@@ -278,7 +278,7 @@ export function KalenderKegiatanScreen() {
                   onChangeText={setFormJam}
                   placeholder="14:00"
                   keyboardType="numbers-and-punctuation"
-                  className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+                  className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
                 />
               </View>
               <View>
@@ -291,7 +291,7 @@ export function KalenderKegiatanScreen() {
                   numberOfLines={3}
                   textAlignVertical="top"
                   maxLength={500}
-                  className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+                  className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
                   style={{ minHeight: 72 }}
                 />
               </View>

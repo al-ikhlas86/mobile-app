@@ -13,7 +13,7 @@ import { SiswaTugasScreen } from "./SiswaTugasScreen";
 import { SiswaMateriScreen } from "./SiswaMateriScreen";
 import { TEMA_KELAS, type KelasItem, type KunciKelas } from "./kelasTypes";
 import { useThemeColors } from "../../context/ThemeContext";
-import { PanelGeser, KunciGeser, useKunciGeser } from "../ui/PanelGeser";
+import { PanelGeser, KunciGeser, useKunciGeser, TabRata } from "../ui/PanelGeser";
 
 interface Props {
   mode: "guru" | "ortu";
@@ -62,7 +62,7 @@ function LatarTema({ k }: { k: KelasItem }) {
 
 function KartuKelas({ k, mode, onBuka }: { k: KelasItem; mode: "guru" | "ortu"; onBuka: () => void }) {
   return (
-    <View className="rounded-md overflow-hidden" style={{ minHeight: 168 }}>
+    <View className="-mx-4 overflow-hidden" style={{ minHeight: 168 }}>
       <LatarTema k={k} />
       <Pressable onPress={onBuka} accessibilityRole="button" accessibilityLabel={`Buka kelas ${k.judul}`} className="px-5 pt-5 pb-4" style={{ minHeight: 168 }}>
         <Text numberOfLines={2} className="text-white text-[22px] leading-7 pr-8">{k.judul}</Text>
@@ -187,7 +187,7 @@ function Nilai({ k, onBukaTugas }: { k: KelasItem; onBukaTugas: () => void }) {
         const selesai = t.jumlah_selesai ?? 0;
         const persen = k.jumlahSiswa > 0 ? Math.min(100, Math.round((selesai / k.jumlahSiswa) * 100)) : 0;
         return (
-          <Pressable key={t.id} onPress={onBukaTugas} className="rounded-md border border-border bg-card p-3">
+          <Pressable key={t.id} onPress={onBukaTugas} className="-mx-4 border-y border-border bg-card px-4 py-3">
             <Text numberOfLines={1} className="text-sm font-medium text-foreground">{t.judul}</Text>
             <Text className="text-xs text-muted-foreground mt-0.5">{selesai}/{k.jumlahSiswa} mengumpulkan · {t.jumlah_dinilai ?? 0} dinilai</Text>
             <View className="h-1.5 rounded-full bg-muted mt-2 overflow-hidden"><View className="h-full rounded-full bg-primary" style={{ width: `${persen}%` }} /></View>
@@ -231,14 +231,8 @@ function DetailKelas({ k, mode, studentCacheId, studentNama, kelasNama, onKembal
     </View>
   );
   const pilihJenis = (
-    <View className="flex-row gap-2 px-4 pt-3">
-      {(["tugas", "materi"] as const).map((j) => (
-        <Pressable key={j} onPress={() => { setJenisKerja(j); setBukaAwal(null); setFokusKomentar(false); }} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-md border ${jenisKerja === j ? "bg-primary border-primary" : "bg-card border-border"}`}>
-          {j === "tugas" ? <ClipboardList size={14} color={jenisKerja === j ? "#fff" : "#6b7280"} /> : <BookOpen size={14} color={jenisKerja === j ? "#fff" : "#6b7280"} />}
-          <Text className={`text-sm font-medium ${jenisKerja === j ? "text-white" : "text-foreground"}`}>{j === "tugas" ? "Tugas" : "Materi"}</Text>
-        </Pressable>
-      ))}
-    </View>
+    <TabRata tab={[{ label: "Tugas", Icon: ClipboardList }, { label: "Materi", Icon: BookOpen }]} aktif={jenisKerja === "tugas" ? 0 : 1}
+      onPilih={(i) => { setJenisKerja(i === 0 ? "tugas" : "materi"); setBukaAwal(null); setFokusKomentar(false); }} />
   );
   const isiTab = (id: TabKelas) => {
     if (id === "aliran") return <Aliran k={k} mode={mode} studentCacheId={studentCacheId} onBuka={(t, komentar) => { if (t) { setJenisKerja(t.jenis); setBukaAwal(t.id); setFokusKomentar(Boolean(komentar)); } else setBukaAwal(null); setTab("tugas"); }} />;

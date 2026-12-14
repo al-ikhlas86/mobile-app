@@ -56,7 +56,7 @@ interface PengelolaItem { userId: number; nama: string; role: string; scopes: st
 interface PilihanScope { kode: string; nama: string }
 
 const KATEGORI: KategoriGaleri[] = ["Pembelajaran", "Kegiatan", "Fasilitas"];
-const inputCls = "bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground";
+const inputCls = "bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground";
 const idBaru = (awalan: string) => `${awalan}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const waktuLokal = (ts: string) => new Date(ts).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const ROLE_LABEL: Record<string, string> = { guru: "Guru", pegawai: "Pegawai", admin_tu: "Admin TU", admin_media: "Admin Media", keuangan: "Keuangan", supervisor: "Supervisor" };
@@ -142,12 +142,12 @@ function JudulField({ label, value, onChange, ro, rows = 3 }: { label: string; v
       <TextInput value={value} onChangeText={onChange} onSelectionChange={(e) => setSel(e.nativeEvent.selection)} maxLength={300} editable={!ro} multiline textAlignVertical="top" className={`${inputCls} ${ro ? "opacity-60" : ""}`} style={{ minHeight: 24 * rows + 16 }} />
       {!ro ? (
         <View className="gap-1.5">
-          <Pressable onPress={warnai} className="self-start px-3 py-2 rounded-xl border border-border"><Text className="text-sm font-medium text-foreground">Warnai kata terpilih</Text></Pressable>
+          <Pressable onPress={warnai} className="self-start px-3 py-2 rounded-md border border-border"><Text className="text-sm font-medium text-foreground">Warnai kata terpilih</Text></Pressable>
           <Text className="text-xs text-muted-foreground">Blok kata di kotak (tekan lama pada kata), lalu tekan tombol. Enter = baris baru.</Text>
         </View>
       ) : null}
       <Text className="text-xs text-muted-foreground">Contoh tampilan:</Text>
-      <View className="rounded-xl bg-muted px-3 py-2"><Sorot teks={value} /></View>
+      <View className="rounded-md bg-muted px-3 py-2"><Sorot teks={value} /></View>
     </View>
   );
 }
@@ -168,17 +168,17 @@ function Foto({ label, value, onChange, ro, wajib, tampil, unggah, saran }: {
     <View className="gap-1.5">
       <Text className="text-sm font-medium text-foreground">{label}</Text>
       <View className="flex-row items-center gap-3">
-        {value ? <Image source={{ uri: tampil(value) }} className="w-24 h-16 rounded-lg bg-muted" resizeMode="cover" /> : (
-          <View className="w-24 h-16 rounded-lg border border-dashed border-border bg-muted items-center justify-center"><ImageIcon size={20} color={colors.mutedForeground} /></View>
+        {value ? <Image source={{ uri: tampil(value) }} className="w-24 h-16 rounded-md bg-muted" resizeMode="cover" /> : (
+          <View className="w-24 h-16 rounded-md border border-dashed border-border bg-muted items-center justify-center"><ImageIcon size={20} color={colors.mutedForeground} /></View>
         )}
         {!ro ? (
           <View className="flex-1 flex-row flex-wrap gap-2">
-            <Pressable onPress={pilih} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl border border-border">
+            <Pressable onPress={pilih} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-md border border-border">
               {sibuk ? <ActivityIndicator size="small" /> : <Upload size={14} color={colors.foreground} />}
               <Text className="text-sm font-medium text-foreground">{sibuk ? "Mengunggah..." : value ? "Ganti foto" : "Pilih foto"}</Text>
             </Pressable>
             {value && !wajib ? (
-              <Pressable onPress={() => onChange("")} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl border border-border"><X size={14} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">Hapus</Text></Pressable>
+              <Pressable onPress={() => onChange("")} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-md border border-border"><X size={14} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">Hapus</Text></Pressable>
             ) : null}
           </View>
         ) : null}
@@ -205,16 +205,16 @@ function Bagian({ judul, info, ringkas, ikon, lihat, terbuka, sembunyi, onToggle
   const colors = useThemeColors();
   if (sembunyi) return null;
   return (
-    <View className="bg-card border border-border rounded-2xl overflow-hidden">
+    <View className="-mx-4 bg-card border-y border-border overflow-hidden">
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: terbuka }} className="flex-row items-center gap-3 px-4 py-4">
-        {ikon ? <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center">{ikon}</View> : null}
+        {ikon ? <View className="w-10 h-10 rounded-md bg-primary/10 items-center justify-center">{ikon}</View> : null}
         <View className="flex-1">
           <Text className="font-semibold text-sm text-foreground">{judul}</Text>
           <Text className="text-xs text-muted-foreground">{info}</Text>
           {!terbuka && ringkas ? <Text numberOfLines={1} className="text-xs text-foreground mt-0.5" style={{ opacity: 0.7 }}>Saat ini: {ringkas}</Text> : null}
         </View>
         {kunci ? <View className="flex-row items-center gap-1"><Lock size={13} color={colors.mutedForeground} /><Text className="text-[11px] text-muted-foreground">Hanya lihat</Text></View>
-          : !terbuka ? <View className="bg-primary/10 rounded-full px-2.5 py-1"><Text className="text-[11px] font-semibold text-primary">Ubah</Text></View> : null}
+          : !terbuka ? <View className="bg-primary/10 rounded-md px-2.5 py-1"><Text className="text-[11px] font-semibold text-primary">Ubah</Text></View> : null}
         {terbuka ? <ChevronUp size={18} color={colors.mutedForeground} /> : <ChevronDown size={18} color={colors.mutedForeground} />}
       </Pressable>
       {terbuka ? (
@@ -229,7 +229,7 @@ function Bagian({ judul, info, ringkas, ikon, lihat, terbuka, sembunyi, onToggle
 
 function CatatanKunci() {
   const colors = useThemeColors();
-  return <View className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2"><Lock size={13} color={colors.mutedForeground} /><Text className="text-xs text-muted-foreground flex-1">Bagian ini tidak ditugaskan kepada Anda, jadi hanya bisa dilihat. Hubungi Admin IT bila perlu diubah.</Text></View>;
+  return <View className="flex-row items-center gap-2 bg-muted rounded-md px-3 py-2"><Lock size={13} color={colors.mutedForeground} /><Text className="text-xs text-muted-foreground flex-1">Bagian ini tidak ditugaskan kepada Anda, jadi hanya bisa dilihat. Hubungi Admin IT bila perlu diubah.</Text></View>;
 }
 
 function KartuItem({ judul, katalog, namaKatalog, boleh, bisaHapus, onNaik, onTurun, onHapus, children }: {
@@ -239,11 +239,11 @@ function KartuItem({ judul, katalog, namaKatalog, boleh, bisaHapus, onNaik, onTu
   const colors = useThemeColors();
   const [buka, setBuka] = useState(false);
   return (
-    <View className={`border border-border rounded-xl ${boleh ? "" : "opacity-70"}`}>
+    <View className={`border border-border rounded-md ${boleh ? "" : "opacity-70"}`}>
       <View className="flex-row items-center gap-2 px-3 py-2.5">
         <Pressable onPress={() => setBuka(!buka)} accessibilityState={{ expanded: buka }} className="flex-1 flex-row items-center gap-2">
           <Text numberOfLines={1} className="text-sm font-medium text-foreground flex-shrink">{judul || "(tanpa judul)"}</Text>
-          <View className="bg-muted rounded-full px-2 py-0.5"><Text className="text-[11px] text-muted-foreground">{katalog ? namaKatalog : "Yayasan"}</Text></View>
+          <View className="bg-muted rounded-md px-2 py-0.5"><Text className="text-[11px] text-muted-foreground">{katalog ? namaKatalog : "Yayasan"}</Text></View>
           {!boleh ? <Lock size={13} color={colors.mutedForeground} /> : null}
         </Pressable>
         {boleh && onNaik ? <Pressable onPress={onNaik} accessibilityLabel="Naikkan urutan" className="p-1.5"><ChevronUp size={16} color={colors.foreground} /></Pressable> : null}
@@ -267,7 +267,7 @@ function PilihKatalog({ value, onChange, pilihan }: { value: string; onChange: (
 
 function TombolKecil({ onPress, disabled, icon, children }: { onPress: () => void; disabled?: boolean; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} className={`flex-row items-center gap-1.5 self-start px-3 py-2 rounded-xl border border-border ${disabled ? "opacity-50" : ""}`}>
+    <Pressable onPress={onPress} disabled={disabled} className={`flex-row items-center gap-1.5 self-start px-3 py-2 rounded-md border border-border ${disabled ? "opacity-50" : ""}`}>
       {icon}<Text className="text-sm font-medium text-foreground">{children}</Text>
     </Pressable>
   );
@@ -303,12 +303,12 @@ function PanelPersetujuan({ antrian, onUbah }: { antrian: Antrian[] | null; onUb
       <Text className="text-sm text-foreground">Guru/pegawai yang memilih tampil di halaman Profil Yayasan menunggu persetujuan Anda di sini. Periksa foto dan tulisannya, lalu setujui atau tolak dengan alasan. Kartu baru tayang di website dalam sekitar 30 menit setelah disetujui.</Text>
       {pesan ? <Text className="text-sm text-red-600">{pesan}</Text> : null}
       {antrian.length === 0 ? <Text className="text-sm text-muted-foreground">Tidak ada kartu yang menunggu persetujuan.</Text> : antrian.map((a) => (
-        <View key={a.employeeId} className="border border-border rounded-xl p-3 gap-2">
+        <View key={a.employeeId} className="-mx-4 bg-card border-y border-border px-4 py-3 gap-2">
           <View className="flex-row gap-3">
-            {a.foto ? <Image source={{ uri: a.foto }} className="w-20 h-28 rounded-lg bg-muted" resizeMode="cover" /> : <View className="w-20 h-28 rounded-lg border border-dashed border-border bg-muted items-center justify-center"><ImageIcon size={20} color="#9ca3af" /></View>}
+            {a.foto ? <Image source={{ uri: a.foto }} className="w-20 h-28 rounded-md bg-muted" resizeMode="cover" /> : <View className="w-20 h-28 rounded-md border border-dashed border-border bg-muted items-center justify-center"><ImageIcon size={20} color="#9ca3af" /></View>}
             <View className="flex-1 gap-1.5">
               <Text className="text-sm font-semibold text-foreground">{a.nama} <Text className="text-xs font-normal text-muted-foreground">· {a.katalog?.nama ?? "Yayasan"}{a.sudahTayang ? " · perubahan" : " · baru"}</Text></Text>
-              <View className="flex-row flex-wrap gap-1.5">{a.status.map((s) => <View key={s} className="bg-muted rounded-full px-2 py-0.5"><Text className="text-[11px] text-foreground">{s}</Text></View>)}</View>
+              <View className="flex-row flex-wrap gap-1.5">{a.status.map((s) => <View key={s} className="bg-muted rounded-md px-2 py-0.5"><Text className="text-[11px] text-foreground">{s}</Text></View>)}</View>
               {a.mapel.length > 0 ? <Text className="text-xs text-muted-foreground">Mapel: {a.mapel.join(", ")}</Text> : null}
               <Text className="text-sm text-foreground">{a.deskripsi || "(tanpa deskripsi)"}</Text>
             </View>
@@ -318,13 +318,13 @@ function PanelPersetujuan({ antrian, onUbah }: { antrian: Antrian[] | null; onUb
               <TextInput value={tolak.alasan} onChangeText={(v) => setTolak({ a, alasan: v })} placeholder="Alasan menolak (akan dibaca guru)" maxLength={200} multiline className={inputCls} />
               <View className="flex-row gap-2">
                 <TombolKecil onPress={() => setTolak(null)}>Batal</TombolKecil>
-                <Pressable disabled={sibuk !== null || tolak.alasan.trim().length < 3} onPress={() => void kirim(a, "tolak", tolak.alasan.trim())} className={`px-4 py-2 rounded-xl bg-red-600 ${sibuk !== null || tolak.alasan.trim().length < 3 ? "opacity-50" : ""}`}><Text className="text-sm font-semibold text-white">Kirim penolakan</Text></Pressable>
+                <Pressable disabled={sibuk !== null || tolak.alasan.trim().length < 3} onPress={() => void kirim(a, "tolak", tolak.alasan.trim())} className={`px-4 py-2 rounded-md bg-red-600 ${sibuk !== null || tolak.alasan.trim().length < 3 ? "opacity-50" : ""}`}><Text className="text-sm font-semibold text-white">Kirim penolakan</Text></Pressable>
               </View>
             </View>
           ) : (
             <View className="flex-row gap-2">
               <TombolKecil disabled={sibuk !== null} icon={<X size={14} color="#dc2626" />} onPress={() => setTolak({ a, alasan: "" })}>Tolak</TombolKecil>
-              <Pressable disabled={sibuk !== null} onPress={() => void setujui(a)} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-xl bg-primary ${sibuk !== null ? "opacity-50" : ""}`}>{sibuk === a.employeeId ? <ActivityIndicator size="small" color="#fff" /> : <CheckCircle size={14} color="#fff" />}<Text className="text-sm font-semibold text-primary-foreground">Setujui</Text></Pressable>
+              <Pressable disabled={sibuk !== null} onPress={() => void setujui(a)} className={`flex-row items-center gap-1.5 px-4 py-2 rounded-md bg-primary ${sibuk !== null ? "opacity-50" : ""}`}>{sibuk === a.employeeId ? <ActivityIndicator size="small" color="#fff" /> : <CheckCircle size={14} color="#fff" />}<Text className="text-sm font-semibold text-primary-foreground">Setujui</Text></Pressable>
             </View>
           )}
         </View>
@@ -534,18 +534,18 @@ export function KelolaWebsiteScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <KeyboardAwareScrollView ref={scrollRef as never} className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: (dirty || menyimpan ? 110 : 32) + insets.bottom, gap: 14 }} bottomOffset={20}>
+      <KeyboardAwareScrollView ref={scrollRef as never} className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: (dirty || menyimpan ? 110 : 32) + insets.bottom, gap: 4 }} bottomOffset={20}>
         {buka === "" && !menuAktif ? (
           <>
-            <View className="bg-card border border-border rounded-2xl p-4 gap-2">
+            <View className="-mx-4 bg-card border-y border-border p-4 gap-2">
               <Text className="text-sm text-foreground"><Text className="font-bold">Pilih menu website yang mau diubah.</Text> Perubahan baru tayang setelah Anda menekan "Simpan & tayangkan" (sekitar 2-4 menit), dan tercatat siapa yang mengubah.</Text>
               <Text className="text-xs text-muted-foreground">{peranTeks}</Text>
               <Pressable onPress={() => void Linking.openURL(urlSitus)} className="flex-row items-center gap-1.5 self-start"><ExternalLink size={14} color={colors.primary} /><Text className="text-sm text-primary">Lihat website</Text></Pressable>
               <Text className="text-xs text-muted-foreground">Info Terbaru di website otomatis diambil dari Berita Acara yang diterbitkan dan dicentang “Tampilkan di website”; tidak diatur di sini.</Text>
             </View>
             {MENU_UTAMA.map((m) => (
-              <Pressable key={m.id} onPress={() => bukaMenu(m.id)} accessibilityRole="button" accessibilityLabel={m.judul} className="bg-card border border-border rounded-2xl px-4 py-4 flex-row items-center gap-3 active:opacity-80">
-                <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center">{m.ikon(colors.primary)}</View>
+              <Pressable key={m.id} onPress={() => bukaMenu(m.id)} accessibilityRole="button" accessibilityLabel={m.judul} className="-mx-4 bg-card border-y border-border px-4 py-4 flex-row items-center gap-3 active:opacity-80">
+                <View className="w-10 h-10 rounded-md bg-primary/10 items-center justify-center">{m.ikon(colors.primary)}</View>
                 <View className="flex-1">
                   <Text className="font-semibold text-sm text-foreground">{m.judul}</Text>
                   <Text className="text-xs text-muted-foreground">{m.info}</Text>
@@ -566,7 +566,7 @@ export function KelolaWebsiteScreen() {
         )}
 
         {pesan ? (
-          <View accessibilityRole="alert" className={`${warnaPesan} rounded-2xl px-4 py-3 flex-row items-start gap-2`}>
+          <View accessibilityRole="alert" className={`${warnaPesan} rounded-md px-4 py-3 flex-row items-start gap-2`}>
             {pesan.jenis === "galat" ? <AlertTriangle size={16} color="#b91c1c" /> : proses ? <ActivityIndicator size="small" /> : <CheckCircle size={16} color="#166534" />}
             <Text className={`text-sm flex-1 ${warnaTeksPesan}`}>{pesan.teks}</Text>
             <Pressable onPress={() => setPesan(null)} accessibilityLabel="Tutup pesan"><X size={14} color={colors.mutedForeground} /></Pressable>
@@ -578,7 +578,7 @@ export function KelolaWebsiteScreen() {
           <Foto label="Foto utama (gedung sekolah)" saran="Pilih foto mendatar yang jelas. Tidak perlu dikecilkan dulu." value={draft.heroImage} wajib ro={g} tampil={tampil} unggah={unggah} onChange={(v) => ubah((d) => { d.heroImage = v; })} />
           <Teks label="Teks kecil di atas judul" value={t.hero.eyebrow} ro={g} onChange={(v) => ubah((d) => { d.teks.hero.eyebrow = v; })} />
           {t.hero.slides.map((s, i) => (
-            <View key={i} className="border border-border rounded-xl p-3 gap-3">
+            <View key={i} className="border border-border rounded-md p-3 gap-3">
               <View className="flex-row items-center justify-between"><Text className="text-sm font-semibold text-foreground">Banner {i + 1}</Text>
                 {!g && t.hero.slides.length > 1 ? <Pressable onPress={() => ubah((d) => { d.teks.hero.slides.splice(i, 1); })}><Text className="text-xs text-red-600">Hapus banner</Text></Pressable> : null}</View>
               <JudulField label="Judul" rows={3} ro={g} value={s.judul} onChange={(v) => ubah((d) => { d.teks.hero.slides[i].judul = v; })} />
@@ -621,7 +621,7 @@ export function KelolaWebsiteScreen() {
         <Bagian judul="Empat nilai pendidikan" ikon={<Star size={18} color={colors.primary} />} lihat={`${urlSitus}/#tentang`} info="Empat kotak kecil di bawah perkenalan yayasan." ringkas={t.nilai.map((n) => n.judul).join(" · ")} terbuka={buka === "nilai"} sembunyi={sembunyi("nilai")} onToggle={() => toggle("nilai")} kunci={g}>
           {g ? <CatatanKunci /> : null}
           {t.nilai.map((n, i) => (
-            <View key={i} className="border border-border rounded-xl p-3 gap-3">
+            <View key={i} className="border border-border rounded-md p-3 gap-3">
               <Teks label={`Nilai ${i + 1}: judul`} value={n.judul} ro={g} onChange={(v) => ubah((d) => { d.teks.nilai[i].judul = v; })} />
               <Area label="Keterangan" rows={2} value={n.deskripsi} ro={g} onChange={(v) => ubah((d) => { d.teks.nilai[i].deskripsi = v; })} />
             </View>
@@ -697,7 +697,7 @@ export function KelolaWebsiteScreen() {
           <Text className="text-xs font-semibold text-muted-foreground mt-2">Halaman Pendaftaran (/pendaftaran/)</Text>
           <Teks label="Judul bagian alur" value={t.pendaftaranHalaman.judulAlur} max={300} ro={g} onChange={(v) => ubah((d) => { d.teks.pendaftaranHalaman.judulAlur = v; })} />
           {t.pendaftaranHalaman.langkah.map((l, i) => (
-            <View key={i} className="rounded-xl border border-border p-3 gap-2">
+            <View key={i} className="rounded-md border border-border p-3 gap-2">
               <View className="flex-row gap-2 items-center">
                 <TextInput accessibilityLabel={`Judul langkah ${i + 1}`} value={l.judul} maxLength={300} editable={!g} onChangeText={(v) => ubah((d) => { d.teks.pendaftaranHalaman.langkah[i].judul = v; })} className={`${inputCls} flex-1 ${g ? "opacity-60" : ""}`} />
                 {!g && t.pendaftaranHalaman.langkah.length > 1 ? <Pressable onPress={() => ubah((d) => { d.teks.pendaftaranHalaman.langkah.splice(i, 1); })} accessibilityLabel="Hapus langkah" className="p-2"><Trash2 size={16} color="#dc2626" /></Pressable> : null}
@@ -753,7 +753,7 @@ export function KelolaWebsiteScreen() {
           <View className="gap-2">
             <Text className="text-sm font-medium text-foreground">Media sosial (maks. 6)</Text>
             {draft.socials.map((s, i) => (
-              <View key={i} className="gap-2 border border-border rounded-xl p-3">
+              <View key={i} className="gap-2 border border-border rounded-md p-3">
                 <TextInput accessibilityLabel={`Nama media sosial ${i + 1}`} placeholder="Nama (mis. Instagram)" value={s.label} maxLength={300} editable={!g} onChangeText={(v) => ubah((d) => { d.socials[i].label = v; })} className={`${inputCls} ${g ? "opacity-60" : ""}`} />
                 <TextInput accessibilityLabel={`Tautan media sosial ${i + 1}`} placeholder="https://..." value={s.url} maxLength={2000} editable={!g} autoCapitalize="none" keyboardType="url" onChangeText={(v) => ubah((d) => { d.socials[i].url = v; })} className={`${inputCls} ${g ? "opacity-60" : ""}`} />
                 {!g ? <Pressable onPress={() => ubah((d) => { d.socials.splice(i, 1); })} className="flex-row items-center gap-1.5 self-start"><Trash2 size={14} color="#dc2626" /><Text className="text-xs text-red-600">Hapus</Text></Pressable> : null}
@@ -793,7 +793,7 @@ export function KelolaWebsiteScreen() {
           <Teks label="Judul bagian" value={t.faq.judul} ro={g} onChange={(v) => ubah((d) => { d.teks.faq.judul = v; })} />
           <Area label="Keterangan bagian" rows={2} ro={g} value={t.faq.deskripsi} onChange={(v) => ubah((d) => { d.teks.faq.deskripsi = v; })} />
           {draft.faq.map((f, i) => (
-            <View key={i} className="border border-border rounded-xl p-3 gap-3">
+            <View key={i} className="border border-border rounded-md p-3 gap-3">
               <View className="flex-row items-center justify-between"><Text className="text-sm font-semibold text-foreground">Pertanyaan {i + 1}</Text>
                 {!g ? <Pressable onPress={() => ubah((d) => { d.faq.splice(i, 1); })}><Text className="text-xs text-red-600">Hapus</Text></Pressable> : null}</View>
               <Teks label="Pertanyaan" value={f.q} max={500} ro={g} onChange={(v) => ubah((d) => { d.faq[i].q = v; })} />
@@ -817,7 +817,7 @@ export function KelolaWebsiteScreen() {
           {riwayat === null ? <Text className="text-sm text-muted-foreground">Memuat...</Text> : riwayat.length === 0 ? <Text className="text-sm text-muted-foreground">Belum ada perubahan tercatat.</Text> : (
             <View className="gap-2">
               {riwayat.map((r) => (
-                <View key={r.id} className="border border-border rounded-xl px-3 py-2.5 gap-2">
+                <View key={r.id} className="border border-border rounded-md px-3 py-2.5 gap-2">
                   <Text className="text-sm text-foreground">{r.aksi === "foto" ? "Unggah foto" : r.aksi === "kembalikan" ? `Kembalikan ${r.bagian}` : r.bagian}</Text>
                   <Text className="text-xs text-muted-foreground">{r.nama} ({r.peran}) · {waktuLokal(r.waktu)}</Text>
                   {r.bisaDikembalikan ? <TombolKecil icon={<RotateCcw size={14} color={colors.foreground} />} disabled={menyimpan || dirty} onPress={() => void kembalikan(r)}>Kembalikan</TombolKecil> : null}
@@ -830,11 +830,11 @@ export function KelolaWebsiteScreen() {
       </KeyboardAwareScrollView>
 
       {dirty || menyimpan ? (
-        <View className="absolute left-3 right-3 bg-card border border-border rounded-2xl px-4 py-3 gap-2" style={{ bottom: 10 + insets.bottom, elevation: 6 }}>
+        <View className="absolute left-3 right-3 bg-card border border-border rounded-md px-4 py-3 gap-2" style={{ bottom: 10 + insets.bottom, elevation: 6 }}>
           <Text numberOfLines={2} className="text-xs text-muted-foreground">Belum disimpan: {daftarUbah.length ? daftarUbah.join(", ") : "perubahan"}</Text>
           <View className="flex-row items-center justify-end gap-3">
-            <Pressable onPress={() => void batal()} disabled={menyimpan} className="px-3 py-2.5 rounded-xl border border-border"><Text className="text-sm font-medium text-foreground">Buang</Text></Pressable>
-            <Pressable onPress={() => void simpan()} disabled={menyimpan} className={`flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-primary ${menyimpan ? "opacity-60" : ""}`}>
+            <Pressable onPress={() => void batal()} disabled={menyimpan} className="px-3 py-2.5 rounded-md border border-border"><Text className="text-sm font-medium text-foreground">Buang</Text></Pressable>
+            <Pressable onPress={() => void simpan()} disabled={menyimpan} className={`flex-row items-center gap-2 px-4 py-2.5 rounded-md bg-primary ${menyimpan ? "opacity-60" : ""}`}>
               {menyimpan ? <ActivityIndicator size="small" color={colors.primaryForeground} /> : <Save size={16} color={colors.primaryForeground} />}
               <Text className="text-sm font-semibold text-primary-foreground">{menyimpan ? "Menyimpan..." : "Simpan & tayangkan"}</Text>
             </Pressable>

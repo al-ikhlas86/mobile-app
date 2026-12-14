@@ -11,6 +11,7 @@ import { Button } from "../ui/Button";
 import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { segar } from "../../services/simpananData";
+import { TabRata } from "../ui/PanelGeser";
 
 // Menu Admin IT "Selengkapnya": materi presentasi sistem. Isi dikirim server (services/materiSelengkapnya.js), bukan dibundel di aplikasi,
 // karena memuat detail keamanan. Padanan layar web SelengkapnyaScreen.tsx: bentuk blok sama.
@@ -37,7 +38,7 @@ function Ikon({ nama, size = 18, color }: { nama?: string; size?: number; color:
 }
 /** Kotak berisi ikon, penanda visual yang sama di peta, langkah, dan kartu. */
 function Lencana({ nama, warna, latar }: { nama?: string; warna: string; latar: string }) {
-  return <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: latar }}><Ikon nama={nama} color={warna} /></View>;
+  return <View className="h-9 w-9 items-center justify-center rounded-md" style={{ backgroundColor: latar }}><Ikon nama={nama} color={warna} /></View>;
 }
 
 const KELAS_NADA: Record<Nada, { wadah: string; teks: string }> = {
@@ -69,7 +70,7 @@ function BlokView({ b }: { b: Blok }) {
     return (
       <View className="flex-row flex-wrap" style={{ gap: 10 }}>
         {b.item.map((x, i) => (
-          <View key={i} className="rounded-2xl border border-border bg-card p-3.5" style={{ width: "48%" }}>
+          <View key={i} className="rounded-md border border-border bg-card p-3.5" style={{ width: "48%" }}>
             <Text className="text-3xl font-extrabold text-primary">{x.nilai}</Text>
             <Text className="mt-1 text-xs text-muted-foreground">{x.label}</Text>
           </View>
@@ -93,7 +94,7 @@ function BlokView({ b }: { b: Blok }) {
       <Kotak judul={b.judul}>
         {b.langkah.map((l, i) => (
           <View key={i}>
-            <View className="rounded-2xl border border-border bg-muted/30 p-3.5">
+            <View className="rounded-md border border-border bg-muted/30 p-3.5">
               <View className="flex-row items-center justify-between mb-2.5">
                 <Lencana nama={l.ikon} warna={colors.primary} latar="rgba(120,120,120,0.15)" />
                 <Text className="text-xs font-bold text-muted-foreground">Langkah {i + 1}</Text>
@@ -112,7 +113,7 @@ function BlokView({ b }: { b: Blok }) {
       <Kotak judul={b.judul}>
         <View style={{ gap: 8 }}>
           {b.baris.map((r, i) => (
-            <View key={i} className="rounded-xl border border-border p-3">
+            <View key={i} className="rounded-md border border-border p-3">
               <Text className="text-sm font-semibold text-foreground">{r[0]}</Text>
               {r.slice(1).map((c, j) => (
                 <View key={j} className="mt-1.5">
@@ -130,12 +131,12 @@ function BlokView({ b }: { b: Blok }) {
     return (
       <Kotak judul={b.judul}>
         <View style={{ gap: 10 }}>
-          <View className="rounded-2xl border border-red-300 bg-red-500/10 p-3.5">
+          <View className="rounded-md border border-red-300 bg-red-500/10 p-3.5">
             <Text className="mb-2.5 text-sm font-bold uppercase text-red-600">Konvensional</Text>
             <View style={{ gap: 8 }}>{b.sebelum.map((x, i) => (<View key={i} className="flex-row" style={{ gap: 8 }}><X size={16} color="#dc2626" /><Text className="text-sm text-foreground flex-1">{x}</Text></View>))}</View>
           </View>
           <View className="items-center"><ArrowDown size={20} color={colors.primary} /></View>
-          <View className="rounded-2xl border border-green-300 bg-green-500/10 p-3.5">
+          <View className="rounded-md border border-green-300 bg-green-500/10 p-3.5">
             <Text className="mb-2.5 text-sm font-bold uppercase text-green-600">Digital</Text>
             <View style={{ gap: 8 }}>{b.sesudah.map((x, i) => (<View key={i} className="flex-row" style={{ gap: 8 }}><Check size={16} color="#16a34a" /><Text className="text-sm text-foreground flex-1">{x}</Text></View>))}</View>
           </View>
@@ -148,7 +149,7 @@ function BlokView({ b }: { b: Blok }) {
       <Kotak judul={b.judul}>
         <View style={{ gap: 10 }}>
           {b.kartu.map((k, i) => (
-            <View key={i} className="rounded-2xl border border-border bg-muted/30 p-3.5">
+            <View key={i} className="rounded-md border border-border bg-muted/30 p-3.5">
               <View className="flex-row items-center mb-2.5" style={{ gap: 12 }}>
                 <Lencana nama={k.ikon} warna={colors.primary} latar="rgba(120,120,120,0.15)" />
                 <Text className="text-sm font-semibold text-foreground flex-1">{k.judul}</Text>
@@ -171,11 +172,11 @@ function BlokView({ b }: { b: Blok }) {
           const a = AKSEN[i % AKSEN.length];
           return (
             <View key={i}>
-              <View className="rounded-2xl border border-border p-3.5" style={{ borderLeftWidth: 4, borderLeftColor: a.garis, backgroundColor: a.latar }}>
+              <View className="rounded-md border border-border p-3.5" style={{ borderLeftWidth: 4, borderLeftColor: a.garis, backgroundColor: a.latar }}>
                 <Text className="mb-2.5 text-[11px] font-bold uppercase" style={{ color: a.garis }}>{l.nama}</Text>
                 <View style={{ gap: 10 }}>
                   {l.isi.map((n, j) => (
-                    <View key={j} className="flex-row rounded-xl border border-border bg-card p-3" style={{ gap: 12 }}>
+                    <View key={j} className="flex-row rounded-md border border-border bg-card p-3" style={{ gap: 12 }}>
                       <Lencana nama={n.ikon} warna={a.garis} latar={a.ikon} />
                       <View className="flex-1">
                         <Text className="text-sm font-semibold text-foreground">{n.nama}</Text>
@@ -187,7 +188,7 @@ function BlokView({ b }: { b: Blok }) {
               </View>
               {i < b.lapisan.length - 1 ? (
                 <View className="items-center py-1.5">
-                  {l.panah ? <View className="rounded-full border border-border bg-card px-3 py-1"><Text className="text-[11px] text-muted-foreground">{l.panah}</Text></View> : null}
+                  {l.panah ? <View className="rounded-md border border-border bg-card px-3 py-1"><Text className="text-[11px] text-muted-foreground">{l.panah}</Text></View> : null}
                   <ArrowDown size={16} color={colors.primary} />
                 </View>
               ) : null}
@@ -207,9 +208,9 @@ function BlokView({ b }: { b: Blok }) {
         <View className="bg-primary px-4 py-3"><Text className="text-sm font-bold text-primary-foreground">{b.layar.judul}</Text></View>
         <View className="bg-white p-3" style={{ gap: 6 }}>
           {b.layar.baris.map((r, i) => (
-            <View key={i} className="flex-row items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5" style={{ gap: 8 }}>
+            <View key={i} className="flex-row items-center justify-between rounded-md border border-slate-100 bg-slate-50 px-3 py-2.5" style={{ gap: 8 }}>
               <Text className="text-xs font-medium text-slate-900 flex-1">{r.kiri}</Text>
-              <View className={`rounded-full px-2 py-0.5 ${KELAS_NADA[r.nada].wadah}`}><Text className={`text-[11px] font-semibold ${KELAS_NADA[r.nada].teks}`}>{r.kanan}</Text></View>
+              <View className={`rounded-md px-2 py-0.5 ${KELAS_NADA[r.nada].wadah}`}><Text className={`text-[11px] font-semibold ${KELAS_NADA[r.nada].teks}`}>{r.kanan}</Text></View>
             </View>
           ))}
           {b.layar.catatan ? <Text className="px-1 pt-1 text-[11px] text-slate-500">{b.layar.catatan}</Text> : null}
@@ -256,31 +257,17 @@ export function SelengkapnyaScreen() {
   const sesudah = bagian[idx + 1];
   return (
     <ScrollView ref={gulir} className="flex-1 bg-background" stickyHeaderIndices={[1]} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
-      <View className="mx-4 mt-3 rounded-3xl border border-border bg-primary/10 p-4">
-        <View className="flex-row items-center self-start rounded-full bg-primary/15 px-2.5 py-1" style={{ gap: 6 }}>
+      <View className="border-b border-border bg-primary/10 p-4">
+        <View className="flex-row items-center self-start rounded-md bg-primary/15 px-2.5 py-1" style={{ gap: 6 }}>
           <ShieldCheck size={13} color={colors.primary} /><Text className="text-[11px] font-bold uppercase text-primary">Khusus Admin IT</Text>
         </View>
         <Text className="mt-2 text-xl font-extrabold text-foreground">Ekosistem Al-Ikhlas 86</Text>
         <Text className="mt-1 text-sm text-muted-foreground">Ringkasan sistem untuk presentasi: bagaimana semuanya tersambung, apa kelebihannya, dan bagaimana keamanannya dijaga.</Text>
       </View>
       <View className="bg-background">
-        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} className="py-3" contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-          {bagian.map((x, i) => (
-            <Pressable
-              key={x.id}
-              onPress={() => pindah(i)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: i === idx }}
-              className={`flex-row items-center rounded-full border px-3.5 py-1.5 ${i === idx ? "bg-primary border-primary" : "bg-card border-border"}`}
-              style={{ gap: 8 }}
-            >
-              <View className={`h-5 w-5 items-center justify-center rounded-full ${i === idx ? "bg-white/25" : "bg-muted"}`}><Text className={`text-[11px] font-bold ${i === idx ? "text-primary-foreground" : "text-muted-foreground"}`}>{i + 1}</Text></View>
-              <Text className={`text-sm font-medium ${i === idx ? "text-primary-foreground" : "text-foreground"}`}>{x.judul}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+        <TabRata tab={bagian.map((x) => ({ label: x.judul }))} aktif={idx} onPilih={pindah} />
       </View>
-      <View className="px-4" style={{ gap: 16 }}>
+      <View className="px-4 pt-2" style={{ gap: 8 }}>
         <View>
           <Text className="text-xs font-bold uppercase text-primary">Bagian {idx + 1} dari {bagian.length}</Text>
           <Text className="mt-1 text-2xl font-extrabold text-foreground">{b.judul}</Text>
@@ -289,12 +276,12 @@ export function SelengkapnyaScreen() {
         {b.blok.map((k, i) => <BlokView key={`${b.id}-${i}`} b={k} />)}
         <View className="border-t border-border pt-4" style={{ gap: 10 }}>
           {sesudah ? (
-            <Pressable onPress={() => pindah(idx + 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-xl bg-primary px-4 py-3" style={{ gap: 8 }}>
+            <Pressable onPress={() => pindah(idx + 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-md bg-primary px-4 py-3" style={{ gap: 8 }}>
               <Text className="text-sm font-semibold text-primary-foreground">{sesudah.judul}</Text><ArrowRight size={16} color="#ffffff" />
             </Pressable>
           ) : null}
           {sebelum ? (
-            <Pressable onPress={() => pindah(idx - 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-xl border border-border bg-card px-4 py-3" style={{ gap: 8 }}>
+            <Pressable onPress={() => pindah(idx - 1)} accessibilityRole="button" className="flex-row items-center justify-center rounded-md border border-border bg-card px-4 py-3" style={{ gap: 8 }}>
               <ArrowLeft size={16} color={colors.primary} /><Text className="text-sm font-medium text-foreground">{sebelum.judul}</Text>
             </Pressable>
           ) : null}

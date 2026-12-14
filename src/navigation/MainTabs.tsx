@@ -14,6 +14,7 @@ import { ScanScreen } from "../components/screens/ScanScreen";
 import { ScanTabBar } from "./ScanTabBar";
 import { ProfilScreen } from "../components/screens/ProfilScreen";
 import { getActiveSession, type RoleName } from "../services/authService";
+import { tataKotak } from "../components/ui/tataKotak";
 
 // admin_tu_sd/tk & admin_media_sd/tk DIGABUNG jadi generik (2026-09-14,
 // Sistem Katalog) - varian SD/TK dibiarkan (legacy) jaga2 sesi lama.
@@ -94,6 +95,7 @@ export function MainTabs({ role, onLogout, onAvatarChanged, onOpenSwitcher, onOp
 
   return (
     <Tab.Navigator
+      screenLayout={tataKotak}
       backBehavior="history"
       tabBar={(p) => <ScanTabBar {...p} onOpenSwitcher={onOpenSwitcher} />}
       screenOptions={{

@@ -378,7 +378,7 @@ export function ManajemenPenggunaScreen({ onNavigate }: Props) {
             dibuat sebagai akun baru di sini.
           </Text>
 
-          <Pressable onPress={() => onNavigate("kapasitas-tambahan")} className="flex-row items-center gap-3 bg-primary/10 border border-primary/30 rounded-md px-4 py-3">
+          <Pressable onPress={() => onNavigate("kapasitas-tambahan")} className="-mx-4 flex-row items-center gap-3 bg-primary/10 border-y border-primary/30 px-4 py-3">
             <Users2 size={18} color={colors.primary} />
             <View className="flex-1">
               <Text className="text-sm font-semibold text-foreground">Kapasitas Tambahan</Text>

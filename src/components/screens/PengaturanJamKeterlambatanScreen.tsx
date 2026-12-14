@@ -100,14 +100,14 @@ export function PengaturanJamKeterlambatanScreen() {
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       <Text className="text-xs text-muted-foreground">
         Batas jam ini menentukan status "Terlambat" di seluruh statistik & rekap presensi, diatur TERPISAH per katalog
         (unit sekolah) dan per peran. Kosongkan jam kalau kelompok ini memang tidak perlu konsep "Terlambat" sama
         sekali - berlaku untuk peran/katalog manapun, bukan cuma bawaan tertentu.
       </Text>
 
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
 
       {catalogs.length === 0 ? (
         <Text className="text-sm text-muted-foreground text-center py-8">Belum ada katalog yang bisa diatur.</Text>
@@ -137,7 +137,7 @@ export function PengaturanJamKeterlambatanScreen() {
                           placeholder="08:30"
                           keyboardType="numbers-and-punctuation"
                           maxLength={5}
-                          className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground"
+                          className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground"
                         />
                       </View>
                       <Button variant="secondary" onPress={() => ubahDraft(c.catalogId, role, "")} disabled={!d[role]}>

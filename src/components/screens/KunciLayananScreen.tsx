@@ -48,7 +48,7 @@ export function KunciLayananScreen() {
   const perlu = (data ?? []).filter((k) => ["bermasalah", "lemah", "segera"].includes(k.status)).length;
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Card padding="lg">
         <View className="flex-row items-start gap-3">
           <KeyRound size={20} color={colors.primary} />
@@ -72,7 +72,7 @@ export function KunciLayananScreen() {
               <Text className="font-semibold text-sm text-foreground">{k.nama}</Text>
               <Text className="text-xs text-muted-foreground">{k.fungsi}</Text>
             </View>
-            <View style={{ backgroundColor: LABEL[k.status].bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+            <View style={{ backgroundColor: LABEL[k.status].bg, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 }}>
               <Text style={{ color: LABEL[k.status].fg, fontSize: 12, fontWeight: "600" }}>{LABEL[k.status].teks}</Text>
             </View>
           </View>

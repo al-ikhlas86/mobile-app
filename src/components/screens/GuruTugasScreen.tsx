@@ -326,7 +326,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
   }
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 20 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       {!isAlumni && (
         <Card padding="lg">
           <View className="flex-row items-center gap-1.5 mb-1">
@@ -391,7 +391,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
               <View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Lampiran Berkas (opsional)</Text>
                 {lampiran ? (
-                  <View className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2.5">
+                  <View className="flex-row items-center gap-2 bg-muted rounded-md px-3 py-2.5">
                     <FileText size={16} color={colors.primary} />
                     <View className="flex-1">
                       <Text className="text-xs font-medium text-foreground" numberOfLines={1}>{lampiran.name}</Text>
@@ -402,7 +402,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
                     </Pressable>
                   </View>
                 ) : (
-                  <Pressable onPress={pilihLampiran} className="flex-row items-center justify-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
+                  <Pressable onPress={pilihLampiran} className="flex-row items-center justify-center gap-2 border border-dashed border-border rounded-md px-3 py-3">
                     <Paperclip size={15} color={colors.mutedForeground} />
                     <Text className="text-xs text-muted-foreground">Pilih berkas (PDF/Word/PPT/Excel/gambar, maks {MAX_LAMPIRAN_MB} MB)</Text>
                   </Pressable>
@@ -466,7 +466,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
                       <Text className="text-[11px] text-muted-foreground mt-0.5">Total {t.total_tugas_kelas} tugas Anda di kelas ini</Text>
                     )}
                     {t.deadline ? (
-                      <Pressable onPress={() => toggleKunci(t)} className="self-start mt-1.5 flex-row items-center gap-1.5 px-2 py-1 rounded-full bg-muted">
+                      <Pressable onPress={() => toggleKunci(t)} className="self-start mt-1.5 flex-row items-center gap-1.5 px-2 py-1 rounded-md bg-muted">
                         {t.terkunci ? <Lock size={11} color="#dc2626" /> : <Unlock size={11} color={colors.primary} />}
                         <Text className={`text-[10px] font-medium ${t.terkunci ? "text-red-600 dark:text-red-400" : "text-primary"}`}>
                           {t.terkunci ? "Terkunci - ketuk untuk buka" : Number(t.dibuka_manual) ? "Dibuka kembali - ketuk untuk tutup" : Number(t.kunci_otomatis) ? "Akan terkunci setelah batas" : "Tidak dikunci"}
@@ -530,7 +530,7 @@ export function GuruTugasScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunci
                                 <Pressable
                                   onPress={() => simpanNilai(t.id, s.student_cache_id, draf)}
                                   disabled={menyimpanNilai === kunciDraf}
-                                  className="px-3 justify-center rounded-lg bg-primary"
+                                  className="px-3 justify-center rounded-md bg-primary"
                                 >
                                   <Save size={14} color={colors.primaryForeground} />
                                 </Pressable>

@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useContext } from "react";
 import { View, Text } from "react-native";
+import { GayaRata, GayaKotak } from "./GayaRata";
 
 type BadgeVariant = "success" | "error" | "warning" | "info" | "muted" | "primary";
 
@@ -21,8 +22,10 @@ const variantText: Record<BadgeVariant, string> = {
 };
 
 export function Badge({ variant, children, className = "" }: { variant: BadgeVariant; children: React.ReactNode; className?: string }) {
+  const diRata = useContext(GayaRata);
+  const diKotak = useContext(GayaKotak);
   return (
-    <View className={`px-2 py-0.5 rounded-full ${variantStyles[variant]} ${className}`}>
+    <View className={`px-2 py-0.5 ${diRata || diKotak ? "rounded" : "rounded-full"} ${variantStyles[variant]} ${className}`}>
       <Text className={`text-xs font-medium ${variantText[variant]}`}>{children}</Text>
     </View>
   );

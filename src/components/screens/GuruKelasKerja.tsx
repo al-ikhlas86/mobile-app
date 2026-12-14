@@ -75,7 +75,7 @@ export function GuruKelasKerja({ kunci, bukaAwalId, onHalaman }: { kunci: KunciK
       ) : null}
       <Modal transparent visible={menuBuat} animationType="fade" onRequestClose={() => setMenuBuat(false)}>
         <Pressable onPress={() => setMenuBuat(false)} className="flex-1 bg-black/40 justify-end">
-          <View className="bg-card rounded-t-2xl p-2 pb-6">
+          <View className="bg-card rounded-t-md p-2 pb-6">
             <Pressable onPress={() => { setMenuBuat(false); setMode("buat-tugas"); }} className="flex-row items-center gap-3 px-4 py-3.5"><ClipboardList size={20} color={colors.foreground} /><Text className="text-base text-foreground">Tugas</Text></Pressable>
             <Pressable onPress={() => { setMenuBuat(false); setMode("buat-materi"); }} className="flex-row items-center gap-3 px-4 py-3.5"><BookOpen size={20} color={colors.foreground} /><Text className="text-base text-foreground">Materi</Text></Pressable>
           </View>

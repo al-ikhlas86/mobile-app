@@ -31,7 +31,7 @@ function Lembar({ judul, onTutup, children }: { judul: string; onTutup: () => vo
     <Modal visible transparent animationType="slide" onRequestClose={onTutup}>
       <View className="flex-1 justify-end bg-black/60">
         <Pressable className="flex-1" accessibilityLabel="Tutup" onPress={onTutup} />
-        <View className="rounded-t-2xl bg-card" style={{ maxHeight: "88%" }}>
+        <View className="rounded-t-md bg-card" style={{ maxHeight: "88%" }}>
           <View className="flex-row items-start justify-between px-4 pt-4 pb-2" style={{ gap: 12 }}>
             <Text className="text-base font-bold text-foreground flex-1">{judul}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Tutup" hitSlop={10} onPress={onTutup}><X size={20} color={colors.mutedForeground} /></Pressable>

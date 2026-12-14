@@ -152,7 +152,7 @@ export function PengaturanLokasiScreen() {
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       <Text className="text-xs text-muted-foreground">
         Presensi GPS (check-in/check-out) hanya diterima kalau lokasi HP berada di dalam radius salah satu titik milik
         KATALOG yang sama dengan orang yang absen. Tiap katalog (unit sekolah) diatur terpisah.
@@ -170,7 +170,7 @@ export function PengaturanLokasiScreen() {
         </Card>
       )}
 
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
 
       {!showAddForm ? (
         <Button variant="outline" onPress={() => setShowAddForm(true)}><Plus size={16} color={colors.primary} />{"  "}Tambah Lokasi</Button>
@@ -189,12 +189,12 @@ export function PengaturanLokasiScreen() {
                 options={catalogs.map((c) => ({ value: String(c.id), label: c.nama }))}
               />
             )}
-            <TextInput value={newNama} onChangeText={setNewNama} placeholder="Nama lokasi (mis. Gedung SD)" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+            <TextInput value={newNama} onChangeText={setNewNama} placeholder="Nama lokasi (mis. Gedung SD)" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
             <View className="flex-row gap-2.5">
-              <TextInput value={newLat} onChangeText={setNewLat} placeholder="Latitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
-              <TextInput value={newLng} onChangeText={setNewLng} placeholder="Longitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+              <TextInput value={newLat} onChangeText={setNewLat} placeholder="Latitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
+              <TextInput value={newLng} onChangeText={setNewLng} placeholder="Longitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
             </View>
-            <TextInput value={newRadius} onChangeText={setNewRadius} placeholder="Radius (meter)" keyboardType="number-pad" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+            <TextInput value={newRadius} onChangeText={setNewRadius} placeholder="Radius (meter)" keyboardType="number-pad" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
             {addError ? <Text className="text-xs text-red-500">{addError}</Text> : null}
             <Button onPress={handleAdd} loading={addSaving} fullWidth>{addSaving ? "Menyimpan..." : "Simpan Lokasi"}</Button>
           </View>
@@ -212,12 +212,12 @@ export function PengaturanLokasiScreen() {
                   <Text className="text-sm font-semibold text-foreground">Edit Lokasi</Text>
                   <Pressable onPress={cancelEdit}><X size={16} color={colors.mutedForeground} /></Pressable>
                 </View>
-                <TextInput value={editNama} onChangeText={setEditNama} placeholder="Nama lokasi" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+                <TextInput value={editNama} onChangeText={setEditNama} placeholder="Nama lokasi" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
                 <View className="flex-row gap-2.5">
-                  <TextInput value={editLat} onChangeText={setEditLat} placeholder="Latitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
-                  <TextInput value={editLng} onChangeText={setEditLng} placeholder="Longitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+                  <TextInput value={editLat} onChangeText={setEditLat} placeholder="Latitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
+                  <TextInput value={editLng} onChangeText={setEditLng} placeholder="Longitude" keyboardType="numbers-and-punctuation" className="flex-1 bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
                 </View>
-                <TextInput value={editRadius} onChangeText={setEditRadius} placeholder="Radius (meter)" keyboardType="number-pad" className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" />
+                <TextInput value={editRadius} onChangeText={setEditRadius} placeholder="Radius (meter)" keyboardType="number-pad" className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" />
                 {editError ? <Text className="text-xs text-red-500">{editError}</Text> : null}
                 <Button onPress={() => handleEditSave(row)} loading={editSaving} fullWidth>{editSaving ? "Menyimpan..." : "Simpan Perubahan"}</Button>
               </View>

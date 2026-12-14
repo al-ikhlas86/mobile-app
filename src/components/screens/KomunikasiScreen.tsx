@@ -38,7 +38,7 @@ export function KomunikasiScreen() {
   if (galat && !st) return <View className="flex-1 bg-background px-4 py-8 gap-3"><Text className="text-sm text-red-600">{galat}</Text><View className="flex-row"><Button size="sm" variant="outline" onPress={() => void muat()}>Coba lagi</Button></View></View>;
   if (!st) return <View className="flex-1 bg-background items-center justify-center"><ActivityIndicator color={colors.primary} /></View>;
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} keyboardShouldPersistTaps="handled">
       <KartuEmail st={st} onUbah={setSt} onMuat={muat} />
       <KartuKontak />
     </ScrollView>
@@ -106,13 +106,13 @@ function KartuEmail({ st, onUbah, onMuat }: { st: StatusEmail; onUbah: (s: Statu
             {lanjutan || !st.gmail.klienSiap ? (
               <View className="gap-3">
                 <Text className="text-xs text-muted-foreground">Di Google Cloud Console: buat proyek, aktifkan Gmail API, buat OAuth client ID jenis Web, isi Authorized redirect URI dengan alamat berikut, lalu salin Client ID dan secret ke sini.</Text>
-                <Text selectable className="bg-muted rounded-lg px-2.5 py-2 text-xs text-foreground" style={{ fontFamily: "monospace" }}>{st.urlBalik}</Text>
+                <Text selectable className="bg-muted rounded-md px-2.5 py-2 text-xs text-foreground" style={{ fontFamily: "monospace" }}>{st.urlBalik}</Text>
                 <Isian label="Client ID"><Kolom value={clientId} onChangeText={setClientId} maxLength={200} autoCapitalize="none" autoCorrect={false} /></Isian>
                 <Isian label="Client secret" bantuan={st.gmail.adaRahasia ? "Tersimpan. Kosongkan bila tidak diganti." : undefined}><Kolom value={rahasia} onChangeText={setRahasia} maxLength={200} secureTextEntry autoCapitalize="none" autoCorrect={false} /></Isian>
                 <View className="flex-row"><Button size="sm" variant="outline" disabled={sibuk || !clientId} onPress={async () => { if (await jalankan(() => api.komunikasiGmailKlien(clientId.trim(), rahasia.trim()), "Disimpan. Sekarang ketuk Hubungkan Gmail.")) setRahasia(""); }}>Simpan</Button></View>
               </View>
             ) : null}
-            <View className="rounded-xl border border-border p-3 gap-2">
+            <View className="rounded-md border border-border p-3 gap-2">
               <Text className="text-sm font-semibold text-foreground">Langkah 2 - Hubungkan Gmail pengirim <Text className={st.gmail.terhubung ? "text-green-700" : "text-muted-foreground"}>{st.gmail.terhubung ? "✓ Tersambung" : "Belum tersambung"}</Text></Text>
             {st.gmail.terhubung ? (
               <View className="gap-2">
@@ -225,7 +225,7 @@ function KartuKontak() {
         </View>
         {!data ? <ActivityIndicator /> : null}
         {data?.katalog.map((k) => (
-          <View key={k.id} className="rounded-xl border border-border p-3 gap-2">
+          <View key={k.id} className="rounded-md border border-border p-3 gap-2">
             <Text className="text-sm font-semibold text-foreground">{k.nama} ({k.kode})</Text>
             <Lencana jenis={k.tampilEfektif ? "terbuka" : "draft"} teks={k.tampilEfektif ? "Tampil di website" : k.adaUnit ? "Disembunyikan" : "Belum tampil (Data Master belum tersambung)"} />
             <Isian label="Nama kontak"><Kolom value={isi[k.id]?.label ?? ""} onChangeText={(v) => ubah(k.id, "label", v)} maxLength={80} placeholder={`Admin ${k.kode}`} /></Isian>
@@ -241,14 +241,14 @@ function KartuKontak() {
           </View>
         ))}
         {data ? (
-          <View className="rounded-xl border border-border p-3 gap-2">
+          <View className="rounded-md border border-border p-3 gap-2">
             <Isian label="Urutan di halaman Profil website" bantuan="Pengurus yayasan ditampilkan sebelum atau sesudah pendidik/guru.">
               <SimplePicker value={data.urutanProfil} options={[{ value: "pengurus", label: "Pengurus dulu, lalu pendidik" }, { value: "pendidik", label: "Pendidik dulu, lalu pengurus" }]} onChange={(v) => void ubahUrutanProfil(v)} />
             </Isian>
           </View>
         ) : null}
         {data ? (
-          <View className="rounded-xl border border-dashed border-border p-3 gap-2">
+          <View className="rounded-md border border-dashed border-border p-3 gap-2">
             <Isian label="Nomor bawaan" bantuan="Dipakai bila katalog belum punya nomor sendiri dan di halaman PSB lintas katalog."><Kolom value={bawaan} onChangeText={setBawaan} maxLength={25} keyboardType="phone-pad" /></Isian>
             <View className="flex-row"><Button size="sm" variant="outline" disabled={sibuk !== null || bawaan === data.bawaan} onPress={() => void simpanBawaan()}>Simpan nomor bawaan</Button></View>
           </View>

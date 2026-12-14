@@ -95,7 +95,7 @@ export function ServerHealthScreen() {
   }, []);
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Text className="text-xs text-muted-foreground">
         Kondisi CPU/RAM/penyimpanan server SAAT INI (dicek ulang tiap ~10 detik). Fitur ini membaca kondisi mesin yang
         menjalankan aplikasi ini secara langsung, jadi tetap jalan otomatis walau suatu saat servernya dipindah.

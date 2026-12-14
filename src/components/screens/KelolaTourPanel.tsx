@@ -33,7 +33,7 @@ function dariServer(tour: TitikTourData[], urlSitus: string, lama?: TitikLokal[]
 
 function Kecil({ onPress, disabled, children, label }: { onPress: () => void; disabled?: boolean; children: React.ReactNode; label: string }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityLabel={label} className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border border-border ${disabled ? "opacity-40" : ""}`}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityLabel={label} className={`flex-row items-center gap-1.5 px-3 py-2 rounded-md border border-border ${disabled ? "opacity-40" : ""}`}>
       {children}
     </Pressable>
   );
@@ -96,16 +96,16 @@ export function KelolaTourPanel({ tour, urlSitus, boleh, unggahFrame, terbitkan,
   return (
     <View className="gap-4">
       <Text className="text-xs text-muted-foreground">Setiap titik (mis. Gerbang Utama) berisi gambar berurutan. Saat pengunjung menggulir, gambar berganti seperti berjalan. Frame terakhir tiap titik menjadi gambar sampul. Pilih beberapa gambar sekaligus; urutan bisa diubah di sini. Gambar dikecilkan otomatis.</Text>
-      {info ? <Text className={`rounded-xl px-3 py-2 text-sm ${info.jenis === "ok" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{info.teks}</Text> : null}
+      {info ? <Text className={`rounded-md px-3 py-2 text-sm ${info.jenis === "ok" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{info.teks}</Text> : null}
 
       {daftar.map((t, ti) => (
-        <View key={t.id} className="border border-border rounded-2xl p-3 gap-3">
+        <View key={t.id} className="border border-border rounded-md p-3 gap-3">
           <View className="flex-row items-center gap-2">
             <Text className="text-xs font-semibold text-muted-foreground w-6">{String(ti + 1).padStart(2, "0")}</Text>
-            <TextInput className="flex-1 bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" value={t.judul} maxLength={100} placeholder="Judul titik" placeholderTextColor={colors.mutedForeground} editable={boleh}
+            <TextInput className="flex-1 bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" value={t.judul} maxLength={100} placeholder="Judul titik" placeholderTextColor={colors.mutedForeground} editable={boleh}
               onChangeText={(v) => ubahTitik(t.id, (x) => ({ ...x, judul: v }))} accessibilityLabel={`Judul titik ${ti + 1}`} />
           </View>
-          <TextInput className="bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground" value={t.subjudul} maxLength={200} placeholder="Keterangan singkat (opsional)" placeholderTextColor={colors.mutedForeground} editable={boleh}
+          <TextInput className="bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground" value={t.subjudul} maxLength={200} placeholder="Keterangan singkat (opsional)" placeholderTextColor={colors.mutedForeground} editable={boleh}
             onChangeText={(v) => ubahTitik(t.id, (x) => ({ ...x, subjudul: v }))} accessibilityLabel={`Keterangan titik ${ti + 1}`} />
           {boleh ? (
             <View className="flex-row gap-2">
@@ -120,7 +120,7 @@ export function KelolaTourPanel({ tour, urlSitus, boleh, unggahFrame, terbitkan,
           ) : (
             <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {t.frames.map((f, fi) => (
-                <View key={`${f.ref}-${fi}`} style={{ width: 112 }} className="rounded-lg overflow-hidden border border-border bg-muted">
+                <View key={`${f.ref}-${fi}`} style={{ width: 112 }} className="rounded-md overflow-hidden border border-border bg-muted">
                   <Image source={{ uri: f.url }} style={{ width: 112, height: 70 }} resizeMode="cover" accessibilityLabel={`Frame ${fi + 1}`} />
                   <Text className="absolute left-1 top-1 text-[10px] bg-black/60 text-white rounded px-1">{fi + 1}{fi === t.frames.length - 1 ? " ★" : ""}</Text>
                   {boleh ? (
@@ -153,7 +153,7 @@ export function KelolaTourPanel({ tour, urlSitus, boleh, unggahFrame, terbitkan,
       {proses ? <View className="flex-row items-center gap-2"><ActivityIndicator size="small" /><Text className="text-sm text-muted-foreground">{proses}</Text></View> : null}
 
       {boleh ? (
-        <Pressable onPress={() => void kirim()} disabled={!berubah || menerbitkan || proses !== ""} className={`px-5 py-3 rounded-xl bg-primary items-center ${!berubah || menerbitkan || proses !== "" ? "opacity-50" : ""}`}>
+        <Pressable onPress={() => void kirim()} disabled={!berubah || menerbitkan || proses !== ""} className={`px-5 py-3 rounded-md bg-primary items-center ${!berubah || menerbitkan || proses !== "" ? "opacity-50" : ""}`}>
           {menerbitkan ? <ActivityIndicator color="#fff" /> : <Text className="text-primary-foreground text-sm font-semibold">{berubah ? "Terbitkan Virtual Tour" : "Belum ada perubahan"}</Text>}
         </Pressable>
       ) : null}

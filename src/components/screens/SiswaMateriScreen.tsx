@@ -171,7 +171,7 @@ Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
   {materiList.length === 0 ? (
 <Text className="text-sm text-muted-foreground text-center py-8">Belum ada materi untuk kelas ini.</Text>
   ) : kunci && bukaId === null ? (
-<View className="rounded-2xl bg-card border border-border overflow-hidden px-3">
+<View className="-mx-4 bg-card border-y border-border px-3">
   {materiList.slice(0, batas).map((m) => (
 <Pressable key={m.id} onPress={() => setBukaId(m.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
   <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><BookOpen size={18} color={colors.primaryForeground} /></View>
@@ -179,7 +179,7 @@ Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
 <Text numberOfLines={1} className={`text-[15px] text-foreground ${m.baru ? "font-semibold" : ""}`}>{m.judul}</Text>
 <Text numberOfLines={1} className="text-xs text-muted-foreground">{`Diposting ${new Date(String(m.tanggal).slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}`}</Text>
   </View>
-  {m.baru ? <View className="rounded-full bg-primary px-2 py-0.5"><Text className="text-[10px] font-medium text-primary-foreground">Baru</Text></View> : null}
+  {m.baru ? <View className="rounded-md bg-primary px-2 py-0.5"><Text className="text-[10px] font-medium text-primary-foreground">Baru</Text></View> : null}
 </Pressable>
   ))}
 </View>
@@ -206,7 +206,7 @@ Materi pembelajaran untuk kelas {kelasNama ?? "-"} ({studentNama}).
   {m.lampiran_filename && (
 <Pressable
   onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${m.lampiran_filename}`, { nama: m.lampiran_nama_asli })}
-  className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2 self-start"
+  className="flex-row items-center gap-2 bg-muted rounded-md px-3 py-2 self-start"
 >
   <Paperclip size={14} color={colors.primary} />
   <Text className="text-xs font-medium text-primary underline" numberOfLines={1}>{m.lampiran_nama_asli}</Text>

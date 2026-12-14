@@ -67,7 +67,7 @@ export function SlipGajiScreen() {
   if (slips.length === 0) {
     return (
       <View className="flex-1 items-center justify-center bg-background gap-4 px-8">
-        <View className="w-20 h-20 rounded-2xl bg-primary/10 items-center justify-center"><Receipt size={36} color={colors.primary} /></View>
+        <View className="w-20 h-20 rounded-md bg-primary/10 items-center justify-center"><Receipt size={36} color={colors.primary} /></View>
         <View>
           <Text className="text-lg font-bold text-foreground text-center">Belum Ada Slip Gaji</Text>
           <Text className="text-sm text-muted-foreground mt-2 text-center">Slip gaji muncul di sini setelah gaji bulan tersebut dibayarkan oleh bagian keuangan sekolah.</Text>

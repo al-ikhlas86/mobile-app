@@ -36,7 +36,7 @@ const WARNA: Record<string, [string, string]> = {
 /** Lencana berteks (warna hanya pelengkap). */
 export function Lencana({ jenis, teks }: { jenis: string; teks: string }) {
   const [bg, fg] = WARNA[jenis] ?? WARNA.baru;
-  return <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" }}><Text style={{ color: fg, fontSize: 12, fontWeight: "600" }}>{teks}</Text></View>;
+  return <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" }}><Text style={{ color: fg, fontSize: 12, fontWeight: "600" }}>{teks}</Text></View>;
 }
 
 export function Isian({ label, bantuan, galat, children }: { label: string; bantuan?: string | null; galat?: string; children: React.ReactNode }) {
@@ -52,5 +52,5 @@ export function Isian({ label, bantuan, galat, children }: { label: string; bant
 
 export function Kolom(props: TextInputProps) {
   const colors = useThemeColors();
-  return <TextInput placeholderTextColor={colors.mutedForeground} {...props} className={`bg-input-background border border-border rounded-lg px-3 py-2 text-sm text-foreground ${props.multiline ? "min-h-[80px]" : ""}`} style={props.multiline ? { textAlignVertical: "top" } : undefined} />;
+  return <TextInput placeholderTextColor={colors.mutedForeground} {...props} className={`bg-input-background border border-border rounded-md px-3 py-2 text-sm text-foreground ${props.multiline ? "min-h-[80px]" : ""}`} style={props.multiline ? { textAlignVertical: "top" } : undefined} />;
 }

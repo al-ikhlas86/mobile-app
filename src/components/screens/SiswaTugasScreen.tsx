@@ -251,7 +251,7 @@ return (
   }
 
 const panelTugasAnda = (t: TugasRow) => (
-  <View className="mx-4 mb-4 rounded-2xl border border-border p-4 gap-3" accessibilityLabel="Tugas Anda">
+  <View className="mb-2 border-y border-border bg-card p-4 gap-3" accessibilityLabel="Tugas Anda">
 <View className="flex-row items-center justify-between gap-2">
   <Text className="text-base font-medium text-foreground">Tugas Anda</Text>
   <Text className={`text-sm font-medium ${t.status_pengerjaan === "sudah" ? "text-green-600" : t.terkunci ? "text-red-600" : "text-muted-foreground"}`}>
@@ -283,7 +283,7 @@ const panelTugasAnda = (t: TugasRow) => (
 
 {/* Jawaban yang sudah dikirim - ditampilkan walau form sedang tertutup */}
 {activeFormId !== t.id && (!!t.jawaban_teks || !!t.jawaban_lampiran_filename) && (
-  <View className="bg-muted rounded-xl px-3 py-2">
+  <View className="bg-muted rounded-md px-3 py-2">
 <Text className="text-[10px] font-semibold text-muted-foreground mb-1">Jawaban Anda</Text>
 {!!t.jawaban_teks && <Text className="text-xs text-foreground">{t.jawaban_teks}</Text>}
 {!!t.jawaban_lampiran_filename && (
@@ -300,7 +300,7 @@ const panelTugasAnda = (t: TugasRow) => (
 
 {/* Form isi/ubah jawaban - 1 kartu accordion */}
 {activeFormId === t.id && (
-  <View className="gap-2 bg-muted rounded-xl p-3">
+  <View className="gap-2 bg-muted rounded-md p-3">
 <Input
   value={jawabanTeks}
   onChangeText={setJawabanTeks}
@@ -310,7 +310,7 @@ const panelTugasAnda = (t: TugasRow) => (
   style={{ minHeight: 72, textAlignVertical: "top", paddingTop: 12 }}
 />
 {lampiranBaru ? (
-  <View className="flex-row items-center justify-between gap-2 bg-card rounded-lg px-3 py-2">
+  <View className="flex-row items-center justify-between gap-2 bg-card rounded-md px-3 py-2">
 <View className="flex-row items-center gap-1.5 flex-1">
   <FileText size={13} color={colors.primary} />
   <Text className="text-xs text-foreground flex-1" numberOfLines={1}>{lampiranBaru.name}</Text>
@@ -321,7 +321,7 @@ const panelTugasAnda = (t: TugasRow) => (
 </Pressable>
   </View>
 ) : (
-  <Pressable onPress={pilihLampiranJawaban} className="flex-row items-center gap-1.5 bg-card rounded-lg px-3 py-2 self-start">
+  <Pressable onPress={pilihLampiranJawaban} className="flex-row items-center gap-1.5 bg-card rounded-md px-3 py-2 self-start">
 <Paperclip size={13} color={colors.primary} />
 <Text className="text-xs text-primary">{t.jawaban_lampiran_filename ? "Ganti lampiran" : "Lampirkan berkas"} (maks {MAX_LAMPIRAN_MB} MB)</Text>
   </Pressable>
@@ -370,7 +370,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
   {tugasList.length === 0 ? (
 <Text className="text-sm text-muted-foreground text-center py-8">Belum ada tugas untuk kelas ini.</Text>
   ) : kunci && bukaId === null ? (
-<View className="rounded-2xl bg-card border border-border overflow-hidden px-3">
+<View className="-mx-4 bg-card border-y border-border px-3">
   {tugasList.slice(0, batas).map((t) => (
 <Pressable key={t.id} onPress={() => setBukaId(t.id)} accessibilityRole="button" className="flex-row items-center gap-3 px-1 py-2.5 border-b border-border">
   <View className="w-10 h-10 rounded-full bg-primary items-center justify-center"><ClipboardList size={18} color={colors.primaryForeground} /></View>
@@ -386,7 +386,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
   </>
 ) : t.terkunci ? <Text className="text-xs font-medium text-red-600">Ditutup</Text> : null}
   </View>
-  {t.baru ? <View className="rounded-full bg-primary px-2 py-0.5"><Text className="text-[10px] font-medium text-primary-foreground">Baru</Text></View> : null}
+  {t.baru ? <View className="rounded-md bg-primary px-2 py-0.5"><Text className="text-[10px] font-medium text-primary-foreground">Baru</Text></View> : null}
 </Pressable>
   ))}
 </View>
@@ -414,7 +414,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
   {t.lampiran_filename && (
 <Pressable
   onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${t.lampiran_filename}`, { nama: t.lampiran_nama_asli })}
-  className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2 mb-3 self-start"
+  className="flex-row items-center gap-2 bg-muted rounded-md px-3 py-2 mb-3 self-start"
 >
   <Paperclip size={14} color={colors.primary} />
   <Text className="text-xs font-medium text-primary underline" numberOfLines={1}>{t.lampiran_nama_asli}</Text>
@@ -449,7 +449,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
 
 {/* Jawaban yang sudah dikirim - ditampilkan walau form sedang tertutup */}
 {activeFormId !== t.id && (!!t.jawaban_teks || !!t.jawaban_lampiran_filename) && (
-  <View className="bg-muted rounded-xl px-3 py-2">
+  <View className="bg-muted rounded-md px-3 py-2">
 <Text className="text-[10px] font-semibold text-muted-foreground mb-1">Jawaban Anda</Text>
 {!!t.jawaban_teks && <Text className="text-xs text-foreground">{t.jawaban_teks}</Text>}
 {!!t.jawaban_lampiran_filename && (
@@ -466,7 +466,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
 
 {/* Form isi/ubah jawaban - 1 kartu accordion */}
 {activeFormId === t.id && (
-  <View className="gap-2 bg-muted rounded-xl p-3">
+  <View className="gap-2 bg-muted rounded-md p-3">
 <Input
   value={jawabanTeks}
   onChangeText={setJawabanTeks}
@@ -476,7 +476,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
   style={{ minHeight: 72, textAlignVertical: "top", paddingTop: 12 }}
 />
 {lampiranBaru ? (
-  <View className="flex-row items-center justify-between gap-2 bg-card rounded-lg px-3 py-2">
+  <View className="flex-row items-center justify-between gap-2 bg-card rounded-md px-3 py-2">
 <View className="flex-row items-center gap-1.5 flex-1">
   <FileText size={13} color={colors.primary} />
   <Text className="text-xs text-foreground flex-1" numberOfLines={1}>{lampiranBaru.name}</Text>
@@ -487,7 +487,7 @@ Tugas untuk kelas {kelasNama ?? "-"} ({studentNama}).
 </Pressable>
   </View>
 ) : (
-  <Pressable onPress={pilihLampiranJawaban} className="flex-row items-center gap-1.5 bg-card rounded-lg px-3 py-2 self-start">
+  <Pressable onPress={pilihLampiranJawaban} className="flex-row items-center gap-1.5 bg-card rounded-md px-3 py-2 self-start">
 <Paperclip size={13} color={colors.primary} />
 <Text className="text-xs text-primary">{t.jawaban_lampiran_filename ? "Ganti lampiran" : "Lampirkan berkas"} (maks {MAX_LAMPIRAN_MB} MB)</Text>
   </Pressable>

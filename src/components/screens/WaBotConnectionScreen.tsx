@@ -160,7 +160,7 @@ export function WaBotConnectionScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background px-4 pt-6 gap-5">
+    <View className="flex-1 bg-background px-4 pt-2 gap-1">
       <Text className="text-xs text-muted-foreground">
         Bot ini dipakai utk kirim kode OTP aktivasi/lupa password (bukan kirim notifikasi presensi/berita).
       </Text>
@@ -202,16 +202,16 @@ export function WaBotConnectionScreen() {
               <Text className="font-semibold text-foreground">Perangkat Belum Terhubung</Text>
               <Text className="text-sm text-muted-foreground text-center">Scan QR dari WhatsApp (Perangkat Tertaut → Tautkan Perangkat). Naikkan kecerahan layar ke maksimum dan dekatkan kamera sampai QR memenuhi bingkai.</Text>
               {regenerating ? (
-                <View className="w-56 h-56 rounded-lg border border-border items-center justify-center">
+                <View className="w-56 h-56 rounded-md border border-border items-center justify-center">
                   <ActivityIndicator color={colors.primary} />
                 </View>
               ) : qrDataUrl ? (
                 // Latar putih + bingkai; sumber 650 px dengan kotak 10 px sehingga aman diperkecil. Jangan diberi tint/opacity.
-                <View className="rounded-xl border border-border bg-white p-3">
+                <View className="rounded-md border border-border bg-white p-3">
                   <Image source={{ uri: qrDataUrl }} style={{ width: ukuranQr, height: ukuranQr }} resizeMode="contain" fadeDuration={0} />
                 </View>
               ) : (
-                <View className="w-56 h-56 rounded-lg border border-border items-center justify-center">
+                <View className="w-56 h-56 rounded-md border border-border items-center justify-center">
                   <Text className="text-sm text-muted-foreground">Menunggu QR...</Text>
                 </View>
               )}

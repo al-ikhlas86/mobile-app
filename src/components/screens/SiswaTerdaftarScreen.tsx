@@ -112,9 +112,9 @@ export function SiswaTerdaftarScreen() {
   ];
 
   const header = (
-    <View style={{ gap: 12, marginBottom: 4 }}>
+    <View style={{ gap: 4 }}>
       {error ? (
-        <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3">
+        <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3">
           <Text className="text-sm text-red-600 dark:text-red-400">{error}</Text>
         </View>
       ) : null}
@@ -137,7 +137,7 @@ export function SiswaTerdaftarScreen() {
         ) : null}
       </Card>
 
-      <View className="flex-row items-center rounded-xl border border-border bg-card px-3" style={{ gap: 8 }}>
+      <View className="-mx-4 flex-row items-center border-y border-border bg-card px-4" style={{ gap: 8 }}>
         <Search size={16} color={colors.mutedForeground} />
         <TextInput
           value={cari}
@@ -156,7 +156,7 @@ export function SiswaTerdaftarScreen() {
             <Pressable
               key={c.key}
               onPress={() => setFilter(c.key)}
-              className={`px-3.5 py-1.5 rounded-full border ${aktif ? "bg-primary border-primary" : "bg-card border-border"}`}
+              className={`px-3.5 py-1.5 rounded-md border ${aktif ? "bg-primary border-primary" : "bg-card border-border"}`}
             >
               <Text className={`text-xs font-medium ${aktif ? "text-primary-foreground" : "text-foreground"}`}>
                 {c.label} <Text className={aktif ? "text-primary-foreground/80" : "text-muted-foreground"}>({c.jumlah})</Text>
@@ -171,13 +171,13 @@ export function SiswaTerdaftarScreen() {
   return (
     <FlatList
       className="flex-1 bg-background"
-      contentContainerStyle={{ padding: 16 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}
       ItemSeparatorComponent={Sela8}
       data={tampil}
       keyExtractor={(s) => String(s.id)}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
-      ListHeaderComponentStyle={{ marginBottom: 8 }}
+      ListHeaderComponentStyle={{ marginBottom: 4 }}
       ListHeaderComponent={header}
       ListEmptyComponent={
         <View className="items-center py-12">

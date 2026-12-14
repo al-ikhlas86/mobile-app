@@ -30,11 +30,11 @@ export function StatistikKontenScreen({ onNavigate }: { onNavigate: (screen: str
 
   if (loading) return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
   if (error || !data) {
-    return <View className="p-4 bg-background flex-1"><View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error || "Gagal memuat statistik."}</Text></View></View>;
+    return <View className="p-4 bg-background flex-1"><View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error || "Gagal memuat statistik."}</Text></View></View>;
   }
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 20 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Text className="text-xs text-muted-foreground">Statistik keterlibatan (suka + komentar) berita acara di unit Anda. Cuma berita yang sudah terbit yang dihitung keterlibatannya.</Text>
 
       <View className="flex-row flex-wrap gap-3">

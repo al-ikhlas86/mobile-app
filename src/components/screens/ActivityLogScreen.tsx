@@ -38,7 +38,7 @@ export function ActivityLogScreen() {
   }, [page]);
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Text className="text-xs text-muted-foreground">Riwayat aksi administratif sensitif (ganti role, hapus akun, ganti password, putus koneksi WA, dst).</Text>
       {loading ? (
         <Card padding="lg"><View className="items-center py-4"><ActivityIndicator color={colors.primary} /></View></Card>

@@ -52,7 +52,7 @@ export function BackupDatabaseScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background px-4 pt-5 gap-5">
+    <View className="flex-1 bg-background px-4 pt-2 gap-1">
       <Card padding="md">
         <View className="gap-2">
           <View className="flex-row items-center justify-between">
@@ -65,7 +65,7 @@ export function BackupDatabaseScreen() {
           </View>
         </View>
       </Card>
-      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+      {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
       <Card padding="lg">
         <View className="items-center py-4">
           <DatabaseBackup size={40} color={colors.mutedForeground} />

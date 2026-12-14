@@ -91,7 +91,7 @@ export function InfrastrukturScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 16 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Card padding="lg">
         <View className="flex-row items-start gap-3">
           <BookOpen size={20} color={colors.primary} />
@@ -100,7 +100,7 @@ export function InfrastrukturScreen() {
             <Text className="text-xs text-muted-foreground mt-1">
               Bagikan atau buka tautan ini di PC yang akan dipasangi aplikasi. Siapa pun bisa membukanya tanpa login, tombol Unduh selalu memberi versi terbaru, dan Anda tidak perlu memperbarui tautan manual.
             </Text>
-            <Text selectable className="bg-muted rounded-lg px-2.5 py-2 text-xs text-foreground mt-2" style={{ fontFamily: "monospace" }}>{data.halamanPublik}</Text>
+            <Text selectable className="bg-muted rounded-md px-2.5 py-2 text-xs text-foreground mt-2" style={{ fontFamily: "monospace" }}>{data.halamanPublik}</Text>
             <View className="flex-row flex-wrap gap-2 mt-2">
               <Button size="sm" variant="primary" onPress={() => void bagikan(data.halamanPublik)}><Share2 size={14} color="#fff" /> Bagikan tautan</Button>
               <Button size="sm" variant="outline" onPress={() => buka(data.halamanPublik)}><ExternalLink size={14} color={colors.foreground} /> Buka halaman</Button>

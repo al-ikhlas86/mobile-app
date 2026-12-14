@@ -29,12 +29,12 @@ const ROLES: { name: string; desc: string; auto?: string }[] = [
 export function RoleHakAksesScreen() {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 12 }}>
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
       <Text className="text-xs text-muted-foreground">Referensi peran yang tersedia di aplikasi ini. Untuk mengubah role akun pegawai, gunakan menu Manajemen Pengguna.</Text>
       {ROLES.map((r) => (
         <Card key={r.name} padding="md">
           <View className="flex-row items-start gap-3">
-            <View className="w-9 h-9 rounded-lg bg-purple-50 dark:bg-purple-900/10 items-center justify-center"><Shield size={16} color="#7c3aed" /></View>
+            <View className="w-9 h-9 rounded-md bg-purple-50 dark:bg-purple-900/10 items-center justify-center"><Shield size={16} color="#7c3aed" /></View>
             <View className="flex-1">
               <View className="flex-row items-center gap-2 flex-wrap">
                 <Text className="text-sm font-semibold text-foreground">{r.name}</Text>

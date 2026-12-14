@@ -33,7 +33,7 @@ export function ItemKelasHalaman({ item, studentCacheId, panelTugasAnda, onKemba
   const colors = useThemeColors();
   const Ikon = item.jenis === "tugas" ? ClipboardList : BookOpen;
   return (
-    <View className="rounded-2xl bg-card border border-border overflow-hidden">
+    <View className="-mx-4 bg-card border-y border-border overflow-hidden">
       <View className="flex-row items-center gap-1 px-2 py-2 border-b border-border">
         <Pressable onPress={onKembali} accessibilityLabel="Kembali ke daftar" hitSlop={8} className="p-2"><ArrowLeft size={20} color={colors.foreground} /></Pressable>
         <View className="flex-row items-center gap-1.5"><Ikon size={15} color={colors.mutedForeground} /><Text className="text-sm text-muted-foreground">{item.jenis === "tugas" ? "Tugas" : "Materi"}</Text></View>
@@ -49,8 +49,8 @@ export function ItemKelasHalaman({ item, studentCacheId, panelTugasAnda, onKemba
       {item.lampiran_filename ? (
         <View className="px-4 pb-4">
           <Text className="text-sm font-medium text-foreground mb-2">Lampiran</Text>
-          <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${item.lampiran_filename}`, { nama: item.lampiran_nama_asli })} accessibilityRole="link" className="flex-row items-center gap-3 rounded-xl border border-border px-3 py-3">
-            <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center"><FileText size={18} color={colors.primary} /></View>
+          <Pressable onPress={() => bukaBerkas(`${API_URL}/uploads/tugas/${item.lampiran_filename}`, { nama: item.lampiran_nama_asli })} accessibilityRole="link" className="flex-row items-center gap-3 rounded-md border border-border px-3 py-3">
+            <View className="w-9 h-9 rounded-md bg-primary/10 items-center justify-center"><FileText size={18} color={colors.primary} /></View>
             <View className="flex-1">
               <Text numberOfLines={1} className="text-sm text-foreground">{item.lampiran_nama_asli ?? "Lampiran"}</Text>
               {typeof item.lampiran_ukuran === "number" ? <Text className="text-xs text-muted-foreground">{ukuran(item.lampiran_ukuran)} · ketuk untuk membuka atau mengunduh</Text> : null}

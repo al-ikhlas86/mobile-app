@@ -235,7 +235,7 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
   }
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 20 }} bottomOffset={20}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
       {!isAlumni && (
         <Card padding="lg">
           <View className="flex-row items-center gap-1.5 mb-1">
@@ -274,7 +274,7 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
               <View>
                 <Text className="text-xs font-medium text-foreground mb-1.5">Lampiran Berkas (opsional)</Text>
                 {lampiran ? (
-                  <View className="flex-row items-center gap-2 bg-muted rounded-xl px-3 py-2.5">
+                  <View className="flex-row items-center gap-2 bg-muted rounded-md px-3 py-2.5">
                     <FileText size={16} color={colors.primary} />
                     <View className="flex-1">
                       <Text className="text-xs font-medium text-foreground" numberOfLines={1}>{lampiran.name}</Text>
@@ -285,7 +285,7 @@ export function GuruMateriScreen({ kunci, hanyaForm, onSelesai }: { kunci?: Kunc
                     </Pressable>
                   </View>
                 ) : (
-                  <Pressable onPress={pilihLampiran} className="flex-row items-center justify-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
+                  <Pressable onPress={pilihLampiran} className="flex-row items-center justify-center gap-2 border border-dashed border-border rounded-md px-3 py-3">
                     <Paperclip size={15} color={colors.mutedForeground} />
                     <Text className="text-xs text-muted-foreground">Pilih berkas (PDF/Word/PPT/Excel/gambar, maks {MAX_LAMPIRAN_MB} MB)</Text>
                   </Pressable>

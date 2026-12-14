@@ -77,6 +77,7 @@ import { api, refreshSessionFromServer, SESSION_EXPIRED_EVENT } from "../service
 import { initPushNotifications } from "../services/pushNotifications";
 import { resolveNavScreen, layarMilikStaf } from "../utils/navAlias";
 import { tangkapAnakDariParams } from "../services/anakTerpilihService";
+import { tataKotak } from "../components/ui/tataKotak";
 
 const Stack = createNativeStackNavigator();
 
@@ -452,7 +453,7 @@ export function RootNavigator() {
           tidak pernah py animasi ini dari awal). */}
       {/* freezeOnBlur: layar di bawah yang sedang ditutup layar lain (mis. seluruh MainTabs saat Kalender dibuka) tidak ikut di-render ulang
           sampai kembali terlihat - mengurangi beban render di HP lama. Tetap ter-mount, state aman. */}
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: "none", freezeOnBlur: true }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: "none", freezeOnBlur: true }} screenLayout={tataKotak}>
         {!session ? (
           <Stack.Screen name="login">
             {() => <LoginScreen onLogin={handleLogin} notice={sessionExpired ? "Sesi Anda berakhir - silakan masuk kembali." : undefined} />}

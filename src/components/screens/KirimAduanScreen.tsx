@@ -112,8 +112,8 @@ export function KirimAduanScreen() {
   const alreadySentToday = riwayat.some((r) => r.created_at.slice(0, 10) === getTodayLocal());
 
   return (
-    <ScrollView className="flex-1 bg-background px-4 pt-5" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 20 }}>
-      <ChildSwitcher children={children} activeId={activeChildId} onChange={setActiveChildId} />
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }}>
+      <View className="-mx-4"><ChildSwitcher children={children} activeId={activeChildId} onChange={setActiveChildId} /></View>
 
       <Card padding="lg">
         <View className="flex-row items-center gap-1.5 mb-1">
@@ -136,7 +136,7 @@ export function KirimAduanScreen() {
             </View>
             <View>
               <Text className="text-xs font-medium text-foreground mb-1.5">Lampiran Foto (opsional)</Text>
-              <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-xl px-3 py-3">
+              <Pressable onPress={handlePickFoto} className="flex-row items-center gap-2 border border-dashed border-border rounded-md px-3 py-3">
                 <Paperclip size={15} color={colors.mutedForeground} />
                 <Text className="text-sm text-muted-foreground flex-1" numberOfLines={1}>{foto ? foto.name : "Pilih file foto..."}</Text>
               </Pressable>

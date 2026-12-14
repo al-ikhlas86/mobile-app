@@ -19,7 +19,7 @@ interface Kartu {
   publik?: { tampil: boolean; foto: string | null };
   status_pengajuan?: "draf" | "menunggu" | "disetujui" | "ditolak"; catatan?: string | null;
 }
-const inputCls = "bg-input-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground";
+const inputCls = "bg-input-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground";
 const MAKS = 300;
 
 export function KartuProfilScreen() {
@@ -92,27 +92,27 @@ export function KartuProfilScreen() {
     : st === "disetujui" && (k.publik?.foto || k.pengajuan?.deskripsi) ? { ikon: <CheckCircle size={16} color="#166534" />, bg: "bg-green-50", tx: "text-green-800", teks: "Foto/deskripsi Anda sudah tayang di halaman Profil Yayasan website." } : null;
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background px-4 pt-4" contentContainerStyle={{ paddingBottom: 32 + insets.bottom, gap: 14 }} bottomOffset={20}>
-      <View className="bg-card border border-border rounded-2xl p-4">
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} bottomOffset={20}>
+      <View className="-mx-4 bg-card border-y border-border p-4">
         <Text className="text-sm text-foreground"><Text className="font-bold">Nama dan jabatan/status Anda sudah tampil otomatis</Text> di halaman <Text className="font-bold">Profil Yayasan</Text> website. Foto, mata pelajaran, dan deskripsi tampil setelah Anda mengisinya dan disetujui Pengelola Website. <Text className="font-bold">Nomor HP dan data pribadi lain tidak pernah tampil.</Text></Text>
       </View>
-      {info ? <View className={`${info.bg} rounded-2xl px-4 py-3 flex-row items-start gap-2`}>{info.ikon}<Text className={`text-sm flex-1 ${info.tx}`}>{info.teks}</Text></View> : null}
-      {pesan ? <View className={`${pesan.jenis === "ok" ? "bg-green-50" : "bg-red-50"} rounded-2xl px-4 py-3`}><Text className={`text-sm ${pesan.jenis === "ok" ? "text-green-800" : "text-red-700"}`}>{pesan.teks}</Text></View> : null}
+      {info ? <View className={`${info.bg} rounded-md px-4 py-3 flex-row items-start gap-2`}>{info.ikon}<Text className={`text-sm flex-1 ${info.tx}`}>{info.teks}</Text></View> : null}
+      {pesan ? <View className={`${pesan.jenis === "ok" ? "bg-green-50" : "bg-red-50"} rounded-md px-4 py-3`}><Text className={`text-sm ${pesan.jenis === "ok" ? "text-green-800" : "text-red-700"}`}>{pesan.teks}</Text></View> : null}
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="-mx-4 bg-card border-y border-border p-4 gap-4">
         <View className="gap-2">
           <Text className="text-lg font-semibold text-foreground">{k.nama}</Text>
-          <View className="flex-row flex-wrap gap-2">{(k.status ?? []).map((s) => <View key={s} className="bg-muted rounded-full px-3 py-1.5"><Text className="text-xs font-semibold text-foreground">{s}</Text></View>)}</View>
+          <View className="flex-row flex-wrap gap-2">{(k.status ?? []).map((s) => <View key={s} className="bg-muted rounded-md px-3 py-1.5"><Text className="text-xs font-semibold text-foreground">{s}</Text></View>)}</View>
           <Text className="text-xs text-muted-foreground">Status dihitung otomatis dari data sekolah (wali kelas, pendamping, kepala sekolah, kapasitas tambahan). Tidak bisa diubah di sini.</Text>
         </View>
 
         <View className="gap-1.5">
           <Text className="text-sm font-medium text-foreground">Foto</Text>
           <View className="flex-row items-center gap-3">
-            {foto ? <Image source={{ uri: foto }} className="w-20 h-28 rounded-lg bg-muted" resizeMode="cover" /> : <View className="w-20 h-28 rounded-lg border border-dashed border-border bg-muted items-center justify-center"><ImageIcon size={22} color={colors.mutedForeground} /></View>}
+            {foto ? <Image source={{ uri: foto }} className="w-20 h-28 rounded-md bg-muted" resizeMode="cover" /> : <View className="w-20 h-28 rounded-md border border-dashed border-border bg-muted items-center justify-center"><ImageIcon size={22} color={colors.mutedForeground} /></View>}
             <View className="flex-1 flex-row flex-wrap gap-2">
-              <Pressable onPress={() => void pilihFoto()} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl border border-border"><Upload size={14} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">{foto ? "Ganti foto" : "Pilih foto"}</Text></Pressable>
-              {foto ? <Pressable onPress={hapusFoto} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-xl border border-border"><Trash2 size={14} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">Hapus</Text></Pressable> : null}
+              <Pressable onPress={() => void pilihFoto()} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-md border border-border"><Upload size={14} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">{foto ? "Ganti foto" : "Pilih foto"}</Text></Pressable>
+              {foto ? <Pressable onPress={hapusFoto} disabled={sibuk} className="flex-row items-center gap-1.5 px-3 py-2 rounded-md border border-border"><Trash2 size={14} color={colors.foreground} /><Text className="text-sm font-medium text-foreground">Hapus</Text></Pressable> : null}
             </View>
           </View>
           <Text className="text-xs text-muted-foreground">Foto berpakaian rapi, wajah jelas, latar sederhana. Foto baru perlu disetujui sebelum tayang. Tanpa foto pun kartu Anda tetap tampil (dengan inisial).</Text>
@@ -130,12 +130,12 @@ export function KartuProfilScreen() {
           <Text className="text-xs text-muted-foreground text-right">{deskripsi.length}/{MAKS}</Text>
         </View>
 
-        <Pressable onPress={() => setTampil(!tampil)} accessibilityRole="checkbox" accessibilityState={{ checked: tampil }} className="flex-row items-start gap-3 border border-border rounded-xl p-4">
+        <Pressable onPress={() => setTampil(!tampil)} accessibilityRole="checkbox" accessibilityState={{ checked: tampil }} className="flex-row items-start gap-3 border border-border rounded-md p-4">
           {tampil ? <CheckSquare size={22} color="#16a34a" /> : <Square size={22} color="#9ca3af" />}
           <View className="flex-1 gap-0.5"><Text className="text-sm font-medium text-foreground">Tampilkan nama saya di halaman Profil Yayasan</Text><Text className="text-xs text-muted-foreground">Hilangkan centang kapan saja untuk menyembunyikan kartu Anda (langsung hilang dari website).</Text></View>
         </Pressable>
 
-        <Pressable onPress={() => void simpan()} disabled={sibuk || !berubah} className={`flex-row items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary ${sibuk || !berubah ? "opacity-50" : ""}`}>
+        <Pressable onPress={() => void simpan()} disabled={sibuk || !berubah} className={`flex-row items-center justify-center gap-2 px-4 py-3 rounded-md bg-primary ${sibuk || !berubah ? "opacity-50" : ""}`}>
           {sibuk ? <ActivityIndicator size="small" color={colors.primaryForeground} /> : <Save size={16} color={colors.primaryForeground} />}
           <Text className="text-sm font-semibold text-primary-foreground">{sibuk ? "Menyimpan..." : "Simpan"}</Text>
         </Pressable>

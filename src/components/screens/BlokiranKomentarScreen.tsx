@@ -44,7 +44,7 @@ export function BlokiranKomentarScreen() {
       ListHeaderComponent={
         <View className="mb-4 gap-3">
           <Text className="text-xs text-muted-foreground">Akun di bawah ini diblokir dari memberi komentar baru di Berita Acara manapun (blokir global, bukan per-berita). Komentar lama mereka TIDAK ikut terhapus.</Text>
-          {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
+          {error ? <View className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-md px-4 py-3"><Text className="text-sm text-red-600 dark:text-red-400">{error}</Text></View> : null}
         </View>
       }
       data={items}
@@ -64,7 +64,7 @@ export function BlokiranKomentarScreen() {
               <Text className="text-xs text-muted-foreground">{item.username}</Text>
               <Text className="text-xs text-muted-foreground mt-0.5">Diblokir oleh {item.blocked_by_name} · {formatDate(item.created_at)}</Text>
             </View>
-            <Pressable onPress={() => handleUnblock(item.user_id)} className={`px-3 py-1.5 rounded-full ${confirmId === item.user_id ? "bg-red-100 dark:bg-red-900/20" : "bg-muted"}`}>
+            <Pressable onPress={() => handleUnblock(item.user_id)} className={`px-3 py-1.5 rounded-md ${confirmId === item.user_id ? "bg-red-100 dark:bg-red-900/20" : "bg-muted"}`}>
               <Text className={`text-xs font-medium ${confirmId === item.user_id ? "text-red-600 dark:text-red-400" : "text-foreground"}`}>{confirmId === item.user_id ? "Yakin?" : "Buka Blokir"}</Text>
             </Pressable>
           </View>
