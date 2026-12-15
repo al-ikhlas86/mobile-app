@@ -28,14 +28,18 @@ import {
   type Acuan, type HasilKirim,
 } from "../../utils/cincinWajah";
 import { segar } from "../../services/simpananData";
+import { denganBatasWaktu } from "../../utils/potret";
 
 interface Props {
   onNavigate: (screen: string, params?: Record<string, unknown>) => void;
   target?: "self" | "child";
 }
 
-const ANALYZE_INTERVAL_MS = 100; // putaran berikut menunggu yang sebelumnya selesai (terbangRef), jadi praktis secepat kamera + server
-const HOLD_MS = 500;       // fase hadap lurus: posisi pas harus bertahan sekian ms sebelum foto depan diambil
+const ANALYZE_INTERVAL_MS = 100; // putaran berikut menunggu yang sebelumnya selesai (kunciRef), jadi praktis secepat kamera + server
+const HOLD_MS = 500;
+const BATAS_POTRET_MS = 6000; // satu jepretan yang tak kunjung selesai dilepas
+const KAMERA_MACET_MS = 5000; // selama ini tanpa satu foto pun = kamera dibuka ulang
+const TUNGGU_SIAP_MS = 4000;  // cadangan bila onCameraReady tak pernah datang       // fase hadap lurus: posisi pas harus bertahan sekian ms sebelum foto depan diambil
 const LEBAR_FRAME = 640;       // frame analisis/foto: cukup untuk deteksi 640 px server dan lebih ringan daripada 800
 type Fase = "lurus" | "putar";
 // Tanda yaw hasil kalibrasi (1 = foto sudah dicerminkan seperti pratinjau, -1 = foto mentah). Diingat selama proses aplikasi hidup.
@@ -103,8 +107,13 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   const [activeChildId, setActiveChildId] = useState<number | null>(null);
 
   const cameraRef = useRef<CameraView>(null);
-  const terbangRef = useRef(0);   // analisis yang sedang berjalan (maksimal 2)
-  const memotretRef = useRef(false); // kamera hanya boleh memotret satu per satu
+  // Kunci per sesi kamera (objek baru tiap dibuka): kamera memotret satu per satu, maksimal 2 analisis berjalan.
+  const kunciRef = useRef({ memotret: false, terbang: 0 });
+  // Foto pertama baru diminta setelah kamera menyatakan siap: diminta lebih awal, expo-camera tidak pernah menjawabnya.
+  const [kameraSiap, setKameraSiap] = useState(false);
+  const [kameraKe, setKameraKe] = useState(0); // naik = tampilan kamera dibuat ulang
+  const gagalSejakRef = useRef(0);
+  const sambungUlangRef = useRef(0);
   const frameUkuranRef = useRef({ w: 0, h: 0 });
   const penahanRef = useRef(new PenahanPosisi(HOLD_MS));
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -204,6 +213,10 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     ubahStatus("idle", "Posisikan wajah di dalam lingkaran");
     setIsiHold(0);
     sesiRef.current += 1;
+    kunciRef.current = { memotret: false, terbang: 0 };
+    gagalSejakRef.current = 0;
+    sambungUlangRef.current = 0;
+    setKameraSiap(false);
     faseRef.current = "lurus";
     setFase("lurus");
     acuanRef.current = null;
@@ -234,6 +247,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     memeriksaRef.current = false;
     antreanRef.current?.matikan(); // dibatalkan: foto yang masih antre tidak dikirim
     setCameraActive(false);
+    setKameraSiap(false);
     setStarting(false);
     penahanRef.current.reset();
     setIsiHold(0);
@@ -245,13 +259,13 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     if (!cameraRef.current) return null;
     try {
       // shutterSound:false - dipanggil berulang selama auto-scan, bunyi jepret mengganggu.
-      const photo = await cameraRef.current.takePictureAsync({ skipProcessing: true, shutterSound: false });
+      const photo = await denganBatasWaktu(cameraRef.current.takePictureAsync({ skipProcessing: true, shutterSound: false }), BATAS_POTRET_MS);
       if (!photo?.uri) return null;
-      const manipulated = await ImageManipulator.manipulateAsync(
+      const manipulated = await denganBatasWaktu(ImageManipulator.manipulateAsync(
         photo.uri,
         [{ resize: { width: LEBAR_FRAME } }],
         { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG, base64: true }
-      );
+      ), BATAS_POTRET_MS);
       frameUkuranRef.current = { w: manipulated.width, h: manipulated.height };
       return manipulated.base64 ? `data:image/jpeg;base64,${manipulated.base64}` : null;
     } catch {
@@ -317,17 +331,37 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
 
   // Polling otomatis - logika sama dgn versi web (lihat komentar di sana), ditambah kalibrasi tanda yaw sekali per proses aplikasi.
   useEffect(() => {
-    if (!cameraActive) return;
+    if (!cameraActive || kameraSiap) return;
+    const t = setTimeout(() => setKameraSiap(true), TUNGGU_SIAP_MS);
+    return () => clearTimeout(t);
+  }, [cameraActive, kameraSiap, kameraKe]);
+
+  useEffect(() => {
+    if (!cameraActive || !kameraSiap) return;
     const sesi = sesiRef.current;
+    const kunci = kunciRef.current;
     intervalRef.current = setInterval(async () => {
-      if (memotretRef.current || terbangRef.current >= 2) return;
+      if (kunci.memotret || kunci.terbang >= 2) return;
       if (memeriksaRef.current || Date.now() < jedaRef.current) return;
       if (faseRef.current === "putar" && pelacakRef.current.semuaSelesai()) return; // semua arah tertangkap: tinggal menunggu antrean
-      terbangRef.current += 1;
+      kunci.terbang += 1;
       try {
-        memotretRef.current = true;
-        const frame = await captureFrame().finally(() => { memotretRef.current = false; });
-        if (!frame) return;
+        kunci.memotret = true;
+        const mulai = Date.now();
+        const frame = await captureFrame().finally(() => { kunci.memotret = false; });
+        if (sesi !== sesiRef.current) return;
+        if (!frame) {
+          // Gagal memotret tidak boleh diam: beri tahu, dan bila berlanjut buat ulang kameranya.
+          if (!gagalSejakRef.current) gagalSejakRef.current = mulai;
+          if (Date.now() - gagalSejakRef.current < KAMERA_MACET_MS) return;
+          gagalSejakRef.current = 0;
+          sambungUlangRef.current += 1;
+          ubahStatus("error", sambungUlangRef.current > 2 ? "Kamera tidak merespons. Tutup aplikasi lalu buka lagi" : "Kamera belum merespons, menyambung ulang...", 4000);
+          setKameraSiap(false);
+          setKameraKe((k) => k + 1);
+          return;
+        }
+        gagalSejakRef.current = 0;
         const res = await api.faceAnalyze(frame);
         if (sesi !== sesiRef.current) return;
         const data = res.data;
@@ -432,11 +466,11 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
         if (berikut >= 0) ubahStatus("ok", ARAH[berikut].perintah);
         else ubahStatus("ok", "Lengkap! Menyimpan...", 60000);
       } finally {
-        terbangRef.current -= 1;
+        kunci.terbang -= 1;
       }
     }, ANALYZE_INTERVAL_MS);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [cameraActive, captureFrame, ubahStatus]);
+  }, [cameraActive, kameraSiap, captureFrame, ubahStatus]);
 
   if (loading) {
     return <View className="flex-1 items-center justify-center bg-background"><ActivityIndicator color={colors.primary} /></View>;
@@ -481,7 +515,17 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
           }}
         >
           {/* animateShutter=false - akar masalah layar "kedip-kedip": expo-camera menyalakan animasi kilat tiap takePictureAsync(). */}
-          {cameraActive && <CameraView ref={cameraRef} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} facing="front" animateShutter={false} />}
+          {cameraActive && (
+            <CameraView
+              key={kameraKe}
+              ref={cameraRef}
+              style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+              facing="front"
+              animateShutter={false}
+              onCameraReady={() => setKameraSiap(true)}
+              onMountError={() => ubahStatus("error", "Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakai kamera", 5000)}
+            />
+          )}
           {w > 0 && (
             <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", top: 0, left: 0 }} pointerEvents="none">
               <Defs>

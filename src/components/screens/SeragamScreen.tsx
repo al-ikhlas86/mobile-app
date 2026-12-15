@@ -14,6 +14,7 @@ import {
 } from "../../utils/seragam";
 import { PanelGeser, TabRata, Halaman } from "../ui/PanelGeser";
 import { GayaRata } from "../ui/GayaRata";
+import { tinggiTombolSistem } from "../ui/AreaAman";
 
 const WARNA_STATUS = {
   menunggu: { box: "bg-amber-100 dark:bg-amber-900/30", txt: "text-amber-700 dark:text-amber-300" },
@@ -36,7 +37,7 @@ function Lembar({ judul, onTutup, children }: { judul: string; onTutup: () => vo
             <Text className="text-base font-bold text-foreground flex-1">{judul}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Tutup" hitSlop={10} onPress={onTutup}><X size={20} color={colors.mutedForeground} /></Pressable>
           </View>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}>{children}</ScrollView>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 + tinggiTombolSistem() }}>{children}</ScrollView>
         </View>
       </View>
     </Modal>

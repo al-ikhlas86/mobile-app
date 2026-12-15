@@ -16,6 +16,7 @@ import { api, type ScanLokasi } from "../../services/api";
 import { getActiveSession } from "../../services/authService";
 import { useThemeColors } from "../../context/ThemeContext";
 import { segar } from "../../services/simpananData";
+import { denganBatasWaktu } from "../../utils/potret";
 
 type Mode = "qr" | "wajah";
 interface Hasil { ok: boolean; teks: string; sejak: number }
@@ -24,6 +25,7 @@ interface Riwayat { id: number; scanned_at: string; tipe: string; titik: string;
 const POLA_TITIK = /^(KLS|CHK)-\d{1,9}-\d{1,5}-[0-9a-f]{12}$/;
 const JEDA_WAJAH_MS = 1800; // takePictureAsync lebih berat dari snapshot web
 const JEDA_QR_SAMA_MS = 6000;
+const BATAS_POTRET_MS = 8000; // tanpa batas, satu jepretan yang hilang mengunci pindai wajah DAN QR
 
 export function ScanScreen() {
   const colors = useThemeColors();
@@ -105,7 +107,7 @@ export function ScanScreen() {
       if (!lok) { setHasil({ ok: false, teks: galatLokasi || "Menunggu lokasi GPS...", sejak: Date.now() }); return; }
       sibukRef.current = true; setSibuk(true);
       try {
-        const foto = await kameraRef.current.takePictureAsync({ skipProcessing: true, shutterSound: false });
+        const foto = await denganBatasWaktu(kameraRef.current.takePictureAsync({ skipProcessing: true, shutterSound: false }), BATAS_POTRET_MS);
         if (!foto?.uri) return;
         const kecil = await ImageManipulator.manipulateAsync(foto.uri, [{ resize: { width: 800 } }], { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG, base64: true });
         if (!kecil.base64) return;
