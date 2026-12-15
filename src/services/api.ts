@@ -693,7 +693,6 @@ export const api = {
   // "Siswa Terdaftar" (2026-09-05, W10) - wali kelas lihat status
   // pengenalan wajah siswa KELASNYA SENDIRI (scoping dijamin backend).
   faceClassStatus: () => authedFetch("/api/face/class-status"),
-  faceAnalyze: (imageBase64: string) => authedFetch("/api/face/analyze", { method: "POST", body: JSON.stringify({ image_base64: imageBase64 }) }),
   // `cincin` = parameter pendaftaran cincin arah (cermin_foto, ref_yaw, ref_pitch, terakhir); tanpa itu server memakai aturan sudut lama.
   faceEnrollSample: (angle: string, sampleIndex: number, imageBase64: string, cincin?: ParamCincin) =>
     authedFetch("/api/face/enroll-sample", { method: "POST", body: JSON.stringify({ angle, sample_index: sampleIndex, image_base64: imageBase64, ...cincin }) }),
