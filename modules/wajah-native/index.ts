@@ -11,10 +11,12 @@ export interface BingkaiWajah extends AnalisisWajah {
   frame_h: number;
   face_detected: boolean;
   face_count: number;
+  /** Time the phone spent on this frame. */
+  ms: number;
 }
 
 export interface KameraWajahRef {
-  /** JPEG data URL (640 px wide, upright, not mirrored) of that frame. */
+  /** JPEG data URL (480 x 640, upright, not mirrored) of that frame. */
   ambilFoto(n: number): Promise<string>;
 }
 

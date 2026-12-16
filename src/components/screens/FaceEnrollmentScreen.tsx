@@ -14,7 +14,7 @@ import React, { useEffect, useRef, useState, useCallback, useLayoutEffect } from
 import { View, Text, ActivityIndicator, Animated, Vibration, Pressable } from "react-native";
 import { useCameraPermissions } from "expo-camera";
 import KameraWajah, { type BingkaiWajah, type KameraWajahRef } from "../../../modules/wajah-native";
-import Svg, { Defs, Mask, Rect, Circle as SvgCircle, Path } from "react-native-svg";
+import Svg, { Circle as SvgCircle, Path } from "react-native-svg";
 import { CheckCircle2, Camera, AlertCircle, ScanFace, X } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
@@ -80,6 +80,17 @@ function bangunCincin(cx: number, cy: number, r: number, pelacak: PelacakArah, f
   return { semua: semua.join(""), lit: lit.join(""), target: target.join(""), normal: normal.join("") };
 }
 
+/** Lapisan gelap di luar lingkaran: digambar sekali, tidak ikut digambar ulang saat cincin berubah (HP lama). */
+const LapisanGelap = React.memo(function LapisanGelap({ w, h, cx, cy, r }: { w: number; h: number; cx: number; cy: number; r: number }) {
+  return (
+    <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", top: 0, left: 0 }} pointerEvents="none">
+      <Path d={`M0 0H${w}V${h}H0ZM${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`} fill="rgba(0,0,0,0.6)" fillRule="evenodd" />
+      {/* Garis tebal gelap di bawah garis berwarna: tetap terbaca di latar yang sangat terang maupun gelap. */}
+      <SvgCircle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth="7" />
+    </Svg>
+  );
+});
+
 export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" }: Props) {
   const colors = useThemeColors();
   const isChild = target === "child";
@@ -105,6 +116,20 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   const [activeChildId, setActiveChildId] = useState<number | null>(null);
 
   const kameraRef = useRef<KameraWajahRef>(null);
+  // Angka untuk menilai HP lambat: tekan lama judul di layar pindai. Tidak tampil bagi pengguna biasa.
+  const ukurRef = useRef({ n: 0, ms: 0 });
+  const [angka, setAngka] = useState<string | null>(null);
+  const tampilAngka = angka !== null;
+  useEffect(() => {
+    if (!cameraActive || !tampilAngka) return;
+    ukurRef.current = { n: 0, ms: 0 };
+    const t = setInterval(() => {
+      const { n, ms } = ukurRef.current;
+      ukurRef.current = { n: 0, ms: 0 };
+      setAngka(`${n} bacaan/dtk · ${n ? Math.round(ms / n) : 0} ms`);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [cameraActive, tampilAngka]);
   const [kameraKe, setKameraKe] = useState(0); // naik = tampilan kamera dibuat ulang
   const bacaanTerakhirRef = useRef(0);
   const masalahSejakRef = useRef(0);
@@ -363,6 +388,8 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
   /** Dipanggil kamera untuk tiap bacaan (~15 kali per detik). */
   function saatBacaan(data: BingkaiWajah) {
     bacaanTerakhirRef.current = Date.now();
+    ukurRef.current.n += 1;
+    ukurRef.current.ms += data.ms;
     if (memeriksaRef.current || Date.now() < jedaRef.current) return;
     const pelacak = pelacakRef.current;
     const putar = faseRef.current === "putar";
@@ -435,7 +462,7 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
     return (
       <View className="flex-1 bg-background" style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 12 }}>
         <View className="flex-row items-center" style={{ gap: 12 }}>
-          <Text className="flex-1 text-sm text-foreground">
+          <Text className="flex-1 text-sm text-foreground" onLongPress={() => setAngka((a) => (a === null ? "mengukur..." : null))}>
             {fase === "lurus"
               ? <><Text className="font-bold">Langkah 1</Text><Text className="text-muted-foreground"> · hadap lurus ke kamera</Text></>
               : <><Text className="font-bold">{selesaiArah} dari {JUMLAH_ARAH} arah</Text><Text className="text-muted-foreground"> · putar kepala</Text></>}
@@ -463,17 +490,9 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
               onGagal={(e) => { bacaanTerakhirRef.current = Date.now(); ubahStatus("warn", e.nativeEvent.pesan); }}
             />
           )}
+          {w > 0 && <LapisanGelap w={w} h={h} cx={cx} cy={cy} r={r} />}
           {w > 0 && (
             <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", top: 0, left: 0 }} pointerEvents="none">
-              <Defs>
-                <Mask id="fe-lingkar-mask">
-                  <Rect width={w} height={h} fill="white" />
-                  <SvgCircle cx={cx} cy={cy} r={r} fill="black" />
-                </Mask>
-              </Defs>
-              <Rect width={w} height={h} fill="rgba(0,0,0,0.6)" mask="url(#fe-lingkar-mask)" />
-              {/* Garis tebal gelap di bawah garis berwarna: tetap terbaca di latar yang sangat terang maupun gelap. */}
-              <SvgCircle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth="7" />
               <SvgCircle cx={cx} cy={cy} r={r} fill="none" stroke={warna} strokeWidth="3.5" />
               {fase === "lurus" && isiHold > 0 && (
                 <SvgCircle cx={cx} cy={cy} r={r} fill="none" stroke="#22c55e" strokeWidth="4.5" strokeLinecap="round" strokeDasharray={`${keliling * isiHold} ${keliling}`} transform={`rotate(-90 ${cx} ${cy})`} />
@@ -502,6 +521,8 @@ export function FaceEnrollmentScreen({ onNavigate: _onNavigate, target = "self" 
             </View>
           )}
         </View>
+
+        {angka !== null && <Text className="text-xs text-center text-muted-foreground">{angka}</Text>}
 
         {/* Petunjuk satu kalimat */}
         <View className="w-full self-center items-center" style={{ maxWidth: 384, gap: 8 }}>
