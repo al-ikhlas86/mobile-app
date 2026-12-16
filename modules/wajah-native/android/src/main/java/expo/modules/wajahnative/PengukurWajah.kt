@@ -12,7 +12,7 @@ internal fun buatDetektor(): FaceDetector = FaceDetection.getClient(
   FaceDetectorOptions.Builder()
     .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
     .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
-    .setMinFaceSize(0.25f)
+    .setMinFaceSize(0.2f) // higher values lose faces that look down
     .build()
 )
 
