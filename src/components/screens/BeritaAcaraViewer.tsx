@@ -29,7 +29,7 @@ interface BeritaDetail {
   likes_count: number; liked_by_me: boolean; blocked_from_commenting: boolean;
 }
 interface CommentItem {
-  id: number; comment: string; parent_comment_id: number | null; created_at: string; user_id: number; full_name: string; avatar_url: string | null;
+  id: number; comment: string; parent_comment_id: number | null; created_at: string; user_id: number; full_name: string; avatar_url: string | null; avatar_mini?: string | null;
   likes_count: number; liked_by_me: boolean; is_edited: boolean; report_count?: number;
 }
 
@@ -48,7 +48,7 @@ function CommentRow({ comment, canModerate, editing, onReply, onLike, onMenu, on
   onReply: () => void; onLike: () => void; onMenu: () => void; onEdit: (newText: string) => void; onCancelEdit: () => void;
 }) {
   const colors = useThemeColors();
-  const avatar = resolveGambarKecil(comment.avatar_url, 64);
+  const avatar = comment.avatar_mini ?? resolveGambarKecil(comment.avatar_url, 64);
   // Reload gambar otomatis begitu online kembali (2026-09-05, W4E).
   const reloadGen = useImageReloadGeneration();
   const [draft, setDraft] = useState(comment.comment);
