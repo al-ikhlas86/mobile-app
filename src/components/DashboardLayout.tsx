@@ -5,7 +5,7 @@ import { CalendarDays, CalendarClock, Bell, Sun, Moon } from "lucide-react-nativ
 import { useTheme } from "../context/ThemeContext";
 import { useAccountSwitcher } from "../context/AccountSwitcherContext";
 import { getActiveSession } from "../services/authService";
-import { resolveAvatarUrl } from "../services/api";
+import { resolveGambarKecil } from "../services/api";
 import { getViewingYear, useViewingYearTick } from "../services/viewingYearService";
 import { useUnreadNotificationCount } from "../hooks/useUnreadNotificationCount";
 
@@ -36,7 +36,7 @@ export function DashboardLayout({ name, roleLabel, date, unitLabel, children, on
   const navigation = useNavigation<any>();
   const { open: openSwitcher } = useAccountSwitcher();
   const session = getActiveSession();
-  const avatarUrl = resolveAvatarUrl(session?.avatarUrl ?? null);
+  const avatarUrl = resolveGambarKecil(session?.avatarUrl ?? null, 128);
   // Badge "sedang melihat tahun X" (2026-09-04, Fase 4) - murni indikator,
   // TIDAK py aksi cepat sendiri (dipakai lintas banyak dashboard, lihat
   // catatan lengkap di versi webview DashboardLayout.tsx soal kenapa baca

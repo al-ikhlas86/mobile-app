@@ -13,7 +13,7 @@ import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Calendar, User, ImageIcon, Tag, Link2, X, Heart, MessageCircle, Send, Ban, Reply, Copy, Flag, EyeOff, Trash2, Pencil, ChevronDown, Check } from "lucide-react-native";
-import { api, resolveAvatarUrl } from "../../services/api";
+import { api, resolveAvatarUrl, resolveGambarKecil } from "../../services/api";
 import { GambarFokus } from "../ui/GambarFokus";
 import { bukaBerkas } from "../../services/bukaBerkas";
 import { bacaFokus } from "../../utils/fokusGambar";
@@ -48,7 +48,7 @@ function CommentRow({ comment, canModerate, editing, onReply, onLike, onMenu, on
   onReply: () => void; onLike: () => void; onMenu: () => void; onEdit: (newText: string) => void; onCancelEdit: () => void;
 }) {
   const colors = useThemeColors();
-  const avatar = resolveAvatarUrl(comment.avatar_url);
+  const avatar = resolveGambarKecil(comment.avatar_url, 64);
   // Reload gambar otomatis begitu online kembali (2026-09-05, W4E).
   const reloadGen = useImageReloadGeneration();
   const [draft, setDraft] = useState(comment.comment);
@@ -115,7 +115,7 @@ function LembarBawah({ judul, onTutup, children }: { judul: string; onTutup: () 
 }
 
 function AvatarKecil({ akun, ukuran = 36 }: { akun: SavedAccount; ukuran?: number }) {
-  const url = resolveAvatarUrl(akun.avatarUrl);
+  const url = resolveGambarKecil(akun.avatarUrl, 128);
   return (
     <View className="rounded-full bg-secondary items-center justify-center overflow-hidden" style={{ width: ukuran, height: ukuran }}>
       {url ? <Image source={{ uri: url }} style={{ width: ukuran, height: ukuran }} /> : <Text className="text-[11px] font-bold text-foreground">{akun.avatarInitials}</Text>}
@@ -300,7 +300,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
     <KeyboardAwareScrollView className="flex-1 bg-card" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} bottomOffset={20}>
       {thumbnail ? (
         <Pressable onPress={() => bukaBerkas(resolveAvatarUrl(thumbnail.url) ?? "")}>
-          <GambarFokus key={reloadGen} uri={resolveAvatarUrl(thumbnail.url) ?? ""} fokus={bacaFokus(thumbnail)} className="w-full h-52" />
+          <GambarFokus key={reloadGen} uri={resolveGambarKecil(thumbnail.url, 800) ?? ""} fokus={bacaFokus(thumbnail)} className="w-full h-52" />
         </Pressable>
       ) : (
         <View className="w-full h-40 bg-primary/10 items-center justify-center"><ImageIcon size={40} color={colors.primary} /></View>
@@ -344,7 +344,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
             <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
               {activityImages.map((img) => (
                 <Pressable key={img.id} onPress={() => bukaBerkas(resolveAvatarUrl(img.url) ?? "")} className="mr-2">
-                  <Image key={reloadGen} source={{ uri: resolveAvatarUrl(img.url) ?? undefined }} className="w-40 h-40 rounded-md" resizeMode="cover" />
+                  <Image key={reloadGen} source={{ uri: resolveGambarKecil(img.url, 480) ?? undefined }} className="w-40 h-40 rounded-md" resizeMode="cover" />
                 </Pressable>
               ))}
             </ScrollView>

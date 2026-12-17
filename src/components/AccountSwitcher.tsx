@@ -3,7 +3,7 @@ import { View, Text, Image, Pressable, FlatList } from "react-native";
 import { Sela4 } from "./ui/Sela";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Plus, Check, X, Trash2 } from "lucide-react-native";
-import { resolveAvatarUrl } from "../services/api";
+import { resolveGambarKecil } from "../services/api";
 import { daftarAkunGantiAkun, jenisAkun, type SavedAccount } from "../services/authService";
 import { useThemeColors } from "../context/ThemeContext";
 
@@ -53,7 +53,7 @@ export function AccountSwitcher({ visible, currentAccountId, savedAccounts, onSw
             ItemSeparatorComponent={Sela4}
             renderItem={({ item }) => {
               const isCurrent = item.id === currentAccountId;
-              const avatar = resolveAvatarUrl(item.avatarUrl);
+              const avatar = resolveGambarKecil(item.avatarUrl, 128);
               return (
                 <View className="flex-row items-center gap-3 px-2 py-2.5 rounded-xl">
                   <Pressable onPress={() => onSwitch(item.id)} className="flex-1 flex-row items-center gap-3">

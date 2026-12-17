@@ -36,6 +36,13 @@ export function resolveAvatarUrl(url: string | null | undefined): string | null 
   return `${API_URL}${path}`;
 }
 
+/** Varian kecil dari server (?w=64|128 foto profil, ?w=480|800 foto berita): URL yang sama dengan daftar, jadi sudah ada di cache gambar HP. */
+export function resolveGambarKecil(url: string | null | undefined, lebar: 64 | 128 | 480 | 800): string | null {
+  const penuh = resolveAvatarUrl(url);
+  if (!penuh || !/\/uploads\/(avatars|berita-acara)\/[^?]+$/.test(penuh)) return penuh;
+  return `${penuh}?w=${lebar}`;
+}
+
 export interface BerandaPreferensi {
   hiddenMenu: string[];
   menuOrder: string[];
