@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Directory, File, Paths } from "expo-file-system";
 import { getContentUriAsync } from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { Download, Share2, X } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, Download, Share2, X } from "lucide-react-native";
 import BerkasNative from "../../modules/berkas-native";
-import { PERISTIWA_BUKA_BERKAS, ekstensiDari, type PermintaanBerkas } from "../services/bukaBerkas";
+import { PERISTIWA_BUKA_BERKAS, ekstensiDari, namaAman, type PermintaanBerkas } from "../services/bukaBerkas";
 
 // Penampil berkas (2026-12-14). Dipasang SEKALI di App.tsx, dipanggil lewat bukaBerkas(url). Polanya seperti WhatsApp:
 // - Gambar: tampil di dalam aplikasi; cubit untuk memperbesar, geser saat diperbesar, ketuk dua kali. Tombol Simpan / Bagikan.
@@ -97,7 +97,7 @@ export function PratinjauBerkas() {
   return (
     <View className="absolute inset-0" style={{ zIndex: 800, elevation: 800 }}>
       {permintaan.jenis === "gambar" ? (
-        <View className="flex-1 bg-black"><PenampilGambar p={permintaan} onTutup={tutup} /></View>
+        <View className="flex-1 bg-black"><GaleriGambar p={permintaan} onTutup={tutup} /></View>
       ) : (
         <BukaDokumen p={permintaan} onTutup={tutup} />
       )}
@@ -105,7 +105,26 @@ export function PratinjauBerkas() {
   );
 }
 
-interface PropPenampil { p: PermintaanBerkas; onTutup: () => void }
+interface PropPenampil { p: PermintaanBerkas; onTutup: () => void; onGeser?: (arah: 1 | -1) => void; posisi?: string }
+
+/** Satu atau banyak foto: bila ada galeri, geser kiri/kanan (saat tidak diperbesar) atau tombol panah pindah foto. */
+function GaleriGambar({ p, onTutup }: { p: PermintaanBerkas; onTutup: () => void }) {
+  const daftar = p.galeri && p.galeri.length > 1 ? p.galeri : null;
+  const [i, setI] = useState(() => Math.max(0, daftar?.indexOf(p.url) ?? 0));
+  const geser = useCallback((arah: 1 | -1) => { if (daftar) setI((x) => (x + arah + daftar.length) % daftar.length); }, [daftar]);
+  if (!daftar) return <PenampilGambar p={p} onTutup={onTutup} />;
+  const url = daftar[i];
+  const tetangga = [daftar[(i + 1) % daftar.length], daftar[(i - 1 + daftar.length) % daftar.length]];
+  return (
+    <>
+      <PenampilGambar key={url} p={{ ...p, url, nama: namaAman(url) }} onTutup={onTutup} onGeser={geser} posisi={`${i + 1} / ${daftar.length}`} />
+      {/* Foto tetangga dimuat lebih dulu (tersembunyi) supaya pindah foto langsung tampil. */}
+      <View pointerEvents="none" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}>
+        {tetangga.map((t) => <Image key={t} source={{ uri: t }} style={{ width: 1, height: 1 }} />)}
+      </View>
+    </>
+  );
+}
 
 function TombolBulat({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   return (
@@ -126,7 +145,7 @@ function Kepala({ judul, onTutup, children }: { judul: string; onTutup: () => vo
   );
 }
 
-function PenampilGambar({ p, onTutup }: PropPenampil) {
+function PenampilGambar({ p, onTutup, onGeser, posisi }: PropPenampil) {
   // Tampil langsung dari server; diunduh (sekali) hanya bila disimpan/dibagikan.
   const janji = useRef<Promise<File> | null>(null);
   const ambil = () => (janji.current ??= unduh(p).catch((e) => { janji.current = null; throw e; }));
@@ -135,11 +154,17 @@ function PenampilGambar({ p, onTutup }: PropPenampil) {
   const lakukan = (aksi: (f: File, nama: string) => Promise<void>) => () => { ambil().then((f) => aksi(f, p.nama)).catch(gagalUnduh); };
   return (
     <>
-      <Kepala judul={p.nama} onTutup={onTutup}>
+      <Kepala judul={posisi ?? p.nama} onTutup={onTutup}>
         <TombolBulat label="Simpan" onPress={lakukan(simpan)}><Download size={18} color="#fff" /></TombolBulat>
         <TombolBulat label="Bagikan" onPress={lakukan(bagikan)}><Share2 size={18} color="#fff" /></TombolBulat>
       </Kepala>
-      <KanvasZoom source={{ uri: p.url, headers: p.headers }} onSelesai={() => setMemuat(false)} onGagal={() => setGagal(true)} />
+      <KanvasZoom source={{ uri: p.url, headers: p.headers }} onSelesai={() => setMemuat(false)} onGagal={() => setGagal(true)} onGeser={onGeser} />
+      {onGeser ? (
+        <>
+          <Pressable onPress={() => onGeser(-1)} accessibilityRole="button" accessibilityLabel="Foto sebelumnya" className="absolute left-2 w-10 h-10 rounded-full bg-white/20 items-center justify-center" style={{ top: "50%", marginTop: -20 }}><ChevronLeft size={22} color="#fff" /></Pressable>
+          <Pressable onPress={() => onGeser(1)} accessibilityRole="button" accessibilityLabel="Foto berikutnya" className="absolute right-2 w-10 h-10 rounded-full bg-white/20 items-center justify-center" style={{ top: "50%", marginTop: -20 }}><ChevronRight size={22} color="#fff" /></Pressable>
+        </>
+      ) : null}
       {memuat && !gagal ? <View pointerEvents="none" className="absolute inset-0 items-center justify-center"><ActivityIndicator color="#fff" /></View> : null}
       {gagal ? <View pointerEvents="none" className="absolute inset-0 items-center justify-center px-8"><Text className="text-center text-sm text-white">Gambar tidak bisa dimuat. Periksa koneksi internet lalu coba lagi.</Text></View> : null}
     </>
@@ -171,7 +196,7 @@ function BukaDokumen({ p, onTutup }: PropPenampil) {
 }
 
 /** Gambar yang bisa dicubit/digeser. PanResponder + Animated (tanpa worklet). */
-function KanvasZoom({ source, onSelesai, onGagal }: { source: ImageURISource; onSelesai?: () => void; onGagal?: () => void }) {
+function KanvasZoom({ source, onSelesai, onGagal, onGeser }: { source: ImageURISource; onSelesai?: () => void; onGagal?: () => void; onGeser?: (arah: 1 | -1) => void }) {
   const skala = useRef(new Animated.Value(1)).current;
   const geser = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const [ukuran, setUkuran] = useState({ width: 0, height: 0 });
@@ -183,6 +208,8 @@ function KanvasZoom({ source, onSelesai, onGagal }: { source: ImageURISource; on
   const jumlahJari = useRef(0);
   const maksJari = useRef(0);
   const ketukTerakhir = useRef(0);
+  const geserRef = useRef(onGeser);
+  geserRef.current = onGeser;
 
   const atur = (s: number, x: number, y: number) => {
     const sJepit = Math.min(SKALA_MAKS, Math.max(1, s));
@@ -218,6 +245,11 @@ function KanvasZoom({ source, onSelesai, onGagal }: { source: ImageURISource; on
     },
     onPanResponderRelease: (_e, g) => {
       if (maksJari.current >= 2) return;
+      // Usapan mendatar saat gambar tidak diperbesar = foto berikutnya/sebelumnya (hanya bila ada galeri).
+      if (kini.current.s <= 1.02 && geserRef.current && Math.abs(g.dx) > 60 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5) {
+        geserRef.current(g.dx < 0 ? 1 : -1);
+        return;
+      }
       if (Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8) {
         const waktu = Date.now();
         if (waktu - ketukTerakhir.current < 300) {

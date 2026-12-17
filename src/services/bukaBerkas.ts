@@ -15,12 +15,15 @@ export interface PermintaanBerkas {
   jenis: JenisBerkas;
   /** Header otorisasi untuk berkas pribadi (mis. berkas pendaftar PSB). */
   headers?: Record<string, string>;
+  /** Semua foto dalam satu kumpulan (mis. foto berita) supaya bisa digeser antar foto; `url` termasuk di dalamnya. */
+  galeri?: string[];
 }
 
 export interface OpsiBuka {
   /** Nama asli/usulan (mis. nama lampiran yang diunggah guru). Wajib bila URL tidak berakhiran nama berkas. */
   nama?: string | null;
   headers?: Record<string, string>;
+  galeri?: string[];
 }
 
 const EKSTENSI_GAMBAR = ["jpg", "jpeg", "png", "webp", "gif"];
@@ -49,6 +52,6 @@ export function jenisDari(ekstensi: string): JenisBerkas {
 export function bukaBerkas(url: string, opsi: OpsiBuka = {}) {
   // Ekstensi URL lebih dipercaya daripada nama asli (nama asli bisa tanpa ekstensi).
   const ekstensi = ekstensiDari(url) || ekstensiDari(opsi.nama ?? "");
-  const permintaan: PermintaanBerkas = { url, nama: namaAman(url, opsi.nama, ekstensi), jenis: jenisDari(ekstensi), headers: opsi.headers };
+  const permintaan: PermintaanBerkas = { url, nama: namaAman(url, opsi.nama, ekstensi), jenis: jenisDari(ekstensi), headers: opsi.headers, galeri: opsi.galeri && opsi.galeri.length > 1 ? opsi.galeri : undefined };
   DeviceEventEmitter.emit(PERISTIWA_BUKA_BERKAS, permintaan);
 }

@@ -294,12 +294,14 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
 
   const thumbnail = post.media.find((m) => m.media_type === "thumbnail");
   const activityImages = post.media.filter((m) => m.media_type === "activity");
+  // Foto utama + foto kegiatan = satu galeri di penampil foto (bisa digeser antar foto).
+  const galeriFoto = [thumbnail, ...activityImages].filter((m): m is NonNullable<typeof m> => !!m).map((m) => resolveAvatarUrl(m.url) ?? "").filter(Boolean);
 
   return (
     <>
     <KeyboardAwareScrollView className="flex-1 bg-card" contentContainerStyle={{ paddingBottom: 32 + insets.bottom }} bottomOffset={20}>
       {thumbnail ? (
-        <Pressable onPress={() => bukaBerkas(resolveAvatarUrl(thumbnail.url) ?? "")}>
+        <Pressable onPress={() => bukaBerkas(resolveAvatarUrl(thumbnail.url) ?? "", { galeri: galeriFoto })}>
           <GambarFokus key={reloadGen} uri={resolveGambarKecil(thumbnail.url, 800) ?? ""} fokus={bacaFokus(thumbnail)} className="w-full h-52" />
         </Pressable>
       ) : (
@@ -343,7 +345,7 @@ export function BeritaAcaraViewer({ newsId, onNavigate, sebagaiOrtu = false }: {
             <View className="flex-row items-center gap-1.5"><ImageIcon size={14} color={colors.foreground} /><Text className="text-sm font-semibold text-foreground">Foto Kegiatan</Text></View>
             <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
               {activityImages.map((img) => (
-                <Pressable key={img.id} onPress={() => bukaBerkas(resolveAvatarUrl(img.url) ?? "")} className="mr-2">
+                <Pressable key={img.id} onPress={() => bukaBerkas(resolveAvatarUrl(img.url) ?? "", { galeri: galeriFoto })} className="mr-2">
                   <Image key={reloadGen} source={{ uri: resolveGambarKecil(img.url, 480) ?? undefined }} className="w-40 h-40 rounded-md" resizeMode="cover" />
                 </Pressable>
               ))}
