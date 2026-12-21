@@ -268,7 +268,18 @@ export async function perpanjangSesi(): Promise<void> {
 // Kiriman yang tidak mengubah isi layar lain (tandai dibaca, suka, token push, bingkai analisis wajah): simpanan dibiarkan.
 const TANPA_BATALKAN = /dibuka|baca|read|push|fcm|preferensi|\/like$|\/report$|analyze/i;
 
+// GET yang gagal karena jaringan (koneksi putus/macet di tengah jalan, umum di jaringan seluler) dicoba SEKALI lagi di koneksi baru sebelum
+// dianggap luring. Kiriman non-GET tidak diulang (bisa tercatat ganda).
 async function authedFetch(path: string, options: RequestInit = {}, timeoutMs: number = FETCH_TIMEOUT_MS, paksaOrangTua: boolean | string = false) {
+  const hasil = await authedFetchSekali(path, options, timeoutMs, paksaOrangTua);
+  if (hasil && (hasil as { offline?: boolean }).offline === true && (options.method ?? "GET").toUpperCase() === "GET") {
+    await new Promise((r) => setTimeout(r, 600));
+    return authedFetchSekali(path, options, timeoutMs, paksaOrangTua);
+  }
+  return hasil;
+}
+
+async function authedFetchSekali(path: string, options: RequestInit = {}, timeoutMs: number = FETCH_TIMEOUT_MS, paksaOrangTua: boolean | string = false) {
   const token = pilihToken(path, paksaOrangTua);
   // X-Viewing-Tahun-Ajaran (2026-09-04, Fase 4) - dipasang di SETIAP request
   // HANYA kalau popup "Ganti Tahun Ajaran" sedang aktif memilih tahun BUKAN
