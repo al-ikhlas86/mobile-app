@@ -1,6 +1,7 @@
 import { segar, gabung } from "../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, RefreshControl, Pressable } from "react-native";
+import { View, Text, ScrollView, ActivityIndicator, RefreshControl, Pressable, Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as ImagePicker from "expo-image-picker";
@@ -115,6 +116,11 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [statistik, setStatistik] = useState<Statistik | null>(null);
+  // Reset tampilan Riwayat Presensi (2026-12-21): HANYA membersihkan daftar di layar ini (disimpan di perangkat per akun). Data presensi,
+  // Status Hari Ini, statistik, dan Rekap Kehadiran tidak berubah. Baris dengan tanggal <= penanda disembunyikan.
+  const kunciReset = `presensi_riwayat_reset_${getActiveSession()?.accountId ?? "x"}`;
+  const [resetSampai, setResetSampai] = useState<string>("");
+  useEffect(() => { AsyncStorage.getItem(kunciReset).then((v) => setResetSampai(v ?? "")).catch(() => {}); }, [kunciReset]);
   const [checkinBusy, setCheckinBusy] = useState<"masuk" | "pulang" | null>(null);
   const [checkinMessage, setCheckinMessage] = useState<{ text: string; kind: "ok" | "error" | "progress" } | null>(null);
 
@@ -209,6 +215,20 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
 
   const today = getTodayLocal();
   const todayRecord = records.find((r) => r.tanggal === today);
+  const riwayat = resetSampai ? records.filter((r) => r.tanggal.slice(0, 10) > resetSampai) : records;
+  const jumlahDisembunyikan = records.length - riwayat.length;
+  const resetRiwayat = () => {
+    if (records.length === 0) return;
+    Alert.alert("Reset Presensi", "Bersihkan tampilan Riwayat Presensi? Data presensi dan Rekap Kehadiran tidak berubah, hanya daftar di layar ini yang dikosongkan.", [
+      { text: "Batal", style: "cancel" },
+      { text: "Bersihkan", onPress: () => {
+        const sampai = records.reduce((m, r) => (r.tanggal.slice(0, 10) > m ? r.tanggal.slice(0, 10) : m), "");
+        setResetSampai(sampai);
+        AsyncStorage.setItem(kunciReset, sampai).catch(() => {});
+      } },
+    ]);
+  };
+  const tampilkanLagi = () => { setResetSampai(""); AsyncStorage.removeItem(kunciReset).catch(() => {}); };
 
   return (
     <GayaRata.Provider value>
@@ -303,14 +323,28 @@ export function PresensiScreen({ role, isWaliKelas, onNavigate }: Props) {
           )}
 
           <View>
-            <Text className="text-sm font-semibold text-foreground mb-1">Riwayat Presensi</Text>
+            <View className="flex-row items-center justify-between mb-1">
+              <Text className="text-sm font-semibold text-foreground">Riwayat Presensi</Text>
+              {riwayat.length > 0 && (
+                <Pressable onPress={resetRiwayat} hitSlop={8} className="px-2 py-1 rounded-md active:opacity-70">
+                  <Text className="text-xs font-medium text-primary">Reset Presensi</Text>
+                </Pressable>
+              )}
+            </View>
             {loading ? (
               <Text className="text-sm text-muted-foreground text-center py-4">Memuat...</Text>
-            ) : records.length === 0 ? (
-              <Text className="text-sm text-muted-foreground text-center py-4">Belum ada riwayat presensi.</Text>
+            ) : riwayat.length === 0 ? (
+              jumlahDisembunyikan > 0 ? (
+                <View className="items-center py-4">
+                  <Text className="text-sm text-muted-foreground text-center">Riwayat dibersihkan.</Text>
+                  <Pressable onPress={tampilkanLagi} hitSlop={8} className="px-2 py-1 active:opacity-70"><Text className="text-sm font-medium text-primary">Tampilkan lagi</Text></Pressable>
+                </View>
+              ) : (
+                <Text className="text-sm text-muted-foreground text-center py-4">Belum ada riwayat presensi.</Text>
+              )
             ) : (
               <View className="gap-1">
-                {records.map((r, idx) => (
+                {riwayat.map((r, idx) => (
                   <Card key={idx} padding="sm">
                     <View className="flex-row items-center gap-3">
                       <View className="flex-1">
