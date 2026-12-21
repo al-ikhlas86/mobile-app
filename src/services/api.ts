@@ -152,19 +152,20 @@ export async function apiLogin(
 }
 
 export async function requestOtp(
-  phone: string
-): Promise<{ success: boolean; error?: string; purpose?: "set_password" | "reset_password"; waitSeconds?: number }> {
+  phone: string,
+  email?: string
+): Promise<{ success: boolean; error?: string; purpose?: "set_password" | "reset_password"; waitSeconds?: number; butuhEmail?: boolean; emailMasked?: string }> {
   try {
     const res = await fetch(`${API_URL}/api/auth/request-otp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify(email ? { phone, email } : { phone }),
     });
     const body = await res.json();
     if (!res.ok || !body.success) {
-      return { success: false, error: body.message ?? "Gagal mengirim kode OTP.", waitSeconds: body.wait_seconds };
+      return { success: false, error: body.message ?? "Gagal mengirim kode OTP.", waitSeconds: body.wait_seconds, butuhEmail: body.butuh_email === true };
     }
-    return { success: true, purpose: body.purpose };
+    return { success: true, purpose: body.purpose, emailMasked: body.email_masked };
   } catch {
     return { success: false, error: "Tidak dapat menghubungi server. Cek koneksi internet Anda." };
   }
@@ -767,6 +768,11 @@ export const api = {
     authedFetch("/api/auth/change-password", { method: "POST", body: JSON.stringify(data) }),
   updateFullName: (fullName: string) =>
     authedFetch("/api/auth/full-name", { method: "POST", body: JSON.stringify({ full_name: fullName }) }),
+  // Email akun (2026-12-21): kode verifikasi dikirim ke email baru; kata sandi saat ini wajib.
+  emailMintaKode: (email: string, password: string) =>
+    authedFetch("/api/auth/email/minta-kode", { method: "POST", body: JSON.stringify({ email, password }) }),
+  emailKonfirmasi: (code: string) =>
+    authedFetch("/api/auth/email/konfirmasi", { method: "POST", body: JSON.stringify({ code }) }),
   adminWaStatus: () => authedFetch("/api/admin/wa-status"),
   adminWaQr: () => authedFetch("/api/admin/wa-qr"),
   adminWaDisconnect: () => authedFetch("/api/admin/wa-disconnect", { method: "POST" }),

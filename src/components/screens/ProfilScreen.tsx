@@ -7,6 +7,7 @@ import * as ImagePicker from "expo-image-picker";
 import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper, BookOpen, Award } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { KartuDataTersimpan } from "../KartuDataTersimpan";
+import { EmailAkunKartu } from "../EmailAkunKartu";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
@@ -38,6 +39,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  const [emailOk, setEmailOk] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -74,6 +76,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
         if (res.success) {
           setPhone(res.user.phone);
           setEmail(res.user.email);
+          setEmailOk(Boolean(res.user.email_terverifikasi));
           setAvatarUrl(resolveAvatarUrl(res.user.avatar_url));
         }
       });
@@ -300,6 +303,8 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
 
       <Card padding="md">
         <Text className="text-sm font-semibold text-foreground mb-3">Keamanan</Text>
+        <EmailAkunKartu email={email} terverifikasi={emailOk} onSelesai={(e) => { setEmail(e); setEmailOk(true); }} />
+        <View className="h-2" />
         <Pressable onPress={() => onNavigate("ubah-password")} className="flex-row items-center gap-3 py-1">
           <View className="w-8 h-8 rounded-md bg-purple-50 dark:bg-purple-900/10 items-center justify-center"><Lock size={16} color="#7c3aed" /></View>
           <Text className="text-sm font-medium text-foreground flex-1">Ubah Kata Sandi</Text>
