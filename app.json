@@ -3,7 +3,7 @@
     "name": "Al-Ikhlas 86",
     "slug": "al-ikhlas-86",
     "scheme": "alikhlas86",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

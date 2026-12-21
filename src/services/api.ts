@@ -154,7 +154,7 @@ export async function apiLogin(
 export async function requestOtp(
   phone: string,
   email?: string
-): Promise<{ success: boolean; error?: string; purpose?: "set_password" | "reset_password"; waitSeconds?: number; butuhEmail?: boolean; emailMasked?: string; info?: string }> {
+): Promise<{ success: boolean; error?: string; purpose?: "set_password" | "reset_password"; waitSeconds?: number; butuhEmail?: boolean; waTidakTersedia?: boolean; emailMasked?: string; info?: string }> {
   try {
     const res = await fetch(`${API_URL}/api/auth/request-otp`, {
       method: "POST",
@@ -163,7 +163,7 @@ export async function requestOtp(
     });
     const body = await res.json();
     if (!res.ok || !body.success) {
-      return { success: false, error: body.message ?? "Gagal mengirim kode OTP.", waitSeconds: body.wait_seconds, butuhEmail: body.butuh_email === true };
+      return { success: false, error: body.message ?? "Gagal mengirim kode OTP.", waitSeconds: body.wait_seconds, butuhEmail: body.butuh_email === true, waTidakTersedia: body.wa_tidak_tersedia === true };
     }
     return { success: true, purpose: body.purpose, emailMasked: body.email_masked, info: body.message };
   } catch {

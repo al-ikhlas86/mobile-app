@@ -25,9 +25,11 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
   const [step, setStep] = useState<Step>("otp");
   const [sent, setSent] = useState(false);
   const [phone, setPhone] = useState(initialPhone);
-  // Akun baru belum punya email: server meminta email, kode OTP dikirim ke sana.
+  // Kolom email TERSEMBUNYI. Baru muncul bila server menjawab bot WhatsApp tidak tersedia / gagal mengirim (email = lapisan terakhir).
   const [email, setEmail] = useState("");
   const [butuhEmail, setButuhEmail] = useState(false);
+  // Penjaga ketukan ganda: state `loading` baru terpasang setelah render berikutnya, ref langsung.
+  const sedangKirimRef = useRef(false);
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -58,21 +60,24 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
 
   const handleSendOtp = async (phoneToUse = phone) => {
     if (!phoneToUse.trim()) { setError("Masukkan nomor HP Anda."); return; }
-    if (cooldown > 0) return;
+    if (cooldown > 0 || sedangKirimRef.current) return;
+    if (butuhEmail && !email.trim()) { setError("Masukkan alamat email Anda."); return; }
+    sedangKirimRef.current = true;
     setError(""); setInfo(""); setLoading(true);
-    const result = await requestOtp(phoneToUse.trim(), email.trim() || undefined);
+    const result = await requestOtp(phoneToUse.trim(), butuhEmail ? email.trim() || undefined : undefined);
     setLoading(false);
+    sedangKirimRef.current = false;
     if (result.success) {
       if (result.purpose === "set_password") setResolvedTitle("Aktivasi Akun Baru");
       else if (result.purpose === "reset_password") setResolvedTitle("Lupa Kata Sandi");
       setSent(true);
-      setInfo(result.info ? `${result.info} Ketik kode di kolom bawah.` : "Kode OTP telah dikirim ke email Anda. Ketik kode di kolom bawah.");
+      setInfo(result.info ? `${result.info} Ketik kode di kolom bawah.` : "Kode OTP telah dikirim. Ketik kode di kolom bawah.");
       startCooldown(RESEND_COOLDOWN_SECONDS);
     } else {
-      if (result.butuhEmail) { setButuhEmail(true); setError(result.error ?? "Masukkan alamat email Anda."); return; }
-      // Pengiriman bisa gagal/lambat di sisi email padahal kodenya sudah masuk: kolom kode tetap terbuka dan diberi petunjuk.
+      if (result.butuhEmail || result.waTidakTersedia) { setButuhEmail(true); setError(result.error ?? "Bot WhatsApp sedang tidak tersedia. Masukkan alamat email Anda."); return; }
+      // Pengiriman bisa gagal/lambat padahal kodenya sudah masuk: kolom kode tetap terbuka dan diberi petunjuk.
       const gagalKirim = /mengirim OTP|Timeout/i.test(result.error ?? "");
-      setError(gagalKirim ? `${result.error} Jika kode sudah masuk di email Anda (cek juga folder spam), tetap ketik di kolom Kode OTP di bawah.` : (result.error ?? "Gagal mengirim kode OTP."));
+      setError(gagalKirim ? `${result.error} Jika kode sudah masuk, tetap ketik di kolom Kode OTP di bawah.` : (result.error ?? "Gagal mengirim kode OTP."));
       if (result.waitSeconds) startCooldown(result.waitSeconds);
       else if (gagalKirim) startCooldown(RESEND_COOLDOWN_SECONDS);
     }
@@ -88,7 +93,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
 
   const handleLanjut = async () => {
     if (!phone.trim()) { setError("Masukkan nomor HP Anda."); return; }
-    if (!code.trim()) { setError("Masukkan kode OTP yang dikirim ke email Anda."); return; }
+    if (!code.trim()) { setError("Masukkan kode OTP."); return; }
     setError(""); setInfo(""); setLoading(true);
     const result = await checkOtp(phone.trim(), code.trim());
     setLoading(false);
@@ -122,7 +127,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
         <Text className="text-lg font-bold text-foreground mb-1">{resolvedTitle ?? title}</Text>
         <Text className="text-sm text-muted-foreground mb-6">
           {step === "otp"
-            ? "Masukkan nomor HP yang terdaftar di data sekolah, tekan Kirim Kode OTP, lalu ketik kode yang masuk ke email Anda."
+            ? "Masukkan nomor HP Anda, tekan Kirim Kode OTP, lalu ketik kode yang masuk ke WhatsApp."
             : "Kode OTP benar. Buat kata sandi baru Anda."}
         </Text>
 
@@ -135,12 +140,12 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
                 keyboardType="phone-pad"
                 value={phone}
                 editable={!lockPhone}
-                onChangeText={setPhone}
+                onChangeText={(v) => { setPhone(v); if (butuhEmail) { setButuhEmail(false); setError(""); } }}
                 icon={<Phone size={18} color={colors.mutedForeground} />}
               />
-              {(
+              {butuhEmail && (
                 <Input
-                  label={butuhEmail ? "Email" : "Email (untuk akun baru)"}
+                  label="Email"
                   placeholder="email@contoh.com"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -149,14 +154,13 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
                   onChangeText={setEmail}
                 />
               )}
-              <Text className="text-xs text-muted-foreground -mt-2">{butuhEmail ? "Akun Anda belum punya email. " : "Isi jika akun Anda baru atau belum punya email. "}Kode OTP dikirim ke email ini dan disimpan untuk OTP berikutnya. Jika akun sudah punya email, kode dikirim ke email yang tersimpan.</Text>
               <Button onPress={() => handleSendOtp()} loading={loading && !code} disabled={cooldown > 0 || loading} variant={sent ? "outline" : "primary"} fullWidth size="lg">
                 {loading && !code ? "Mengirim..." : cooldown > 0 ? `Kirim ulang dalam ${cooldown} detik` : sent ? "Kirim Ulang Kode OTP" : "Kirim Kode OTP"}
               </Button>
 
               <Input
                 label="Kode OTP"
-                placeholder="6 digit kode dari email"
+                placeholder="6 digit kode"
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 value={code}
@@ -164,6 +168,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
                 icon={<KeyRound size={18} color={colors.mutedForeground} />}
               />
 
+              {(loading && !code) || (sent && cooldown > 0) ? <Text className="text-xs text-muted-foreground">Mohon bersabar dan tunggu, kode bisa memakan waktu beberapa saat sampai masuk.</Text> : null}
               {info && !error ? <Text className="text-sm text-green-600 dark:text-green-400">{info}</Text> : null}
               {error ? <Text className="text-sm text-red-500">{error}</Text> : null}
 
