@@ -4,7 +4,7 @@
 // cuma cara nyimpen sesi & cara broadcast "session expired" yang beda
 // (AsyncStorage + DeviceEventEmitter, bukan localStorage + window event).
 // ============================================================
-import { batalkanSimpanan, tandaiAsal } from "./simpananData";
+import { batalkanSimpanan, tandaiAsal, tandaiTerhubung } from "./simpananData";
 import { DeviceEventEmitter } from "react-native";
 import Constants from "expo-constants";
 import { File as BerkasFs } from "expo-file-system";
@@ -311,6 +311,7 @@ async function authedFetchSekali(path: string, options: RequestInit = {}, timeou
       DeviceEventEmitter.emit(SESSION_EXPIRED_EVENT);
     }
     const isi = await res.json();
+    tandaiTerhubung();
     if (metode === "GET") tandaiAsal(isi, path);
     return isi;
   } catch (err) {

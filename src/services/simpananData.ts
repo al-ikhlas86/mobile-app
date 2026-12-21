@@ -168,6 +168,14 @@ export function ubahSimpanan<T>(kunci: string, ubah: (isi: T) => T): void {
   try { taruh(penuh, JSON.stringify(ubah(JSON.parse(e.j) as T)), e.asal, e.diHp, e.t); } catch { buang(penuh); }
 }
 
+let luringKini = false;
+/** Server terbukti terjangkau (ada jawaban dari panggilan API apa pun): spanduk "Tidak ada internet" dicabut saat itu juga, tidak menunggu layar lain yang memakai simpanan. */
+export function tandaiTerhubung(): void {
+  if (!luringKini) return;
+  luringKini = false;
+  DeviceEventEmitter.emit("data-luring", false);
+}
+
 export async function segar<T extends Jawaban>(kunci: string, ambil: () => Promise<T>, pakai: (res: T) => void): Promise<void> {
   const penuh = kunciPenuh(kunci);
   if (!penuh) { pakai(await ambil()); return; }
@@ -188,6 +196,7 @@ export async function segar<T extends Jawaban>(kunci: string, ambil: () => Promi
   const asal = (res && asalRespons.get(res)) || [];
   const basi = putaranSemua > awal || (asal.length ? asal.some((a) => (putaranBagian.get(a) ?? 0) > awal) : putaran > awal);
   if (res?.success) {
+    luringKini = false;
     DeviceEventEmitter.emit("data-luring", false);
     const json = JSON.stringify(res);
     if (!basi) taruh(penuh, json, asal, simpanDiHp && getActiveSession()?.role !== "Admin IT");
@@ -195,6 +204,7 @@ export async function segar<T extends Jawaban>(kunci: string, ambil: () => Promi
     pakai(res);
     rapikan();
   } else if (res?.offline && terpakai !== null) {
+    luringKini = true;
     DeviceEventEmitter.emit("data-luring", true);
   } else {
     if (!res?.offline) buang(penuh);
