@@ -28,6 +28,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
   // Kolom email TERSEMBUNYI. Baru muncul bila server menjawab bot WhatsApp tidak tersedia / gagal mengirim (email = lapisan terakhir).
   const [email, setEmail] = useState("");
   const [butuhEmail, setButuhEmail] = useState(false);
+  const [pesanWaMati, setPesanWaMati] = useState("");
   // Penjaga ketukan ganda: state `loading` baru terpasang setelah render berikutnya, ref langsung.
   const sedangKirimRef = useRef(false);
   const [code, setCode] = useState("");
@@ -74,7 +75,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
       setInfo(result.info ? `${result.info} Ketik kode di kolom bawah.` : "Kode OTP telah dikirim. Ketik kode di kolom bawah.");
       startCooldown(RESEND_COOLDOWN_SECONDS);
     } else {
-      if (result.butuhEmail || result.waTidakTersedia) { setButuhEmail(true); setError(result.error ?? "Bot WhatsApp sedang tidak tersedia. Masukkan alamat email Anda."); return; }
+      if (result.butuhEmail || result.waTidakTersedia) { setButuhEmail(true); if (result.waTidakTersedia) setPesanWaMati(result.error ?? "Bot WhatsApp sedang tidak tersedia untuk mengirim OTP. Masukkan alamat email Anda."); else setError(result.error ?? "Masukkan alamat email Anda."); return; }
       // Pengiriman bisa gagal/lambat padahal kodenya sudah masuk: kolom kode tetap terbuka dan diberi petunjuk.
       const gagalKirim = /mengirim OTP|Timeout/i.test(result.error ?? "");
       setError(gagalKirim ? `${result.error} Jika kode sudah masuk, tetap ketik di kolom Kode OTP di bawah.` : (result.error ?? "Gagal mengirim kode OTP."));
@@ -140,9 +141,14 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
                 keyboardType="phone-pad"
                 value={phone}
                 editable={!lockPhone}
-                onChangeText={(v) => { setPhone(v); if (butuhEmail) { setButuhEmail(false); setError(""); } }}
+                onChangeText={(v) => { setPhone(v); if (butuhEmail) { setButuhEmail(false); setPesanWaMati(""); setError(""); } }}
                 icon={<Phone size={18} color={colors.mutedForeground} />}
               />
+              {butuhEmail && pesanWaMati ? (
+                <View style={{ borderWidth: 1, borderColor: "#fcd34d", backgroundColor: "#fffbeb", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
+                  <Text style={{ fontSize: 14, color: "#78350f" }}>{pesanWaMati}</Text>
+                </View>
+              ) : null}
               {butuhEmail && (
                 <Input
                   label="Email"
