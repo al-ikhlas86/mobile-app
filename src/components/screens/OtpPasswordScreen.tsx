@@ -60,7 +60,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
     if (!phoneToUse.trim()) { setError("Masukkan nomor HP Anda."); return; }
     if (cooldown > 0) return;
     setError(""); setInfo(""); setLoading(true);
-    const result = await requestOtp(phoneToUse.trim(), butuhEmail ? email.trim() : undefined);
+    const result = await requestOtp(phoneToUse.trim(), email.trim() || undefined);
     setLoading(false);
     if (result.success) {
       if (result.purpose === "set_password") setResolvedTitle("Aktivasi Akun Baru");
@@ -138,9 +138,9 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
                 onChangeText={setPhone}
                 icon={<Phone size={18} color={colors.mutedForeground} />}
               />
-              {butuhEmail && (
+              {(
                 <Input
-                  label="Email"
+                  label={butuhEmail ? "Email" : "Email (untuk akun baru)"}
                   placeholder="email@contoh.com"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -149,7 +149,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
                   onChangeText={setEmail}
                 />
               )}
-              {butuhEmail && <Text className="text-xs text-muted-foreground -mt-2">Akun Anda belum punya email. Kode OTP akan dikirim ke email ini dan email ini disimpan untuk OTP berikutnya.</Text>}
+              <Text className="text-xs text-muted-foreground -mt-2">{butuhEmail ? "Akun Anda belum punya email. " : "Isi jika akun Anda baru atau belum punya email. "}Kode OTP dikirim ke email ini dan disimpan untuk OTP berikutnya. Jika akun sudah punya email, kode dikirim ke email yang tersimpan.</Text>
               <Button onPress={() => handleSendOtp()} loading={loading && !code} disabled={cooldown > 0 || loading} variant={sent ? "outline" : "primary"} fullWidth size="lg">
                 {loading && !code ? "Mengirim..." : cooldown > 0 ? `Kirim ulang dalam ${cooldown} detik` : sent ? "Kirim Ulang Kode OTP" : "Kirim Kode OTP"}
               </Button>
