@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { HubungiAdmin } from "../HubungiAdmin";
 import { View, Text, Pressable, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -118,6 +119,7 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             >
               <Text className="text-sm text-primary font-medium">Lupa Kata Sandi / Akun Baru</Text>
             </Pressable>
+            <HubungiAdmin konteks="Masuk" />
           </View>
       </KeyboardAwareScrollView>
     </View>

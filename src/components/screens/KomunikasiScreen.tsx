@@ -8,6 +8,7 @@ import { api } from "../../services/api";
 import { useThemeColors } from "../../context/ThemeContext";
 import { Isian, Kolom, Lencana, type Res } from "./psb/mShared";
 import { segar, ikutiServer } from "../../services/simpananData";
+import { bukaWhatsApp, bukaEmail } from "../../utils/bantuan";
 
 // Email & Kontak (Admin IT) di HP: padanan layar web. Rahasia tidak pernah dikirim balik oleh server; kolom kosong = tidak diubah.
 interface StatusEmail {
@@ -39,6 +40,7 @@ export function KomunikasiScreen() {
   if (!st) return <View className="flex-1 bg-background items-center justify-center"><ActivityIndicator color={colors.primary} /></View>;
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + insets.bottom, gap: 4 }} keyboardShouldPersistTaps="handled">
+      <KartuBantuan />
       <KartuEmail st={st} onUbah={setSt} onMuat={muat} />
       <KartuKontak />
     </ScrollView>
@@ -112,7 +114,7 @@ function KartuEmail({ st, onUbah, onMuat }: { st: StatusEmail; onUbah: (s: Statu
                 <View className="flex-row"><Button size="sm" variant="outline" disabled={sibuk || !clientId} onPress={async () => { if (await jalankan(() => api.komunikasiGmailKlien(clientId.trim(), rahasia.trim()), "Disimpan. Sekarang ketuk Hubungkan Gmail.")) setRahasia(""); }}>Simpan</Button></View>
               </View>
             ) : null}
-            <View className="rounded-md border border-border p-3 gap-2">
+            <View className="border-t border-border pt-4 gap-2">
               <Text className="text-sm font-semibold text-foreground">Langkah 2 - Hubungkan Gmail pengirim <Text className={st.gmail.terhubung ? "text-green-700" : "text-muted-foreground"}>{st.gmail.terhubung ? "✓ Tersambung" : "Belum tersambung"}</Text></Text>
             {st.gmail.terhubung ? (
               <View className="gap-2">
@@ -158,6 +160,55 @@ function KartuEmail({ st, onUbah, onMuat }: { st: StatusEmail; onUbah: (s: Statu
 
 interface KatalogAdmin { id: number; kode: string; nama: string; label: string; nomor: string; email: string; tampilAtur: boolean | null; urutan: number; jenisAtur: "pendidikan" | "pengurus" | null; jenisOtomatis: "pendidikan" | "pengurus"; tampilEfektif: boolean; adaUnit: boolean }
 interface IsiKatalog { label: string; nomor: string; email: string; tampil: string; jenis: string; urutan: string }
+
+// Kontak bantuan (CS): satu nomor WhatsApp + email untuk tombol Hubungi Admin di layar masuk, Profil, dan pesan galat aplikasi.
+function KartuBantuan() {
+  const [f, setF] = useState({ nama: "", wa: "", email: "" });
+  const [awal, setAwal] = useState<typeof f | null>(null);
+  const [sibuk, setSibuk] = useState(false);
+  const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
+  const benih = useRef<typeof f | undefined>(undefined);
+  const tampil = (wa: string) => (wa ? `0${wa.slice(2)}` : "");
+  useLayoutEffect(() => {
+    let kedua = false;
+    void segar("email-bantuan", () => api.komunikasiBantuan(), (jawab: any) => {
+      const res = jawab as Res<{ nama: string; wa: string; email: string }>;
+      if (!res.success || !res.data) { setPesan({ ok: false, t: res.message || "Gagal memuat kontak bantuan." }); return; }
+      const baru = { nama: res.data.nama, wa: tampil(res.data.wa), email: res.data.email };
+      const lama = kedua ? benih.current : undefined; kedua = true; benih.current = baru;
+      setAwal(baru); setF((ketik) => ikutiServer(ketik, lama, baru));
+    });
+  }, []);
+  const simpan = async () => {
+    setSibuk(true); setPesan(null);
+    const res = (await api.komunikasiBantuanSimpan(f.nama, f.wa, f.email)) as Res<{ nama: string; wa: string; email: string }>;
+    setSibuk(false);
+    if (!res.success) { setPesan({ ok: false, t: res.message || "Gagal menyimpan." }); return; }
+    const baru = { nama: res.data!.nama, wa: tampil(res.data!.wa), email: res.data!.email };
+    benih.current = baru; setAwal(baru); setF(baru); setPesan({ ok: true, t: "Tersimpan. Tombol Hubungi Admin di aplikasi langsung memakai kontak ini." });
+  };
+  const berubah = !awal || f.nama !== awal.nama || f.wa !== awal.wa || f.email !== awal.email;
+  const siap = { nama: f.nama || "Admin", wa: f.wa.replace(/\D/g, "").replace(/^0/, "62"), email: f.email };
+  return (
+    <Card padding="lg">
+      <View className="gap-3">
+        <View className="gap-1">
+          <Text className="font-semibold text-sm text-foreground">Kontak bantuan (CS)</Text>
+          <Text className="text-xs text-muted-foreground">Cukup isi sekali di sini. Tombol Hubungi Admin di layar masuk, Profil, dan pesan galat aplikasi akan membuka WhatsApp ke nomor ini atau membuat email ke alamat ini, dengan nama, akun, dan versi aplikasi sudah terisi di pesan. Kosongkan salah satu bila tidak dipakai.</Text>
+        </View>
+        <Isian label="Nama tampil"><Kolom value={f.nama} onChangeText={(v) => setF({ ...f, nama: v })} maxLength={60} placeholder="Admin Al-Ikhlas 86" /></Isian>
+        <Isian label="Nomor WhatsApp"><Kolom value={f.wa} onChangeText={(v) => setF({ ...f, wa: v })} maxLength={25} keyboardType="phone-pad" placeholder="0812-3456-7890" /></Isian>
+        <Isian label="Email"><Kolom value={f.email} onChangeText={(v) => setF({ ...f, email: v })} maxLength={254} keyboardType="email-address" autoCapitalize="none" placeholder="admin@sekolah.sch.id" /></Isian>
+        <View className="flex-row flex-wrap gap-2">
+          <Button size="sm" variant="primary" disabled={sibuk || !berubah} loading={sibuk} onPress={() => void simpan()}>Simpan</Button>
+          {awal?.wa ? <Button size="sm" variant="outline" onPress={() => bukaWhatsApp(siap, "Uji dari menu Email & Kontak")}>Coba buka WhatsApp</Button> : null}
+          {awal?.email ? <Button size="sm" variant="outline" onPress={() => bukaEmail(siap, "Uji dari menu Email & Kontak")}>Coba buat email</Button> : null}
+        </View>
+        {pesan ? <Text className={`text-sm ${pesan.ok ? "text-green-700" : "text-red-600"}`}>{pesan.t}</Text> : null}
+      </View>
+    </Card>
+  );
+}
 
 function KartuKontak() {
   const [data, setData] = useState<{ bawaan: string; urutanProfil: "pengurus" | "pendidik"; katalog: KatalogAdmin[] } | null>(null);
@@ -225,7 +276,7 @@ function KartuKontak() {
         </View>
         {!data ? <ActivityIndicator /> : null}
         {data?.katalog.map((k) => (
-          <View key={k.id} className="rounded-md border border-border p-3 gap-2">
+          <View key={k.id} className="border-t border-border pt-4 gap-2">
             <Text className="text-sm font-semibold text-foreground">{k.nama} ({k.kode})</Text>
             <Lencana jenis={k.tampilEfektif ? "terbuka" : "draft"} teks={k.tampilEfektif ? "Tampil di website" : k.adaUnit ? "Disembunyikan" : "Belum tampil (Data Master belum tersambung)"} />
             <Isian label="Nama kontak"><Kolom value={isi[k.id]?.label ?? ""} onChangeText={(v) => ubah(k.id, "label", v)} maxLength={80} placeholder={`Admin ${k.kode}`} /></Isian>
@@ -241,14 +292,14 @@ function KartuKontak() {
           </View>
         ))}
         {data ? (
-          <View className="rounded-md border border-border p-3 gap-2">
+          <View className="border-t border-border pt-4 gap-2">
             <Isian label="Urutan di halaman Profil website" bantuan="Pengurus yayasan ditampilkan sebelum atau sesudah pendidik/guru.">
               <SimplePicker value={data.urutanProfil} options={[{ value: "pengurus", label: "Pengurus dulu, lalu pendidik" }, { value: "pendidik", label: "Pendidik dulu, lalu pengurus" }]} onChange={(v) => void ubahUrutanProfil(v)} />
             </Isian>
           </View>
         ) : null}
         {data ? (
-          <View className="rounded-md border border-dashed border-border p-3 gap-2">
+          <View className="border-t border-border pt-4 gap-2">
             <Isian label="Nomor bawaan" bantuan="Dipakai bila katalog belum punya nomor sendiri dan di halaman PSB lintas katalog."><Kolom value={bawaan} onChangeText={setBawaan} maxLength={25} keyboardType="phone-pad" /></Isian>
             <View className="flex-row"><Button size="sm" variant="outline" disabled={sibuk !== null || bawaan === data.bawaan} onPress={() => void simpanBawaan()}>Simpan nomor bawaan</Button></View>
           </View>

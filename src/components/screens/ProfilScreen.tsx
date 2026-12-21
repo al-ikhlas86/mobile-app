@@ -1,4 +1,5 @@
 import { segar, tandaiAsal } from "../../services/simpananData";
+import { HubungiAdmin } from "../HubungiAdmin";
 import Constants from "expo-constants";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "react-native";
@@ -304,6 +305,12 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
           <Text className="text-sm font-medium text-foreground flex-1">Ubah Kata Sandi</Text>
           <ChevronRight size={16} color={colors.mutedForeground} />
         </Pressable>
+      </Card>
+
+      <Card padding="md">
+        <Text className="text-sm font-semibold text-foreground mb-1">Bantuan</Text>
+        <Text className="text-xs text-muted-foreground mb-1">Ada bug atau masalah? Hubungi Admin. Nama, akun, dan versi aplikasi ikut terisi di pesan.</Text>
+        <HubungiAdmin varian="daftar" konteks="Profil" />
       </Card>
 
       {!showLogoutConfirm ? (

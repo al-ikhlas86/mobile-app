@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { HubungiAdmin } from "../HubungiAdmin";
 import { View, Text, Pressable } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Phone, KeyRound, Lock, Eye, EyeOff, ArrowLeft } from "lucide-react-native";
@@ -220,6 +221,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
               </Pressable>
             </>
           )}
+          <HubungiAdmin konteks="Lupa kata sandi / kode OTP" />
         </View>
     </KeyboardAwareScrollView>
   );
