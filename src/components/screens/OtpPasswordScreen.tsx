@@ -66,7 +66,7 @@ export function OtpPasswordScreen({ initialPhone = "", lockPhone = false, title 
       if (result.purpose === "set_password") setResolvedTitle("Aktivasi Akun Baru");
       else if (result.purpose === "reset_password") setResolvedTitle("Lupa Kata Sandi");
       setSent(true);
-      setInfo(result.emailMasked ? `Kode OTP telah dikirim ke ${result.emailMasked}. Ketik kode di kolom bawah.` : "Kode OTP telah dikirim ke email Anda. Ketik kode di kolom bawah.");
+      setInfo(result.info ? `${result.info} Ketik kode di kolom bawah.` : "Kode OTP telah dikirim ke email Anda. Ketik kode di kolom bawah.");
       startCooldown(RESEND_COOLDOWN_SECONDS);
     } else {
       if (result.butuhEmail) { setButuhEmail(true); setError(result.error ?? "Masukkan alamat email Anda."); return; }
