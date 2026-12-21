@@ -1,4 +1,5 @@
 import { segar, tandaiAsal } from "../../services/simpananData";
+import Constants from "expo-constants";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -320,7 +321,7 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
       )}
 
       <View className="items-center py-2">
-        <Text className="text-xs text-muted-foreground">Layanan Digital Sekolah · v1.0.0</Text>
+        <Text className="text-xs text-muted-foreground">Layanan Digital Sekolah · v{Constants.expoConfig?.version ?? ""}</Text>
         <Text className="text-xs text-muted-foreground">© 2026 All rights reserved</Text>
       </View>
     </ScrollView>
