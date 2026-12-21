@@ -57,7 +57,7 @@ export function resetLencana(): void {
 }
 
 const MENU_LAYAR: Record<string, Menu> = {
-  akademik: "akademik", "akademik-anak": "akademik", "nilai-anak": "nilai", "aduan-masuk": "aduan", "persetujuan-izin": "izin",
+  akademik: "akademik", "akademik-anak": "akademik", "aduan-masuk": "aduan", "persetujuan-izin": "izin",
   "persetujuan-izin-guru": "izinGuru", "presensi-anak": "presensiAnak", presensi: "presensi", "berita-acara": "berita", "jadwal-kerja": "jadwal",
 };
 
@@ -83,7 +83,6 @@ export function lencanaLabel(label: string, d: DataLencana): number | undefined 
   switch (label) {
     case "Akademik": return diri("akademik");
     case "Akademik Anak": return anak("akademik");
-    case "Nilai Anak": return diri("nilai") + anak("nilai");
     case "Aduan Masuk": return diri("aduan");
     case "Persetujuan Izin": return diri("izin");
     case "Persetujuan Izin Guru":

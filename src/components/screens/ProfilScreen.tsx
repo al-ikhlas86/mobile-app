@@ -4,7 +4,7 @@ import { View, Text, Image, Pressable, ScrollView, ActivityIndicator } from "rea
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
-import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper, BookOpen, Award } from "lucide-react-native";
+import { User, Mail, Phone, Lock, LogOut, ChevronRight, Shield, Camera, X, Bell, Sun, Moon, Users, MessageCircle, Heart, Clock, FlaskConical, Pencil, Check, CalendarClock, Globe, Newspaper, BookOpen } from "lucide-react-native";
 import { Card } from "../ui/Card";
 import { KartuDataTersimpan } from "../KartuDataTersimpan";
 import { EmailAkunKartu } from "../EmailAkunKartu";
@@ -239,7 +239,6 @@ export function ProfilScreen({ role, onLogout, onNavigate, onAvatarChanged, onOp
             { key: "notif_like", label: "Suka (Like)", icon: <Heart size={15} color="#ec4899" />, bg: "bg-pink-50 dark:bg-pink-900/10" },
             { key: "notif_presensi", label: "Presensi", icon: <Clock size={15} color="#b45309" />, bg: "bg-amber-50 dark:bg-amber-900/10" },
             ...(role === "Orang Tua" ? [{ key: "notif_tugas", label: "Tugas & Materi", icon: <BookOpen size={15} color="#16a34a" />, bg: "bg-green-50 dark:bg-green-900/10" }] : []),
-            ...(role === "Orang Tua" ? [{ key: "notif_nilai", label: "Nilai Raport", icon: <Award size={15} color="#7c3aed" />, bg: "bg-purple-50 dark:bg-purple-900/10" }] : []),
           ].map((item, idx, arr) => {
             const enabled = !!notifPrefs[item.key];
             return (

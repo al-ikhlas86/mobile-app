@@ -11,7 +11,6 @@ import { NewsCarousel, useNewsList } from "../../NewsCarousel";
 import { api } from "../../../services/api";
 import { getActiveSession, getLinkedParentAccount, useSessionRefreshTick, GANTI_AKUN_EVENT, type RoleName } from "../../../services/authService";
 import { useUnreadNotificationCount } from "../../../hooks/useUnreadNotificationCount";
-import { useRaportAktif } from "../../../hooks/useRaportAktif";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { getTodayLocal } from "../../../utils/formatters";
 import { DashboardLayout } from "../../DashboardLayout";
@@ -60,7 +59,6 @@ export function GuruDashboard({ onNavigate, role }: Props) {
   // menu Kelola Berita Acara/Statistik/Blokir konsisten dgn BeritaAcaraAdmin.isGlobalBeritaAdmin & BeritaAcaraViewer.
   // Kelola Berita: admin_media (berita acara) dan keuangan/supervisor (berita keuangan); server beritaAcara.js menjaga haknya per kategori dan katalog.
   const isMediaLike = hasCap("admin_media") || hasCap("supervisor") || hasCap("keuangan");
-  // Pengaturan Nilai Raport: backend (routes/raport.js) hanya admin_it/admin_tu - supervisor TIDAK termasuk.
   const isAdminTuCap = hasCap("admin_tu");
   const isKeuangan = hasCap("keuangan");
   const news = useNewsList();
@@ -69,9 +67,8 @@ export function GuruDashboard({ onNavigate, role }: Props) {
   // poll terpisah tiap 15 detik) - trade-off SENGAJA diambil (JSON singkat,
   // 1x per buka dashboard) drpd angkat state ini lewat context/prop-drilling
   // ke 9+ file dashboard, pola sama persis useBerandaPreferensi (QuickMenuGrid.tsx).
-  const { akademik: akademikBadge, akademikAnak: akademikAnakBadge, raportAnak: nilaiAnakBadge } = useUnreadNotificationCount();
+  const { akademik: akademikBadge, akademikAnak: akademikAnakBadge } = useUnreadNotificationCount();
   const punyaAkunOrangTua = getLinkedParentAccount() !== null; // guru yang juga orang tua murid -> kategori "Anak Saya"
-  const tampilNilai = useRaportAktif(); // menu Nilai Raport hanya muncul bila fitur dinyalakan Admin IT (mode demo selalu)
 
   // fetchAttendanceData murni fetch (TIDAK setState sendiri) - dipakai 2
   // pemanggil dgn kebutuhan guard beda: useFocusEffect di bawah HARUS
@@ -183,9 +180,6 @@ export function GuruDashboard({ onNavigate, role }: Props) {
       ] : []),
     ] },
     { title: "Tata Usaha & Akademik", items: [
-      ...(isAdminTuCap && tampilNilai ? [
-        { label: "Pengaturan Nilai Raport", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-raport") },
-      ] : []),
       ...(isTuLike || isKepalaSekolah || isKetua ? [
         { label: "Pendaftaran PSB", icon: <GraduationCap size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("psb-online") },
         { label: "Cari Siswa & Guru", icon: <Search size={20} color="#0f766e" />, colorScheme: "teal" as const, onPress: () => onNavigate("cari-siswa-guru") },
@@ -215,12 +209,10 @@ export function GuruDashboard({ onNavigate, role }: Props) {
       // "Buat Tugas / Materi" lama, lihat catatan lengkap di webview
       // GuruDashboard.tsx.
       { label: "Akademik", icon: <ClipboardList size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("akademik"), badgeCount: akademikBadge },
-      ...(tampilNilai ? [{ label: "Nilai Raport", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-guru") }] : []),
     ] },
     ...(punyaAkunOrangTua ? [{ title: "Anak Saya", items: [
       { label: "Kehadiran Anak", icon: <Clock size={20} color="#b45309" />, colorScheme: "orange" as const, onPress: () => onNavigate("presensi-anak") },
       { label: "Akademik Anak", icon: <ClipboardList size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("akademik-anak"), badgeCount: akademikAnakBadge },
-      ...(tampilNilai ? [{ label: "Nilai Anak", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-anak"), badgeCount: nilaiAnakBadge }] : []),
       { label: "Pembayaran Anak", icon: <CreditCard size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("detail-pembayaran") },
       { label: "Seragam Anak", icon: <Shirt size={20} color="#c2410c" />, colorScheme: "orange" as const, onPress: () => onNavigate("seragam") },
       { label: "Pengenalan Wajah Anak", icon: <ScanFace size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("pengenalan-wajah-anak") },

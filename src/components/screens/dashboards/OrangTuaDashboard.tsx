@@ -2,7 +2,7 @@ import { segar, gabung } from "../../../services/simpananData";
 import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { Clock, User, FileText, CheckCircle, AlertCircle, Info, ScanFace, BookOpen, ClipboardList, MessageSquareWarning, CreditCard, Shirt, Award, PieChart } from "lucide-react-native";
+import { Clock, User, FileText, CheckCircle, AlertCircle, Info, ScanFace, BookOpen, ClipboardList, MessageSquareWarning, CreditCard, Shirt, PieChart } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
 import { QuickMenuGrid, useBerandaPreferensi, type MenuCategory } from "../../QuickMenuGrid";
 import { SemuaMenuView } from "../../SemuaMenuView";
@@ -14,7 +14,6 @@ import { api } from "../../../services/api";
 import { pilihAnak, useAnakTerpilih } from "../../../services/anakTerpilihService";
 import { getActiveSession, useSessionRefreshTick } from "../../../services/authService";
 import { useUnreadNotificationCount } from "../../../hooks/useUnreadNotificationCount";
-import { useRaportAktif } from "../../../hooks/useRaportAktif";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { getTodayLocal } from "../../../utils/formatters";
 import { DashboardLayout } from "../../DashboardLayout";
@@ -49,8 +48,7 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
   const isAlumni = session?.isAlumni === true;
   const news = useNewsList();
   // Badge notifikasi menu Akademik - lihat catatan sama di GuruDashboard.tsx.
-  const { akademik: akademikBadge, raport: nilaiBadge } = useUnreadNotificationCount();
-  const tampilNilai = useRaportAktif(); // menu Nilai Anak hanya muncul bila fitur dinyalakan Admin IT (mode demo selalu)
+  const { akademik: akademikBadge } = useUnreadNotificationCount();
   // Anak dipilih di layar lain / lewat notifikasi -> kartu Beranda ikut anak yang sama.
   const anakTerpilih = useAnakTerpilih();
   useEffect(() => {
@@ -146,7 +144,6 @@ export function OrangTuaDashboard({ onNavigate }: Props) {
       // OrangTuaDashboard.tsx.
       { label: "Ringkasan Presensi", icon: <PieChart size={20} color="#b45309" />, colorScheme: "orange", onPress: () => onNavigate("ringkasan") },
       { label: "Akademik", icon: <ClipboardList size={20} color="#1d4ed8" />, colorScheme: "blue", onPress: () => onNavigate("akademik"), badgeCount: akademikBadge },
-      ...(tampilNilai ? [{ label: "Nilai Anak", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-anak"), badgeCount: nilaiBadge }] : []),
       ...(isAlumni ? [] : [
         { label: "Pengenalan Wajah Anak", icon: <ScanFace size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("pengenalan-wajah") },
       ]),

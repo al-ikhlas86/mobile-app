@@ -22,25 +22,21 @@ const POLL_INTERVAL_MS = 15000;
  * `count`/total tidak berubah). Digabung ke hook YANG SAMA (bukan hook
  * poll terpisah) supaya tidak dobel panggilan API tiap 15 detik - HANYA 1
  * pemanggil (DashboardLayout.tsx) jadi aman diubah bentuk return-nya.
- * `raport` (2026-10-02): notifikasi `type === "raport"` (nilai diterbitkan, actionScreen "nilai-anak") -
- * lencana kartu "Nilai Anak" orang tua; TERPISAH dari `akademik` (Nilai punya menu sendiri, bukan tab Akademik).
  *
  * Satu orang = satu akun: sesi STAF (guru/pegawai) yang punya akun Orang Tua tertaut (nomor HP sama) ikut menghitung
  * lencana akun Orang Tua itu - `total` = hitungan staf + hitungan orang tua (sama dgn daftar Notifikasi yang
- * digabung). `akademik`/`raport` tetap milik akun SESI AKTIF (di sesi staf = menu mengajar), sedangkan sisi anak
- * dipisah ke `akademikAnak`/`raportAnak` (kartu "Akademik Anak"/"Nilai Anak" di kategori Anak Saya) - agar tugas/nilai
+ * digabung). `akademik` tetap milik akun SESI AKTIF (di sesi staf = menu mengajar), sedangkan sisi anak
+ * dipisah ke `akademikAnak` (kartu "Akademik Anak" di kategori Anak Saya) - agar tugas/materi
  * anak tidak nyasar ke lencana kartu "Akademik" guru. Di sesi Orang Tua kedua field anak = 0 (tak ada akun tertaut).
  */
 export interface UnreadNotificationCount {
   total: number;
   akademik: number;
-  raport: number;
   akademikAnak: number;
-  raportAnak: number;
 }
 
 export function useUnreadNotificationCount(): UnreadNotificationCount {
-  const [state, setState] = useState<UnreadNotificationCount>({ total: 0, akademik: 0, raport: 0, akademikAnak: 0, raportAnak: 0 });
+  const [state, setState] = useState<UnreadNotificationCount>({ total: 0, akademik: 0, akademikAnak: 0 });
 
   useEffect(() => {
     let cancelled = false;
@@ -57,9 +53,7 @@ export function useUnreadNotificationCount(): UnreadNotificationCount {
         setState({
           total,
           akademik: (res.byType?.tugas_baru ?? 0) + (res.byType?.materi_baru ?? 0),
-          raport: res.byType?.raport ?? 0,
           akademikAnak: (anak?.byType?.tugas_baru ?? 0) + (anak?.byType?.materi_baru ?? 0),
-          raportAnak: anak?.byType?.raport ?? 0,
         });
         total_terakhir = total;
         if (total === 0) void bersihkanAngkaIkon(); // semua sudah dibaca

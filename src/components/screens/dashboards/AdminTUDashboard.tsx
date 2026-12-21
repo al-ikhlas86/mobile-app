@@ -1,7 +1,7 @@
 import { segar } from "../../../services/simpananData";
 import React, { useEffect, useState, useLayoutEffect } from "react";
 import { View, Text } from "react-native";
-import { QrCode, GraduationCap, FileText, Clock, UserCog, BarChart3, MessageSquareWarning, Search, MapPin, Award } from "lucide-react-native";
+import { QrCode, GraduationCap, FileText, Clock, UserCog, BarChart3, MessageSquareWarning, Search, MapPin } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
 import { QuickMenuGrid, type MenuCategory } from "../../QuickMenuGrid";
 import { SemuaMenuView } from "../../SemuaMenuView";
@@ -39,7 +39,6 @@ export function AdminTUDashboard({ onNavigate }: Props) {
   const menuDasar: MenuCategory[] = [
     { title: "Kesiswaan & Akademik", items: [
       { label: "Pendaftaran PSB", icon: <GraduationCap size={20} color="#15803d" />, colorScheme: "green", onPress: () => onNavigate("psb-online") },
-      { label: "Nilai Raport", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple", onPress: () => onNavigate("nilai-raport") },
       { label: "Cari Siswa & Guru", icon: <Search size={20} color="#0f766e" />, colorScheme: "teal", onPress: () => onNavigate("cari-siswa-guru") },
     ] },
     { title: "Presensi", items: [

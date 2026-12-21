@@ -10,7 +10,6 @@ import { useBackWhen } from "../../../hooks/useBackWhen";
 import { NewsCarousel, useNewsList } from "../../NewsCarousel";
 import { api } from "../../../services/api";
 import { useUnreadNotificationCount } from "../../../hooks/useUnreadNotificationCount";
-import { useRaportAktif } from "../../../hooks/useRaportAktif";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { getActiveSession, getLinkedParentAccount, useSessionRefreshTick, GANTI_AKUN_EVENT } from "../../../services/authService";
 import { getTodayLocal } from "../../../utils/formatters";
@@ -25,9 +24,8 @@ interface AttendanceRow { tanggal: string; status: string; }
 export function PegawaiDashboard({ onNavigate }: Props) {
   const colors = useThemeColors();
   const punyaAkunOrangTua = getLinkedParentAccount() !== null; // pegawai yang juga orang tua murid -> kategori "Anak Saya"
-  const tampilNilai = useRaportAktif();
   // Lencana kartu sisi anak (kategori Anak Saya) - hitungan akun Orang Tua tertaut.
-  const { akademikAnak: akademikAnakBadge, raportAnak: nilaiAnakBadge } = useUnreadNotificationCount();
+  const { akademikAnak: akademikAnakBadge } = useUnreadNotificationCount();
   const [records, setRecords] = useState<AttendanceRow[]>([]);
   const [daysPresent, setDaysPresent] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -55,7 +53,6 @@ export function PegawaiDashboard({ onNavigate }: Props) {
   // Supervisor (capability) juga lolos requireManage di backend routes/beritaAcara.js - lihat GuruDashboard.tsx.
   // Kelola Berita: admin_media (berita acara) dan keuangan/supervisor (berita keuangan); server beritaAcara.js menjaga haknya per kategori dan katalog.
   const isMediaLike = hasCap("admin_media") || hasCap("supervisor") || hasCap("keuangan");
-  // Pengaturan Nilai Raport: backend (routes/raport.js) hanya admin_it/admin_tu - supervisor TIDAK termasuk.
   const isAdminTuCap = hasCap("admin_tu");
   const isKeuangan = hasCap("keuangan");
   const news = useNewsList();
@@ -148,9 +145,6 @@ export function PegawaiDashboard({ onNavigate }: Props) {
     ] },
     { title: "Tata Usaha & Akademik", items: [
       // Kapasitas Admin TU SD/TK/Supervisor (2026-09-04).
-      ...(isAdminTuCap && tampilNilai ? [
-        { label: "Pengaturan Nilai Raport", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-raport") },
-      ] : []),
       ...(isTuLike || isKepalaSekolah || isKetua ? [
         { label: "Pendaftaran PSB", icon: <GraduationCap size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("psb-online") },
         { label: "Cari Siswa & Guru", icon: <Search size={20} color="#0f766e" />, colorScheme: "teal" as const, onPress: () => onNavigate("cari-siswa-guru") },
@@ -177,7 +171,6 @@ export function PegawaiDashboard({ onNavigate }: Props) {
     ...(punyaAkunOrangTua ? [{ title: "Anak Saya", items: [
       { label: "Kehadiran Anak", icon: <Clock size={20} color="#b45309" />, colorScheme: "orange" as const, onPress: () => onNavigate("presensi-anak") },
       { label: "Akademik Anak", icon: <ClipboardList size={20} color="#1d4ed8" />, colorScheme: "blue" as const, onPress: () => onNavigate("akademik-anak"), badgeCount: akademikAnakBadge },
-      ...(tampilNilai ? [{ label: "Nilai Anak", icon: <Award size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("nilai-anak"), badgeCount: nilaiAnakBadge }] : []),
       { label: "Pembayaran Anak", icon: <CreditCard size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("detail-pembayaran") },
       { label: "Seragam Anak", icon: <Shirt size={20} color="#c2410c" />, colorScheme: "orange" as const, onPress: () => onNavigate("seragam") },
       { label: "Pengenalan Wajah Anak", icon: <ScanFace size={20} color="#7c3aed" />, colorScheme: "purple" as const, onPress: () => onNavigate("pengenalan-wajah-anak") },
