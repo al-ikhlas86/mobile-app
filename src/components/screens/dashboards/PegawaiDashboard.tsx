@@ -2,7 +2,7 @@ import { segar, gabung } from "../../../services/simpananData";
 import React, { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { View, Text, Pressable, DeviceEventEmitter } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { Clock, Calendar, FileText, User, CheckCircle, Award, Users, ClipboardCheck, BarChart3, PieChart, MessageSquareWarning, Search, Ban, CreditCard, ClipboardList, ScanFace, GraduationCap, Shirt, UserPlus } from "lucide-react-native";
+import { Clock, Calendar, FileText, User, CheckCircle, Award, Users, ClipboardCheck, BarChart3, PieChart, MessageSquareWarning, Search, Ban, CreditCard, ClipboardList, ScanFace, GraduationCap, Shirt, UserPlus, MapPin } from "lucide-react-native";
 import { SummaryCard } from "../../SummaryCard";
 import { QuickMenuGrid, type MenuCategory } from "../../QuickMenuGrid";
 import { SemuaMenuView } from "../../SemuaMenuView";
@@ -141,6 +141,13 @@ export function PegawaiDashboard({ onNavigate }: Props) {
       ] : []),
       ...(isTuLike ? [
         { label: "Aduan Masuk", icon: <MessageSquareWarning size={20} color="#dc2626" />, colorScheme: "red" as const, onPress: () => onNavigate("aduan-masuk") },
+      ] : []),
+    ] },
+    { title: "Pengaturan Presensi", items: [
+      // Kepala Sekolah atau kapasitas Admin TU (sama dgn web dan server).
+      ...(isKepalaSekolah || isAdminTuCap ? [
+        { label: "Jam Keterlambatan", icon: <Clock size={20} color="#b45309" />, colorScheme: "orange" as const, onPress: () => onNavigate("pengaturan-jam-keterlambatan") },
+        { label: "Lokasi Presensi", icon: <MapPin size={20} color="#15803d" />, colorScheme: "green" as const, onPress: () => onNavigate("pengaturan-lokasi") },
       ] : []),
     ] },
     { title: "Tata Usaha & Akademik", items: [

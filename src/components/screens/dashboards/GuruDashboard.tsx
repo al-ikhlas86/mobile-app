@@ -171,7 +171,8 @@ export function GuruDashboard({ onNavigate, role }: Props) {
       ] : []),
     ] },
     { title: "Pengaturan Presensi", items: [
-      ...(isKepalaSekolah ? [
+      // Kepala Sekolah atau kapasitas Admin TU (sama dgn web dan server).
+      ...(isKepalaSekolah || isAdminTuCap ? [
         // Jam Keterlambatan & Lokasi Presensi (2026-09-24) - Kepsek CUMA
         // bisa atur katalog sendiri (backend yang validasi), singkron dgn
         // Admin IT/Admin TU katalog yang sama - bukan salinan terpisah.
